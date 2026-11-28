@@ -6,8 +6,14 @@
   gap: 4px 24px;
   min-width: 0;
 }
-.choices[data-columns="multiple"] {
+.choices[data-columns="2"],
+.choices[data-columns="3"] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 768px) {
+  .choices[data-columns="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .choiceRow {
   display: flex;
@@ -126,6 +132,30 @@
 .uploadButton:hover {
   background: #f5f8ff;
 }
+.uploadButton[data-dropzone="true"] {
+  width: 100%;
+  min-height: 120px;
+  padding: 20px;
+  border-style: dashed;
+  flex-direction: column;
+  text-align: center;
+}
+.uploadButton[data-dragging="true"] {
+  background: #eef4ff;
+  border-style: solid;
+}
+.uploadButton[data-dropzone="true"] > * {
+  pointer-events: none;
+}
+.dropzoneContent {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.dropzoneContent .fileName {
+  color: #606060;
+  font-weight: 400;
+}
 .fileInput {
   position: absolute;
   width: 1px;
@@ -138,7 +168,12 @@
   overflow-wrap: anywhere;
 }
 @media (max-width: 640px) {
-  .choices[data-columns="multiple"] {
+  .choices[data-columns="2"] {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 383px) {
+  .choices[data-columns="3"] {
     grid-template-columns: 1fr;
   }
 }

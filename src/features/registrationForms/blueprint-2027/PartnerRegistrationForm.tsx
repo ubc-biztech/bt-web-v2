@@ -1,19 +1,13 @@
-import { useEffect, useId, useReducer, useRef, useState } from "react";
-import Head from "next/head";
-import { PartnerRegistrationComplete } from "./PartnerRegistrationComplete";
-import { ArrowLeft, ArrowRight, Pencil } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { ChoiceField } from "./components/ChoiceField";
 import { FileUploadField } from "./components/FileUploadField";
-import {
-  QuestionField,
-  type QuestionControlProps,
-} from "./components/QuestionField";
+import type { QuestionControlProps } from "./components/QuestionField";
+import { RegistrationLayout } from "./RegistrationLayout";
 import { formatPartnerExpertise } from "./partner";
-import styles from "./PartnerRegistrationForm.module.css";
+import styles from "./RegistrationLayout.module.css";
 import { PARTNER_LINKEDIN_PREFIX, normalizePartnerLinkedin } from "./linkedin";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   AREAS_OF_EXPERTISE,
@@ -25,11 +19,8 @@ import {
 } from "./Definition";
 import {
   PARTNER_GROUPS,
-  PARTNER_CONTACT_EMAIL,
   PARTNER_QUESTIONS,
   PARTNER_WELCOME,
-  partnerFlowReducer,
-  partnerQuestionsForGroup,
   type PartnerQuestion,
   type PartnerQuestionField,
 } from "./partnerFlow";
@@ -41,41 +32,7 @@ type Props =
       onSubmit: (values: BluePrintPartnerRegistrationValues) => Promise<void>;
     };
 
-function WelcomeVideo() {
-  const video = useRef<HTMLVideoElement>(null);
-  const [autoplayAllowed, setAutoplayAllowed] = useState(false);
-
-  useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    function applyPreference() {
-      setAutoplayAllowed(!preference.matches);
-      if (preference.matches) video.current?.pause();
-      else void video.current?.play().catch(() => {});
-    }
-    applyPreference();
-    preference.addEventListener("change", applyPreference);
-    return () => preference.removeEventListener("change", applyPreference);
-  }, []);
-
-  return (
-    <div className={styles.welcomeMedia}>
-      <video
-        ref={video}
-        src={PARTNER_WELCOME.video}
-        poster={PARTNER_WELCOME.poster}
-        muted
-        loop
-        playsInline
-        autoPlay={autoplayAllowed}
-        aria-hidden="true"
-        className={styles.welcomeImage}
-      />
-    </div>
-  );
-}
-
 export function BluePrintPartnerRegistrationForm(props: Props) {
-  const formId = useId();
   const form = useForm<BluePrintPartnerRegistrationValues>({
     resolver: zodResolver(blueprintPartnerRegistrationSchema),
     defaultValues: {
@@ -95,27 +52,11 @@ export function BluePrintPartnerRegistrationForm(props: Props) {
     },
     shouldFocusError: false,
   });
-  const [flow, dispatch] = useReducer(partnerFlowReducer, { kind: "welcome" });
-  const [busy, setBusy] = useState(false);
   const [imageUrl, setImageUrl] = useState<string>();
-  const [direction, setDirection] = useState("forward");
-  const heading = useRef<HTMLHeadingElement>(null);
   const textarea = useRef<HTMLTextAreaElement | null>(null);
-  const shell = useRef<HTMLElement>(null);
-  const submitLock = useRef(false);
   const nametagCustomized = useRef(false);
   const values = form.watch();
   const headshot = values.headshot;
-  const currentGroup =
-    flow.kind === "section"
-      ? PARTNER_GROUPS.find(({ id }) => id === flow.group)
-      : undefined;
-  const progressSteps = [...PARTNER_GROUPS, { id: "review", label: "Review" }];
-  const currentStepIndex = progressSteps.findIndex(
-    ({ id }) => id === (flow.kind === "section" ? flow.group : flow.kind),
-  );
-  const currentQuestions =
-    flow.kind === "section" ? partnerQuestionsForGroup(flow.group) : [];
 
   useEffect(() => {
     form.register("headshot");
@@ -131,37 +72,6 @@ export function BluePrintPartnerRegistrationForm(props: Props) {
     );
   }, [form, values.firstName, values.lastName]);
 
-  function focusQuestion(field: PartnerQuestionField) {
-    shell.current
-      ?.querySelector<HTMLElement>(
-        `[data-question-field="${field}"] input:not(:disabled), [data-question-field="${field}"] textarea`,
-      )
-      ?.focus();
-  }
-
-  useEffect(() => {
-    if (
-      flow.kind === "section" ||
-      flow.kind === "review" ||
-      flow.kind === "complete"
-    ) {
-      shell.current?.scrollIntoView({ block: "start", behavior: "auto" });
-    }
-    if (flow.kind === "section") {
-      const field =
-        flow.mode === "editing"
-          ? flow.focusField
-          : partnerQuestionsForGroup(flow.group)[0]?.field;
-      if (field) {
-        shell.current
-          ?.querySelector<HTMLElement>(
-            `[data-question-field="${field}"] input:not(:disabled), [data-question-field="${field}"] textarea`,
-          )
-          ?.focus({ preventScroll: flow.mode !== "editing" });
-      }
-    } else heading.current?.focus({ preventScroll: true });
-  }, [flow]);
-
   useEffect(() => {
     if (
       !(headshot instanceof File) ||
@@ -175,82 +85,34 @@ export function BluePrintPartnerRegistrationForm(props: Props) {
     return () => URL.revokeObjectURL(url);
   }, [headshot]);
 
-  useEffect(() => {
-    const element = textarea.current;
-    if (!element) return;
+  function resizeAskMeAbout(element: HTMLTextAreaElement) {
     element.style.height = "44px";
-    if (values.askMeAbout)
-      element.style.height = `${element.scrollHeight + 1}px`;
-  }, [values.askMeAbout, flow]);
-
-  async function advance() {
-    if (busy || submitLock.current) return;
-    if (flow.kind === "welcome") {
-      setDirection("forward");
-      dispatch({ type: "start" });
-      return;
-    }
-    if (flow.kind === "complete") return;
-    form.clearErrors("root");
-    submitLock.current = true;
-    if (flow.kind === "section") {
-      try {
-        const valid = await form.trigger(
-          currentQuestions.map(({ field }) => field),
-        );
-        const missingOrganization =
-          flow.group === "professional" &&
-          !form.getValues("participatingIndependently") &&
-          !form.getValues("companyName").trim();
-        if (missingOrganization) {
-          form.setError("companyName", {
-            type: "required",
-            message: "Organization name is required",
-          });
-        }
-        if (valid && !missingOrganization) {
-          setDirection("forward");
-          dispatch({ type: "next" });
-        } else {
-          const invalid = currentQuestions.find(
-            ({ field }) => form.getFieldState(field).error,
-          );
-          if (invalid) focusQuestion(invalid.field);
-        }
-      } finally {
-        submitLock.current = false;
-      }
-      return;
-    }
-    setBusy(true);
-    try {
-      await form.handleSubmit(
-        async (submitted) => {
-          if (props.mode === "live") await props.onSubmit(submitted);
-          dispatch({ type: "complete" });
-        },
-        (errors) => {
-          const invalid = PARTNER_QUESTIONS.find(({ field }) => errors[field]);
-          if (invalid) dispatch({ type: "edit", field: invalid.field });
-        },
-      )();
-    } catch (error) {
-      form.setError("root", {
-        message:
-          error &&
-          typeof error === "object" &&
-          "message" in error &&
-          typeof error.message === "string"
-            ? error.message
-            : "Unable to submit registration. Please try again.",
-      });
-    } finally {
-      submitLock.current = false;
-      setBusy(false);
-    }
+    if (element.value) element.style.height = `${element.scrollHeight + 1}px`;
   }
 
-  function control(question: PartnerQuestion, common: QuestionControlProps) {
+  useEffect(() => {
+    if (textarea.current) resizeAskMeAbout(textarea.current);
+  }, [values.askMeAbout]);
+
+  function validateSection(group: string) {
+    if (
+      group !== "professional" ||
+      form.getValues("participatingIndependently") ||
+      form.getValues("companyName").trim()
+    )
+      return true;
+    form.setError("companyName", {
+      type: "required",
+      message: "Organization name is required",
+    });
+    return false;
+  }
+
+  function control(
+    question: PartnerQuestion,
+    common: QuestionControlProps,
+    formId: string,
+  ) {
     const inputProps = {
       id: common.id,
       form: formId,
@@ -371,6 +233,7 @@ export function BluePrintPartnerRegistrationForm(props: Props) {
             ref={(element) => {
               registration.ref(element);
               textarea.current = element;
+              if (element) resizeAskMeAbout(element);
             }}
             placeholder={question.placeholder}
             rows={1}
@@ -541,214 +404,22 @@ export function BluePrintPartnerRegistrationForm(props: Props) {
   }
 
   return (
-    <section ref={shell} className={styles.shell} data-mode={props.mode}>
-      <Head>
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=Source+Serif+4:ital,wght@0,350;1,350&display=swap"
-        />
-      </Head>
-      {props.mode === "preview" && (
-        <p className={styles.previewNote}>
-          Preview only. No files are uploaded and no registration is created.
-        </p>
-      )}
-      {flow.kind === "complete" ? (
-        <PartnerRegistrationComplete
-          email={values.email}
-          preview={props.mode === "preview"}
-        />
-      ) : flow.kind === "welcome" ? (
-        <div className={styles.welcome}>
-          <WelcomeVideo />
-          <div className={styles.welcomeContent}>
-            <h2 ref={heading} tabIndex={-1} className={styles.title}>
-              {PARTNER_WELCOME.title}
-            </h2>
-            <p className={styles.welcomeBody}>
-              {PARTNER_WELCOME.body}{" "}
-              <a
-                href={`mailto:${PARTNER_CONTACT_EMAIL}`}
-                className={styles.contactLink}
-              >
-                {PARTNER_CONTACT_EMAIL}
-              </a>
-              .
-            </p>
-            <Button
-              type="button"
-              className={styles.startButton}
-              onClick={() => void advance()}
-            >
-              Start <ArrowRight size={18} aria-hidden="true" />
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <form
-          id={formId}
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault();
-            void advance();
-          }}
-          onKeyDown={(event) => {
-            if (
-              event.key === "Enter" &&
-              flow.kind === "review" &&
-              event.target instanceof HTMLInputElement
-            ) {
-              event.preventDefault();
-            }
-          }}
-          aria-label="BluePrint partner registration"
-          aria-busy={busy}
-          className={styles.form}
-        >
-          <nav aria-label="Registration sections">
-            <ol className={styles.groups}>
-              {progressSteps.map((group, index) => (
-                <li
-                  key={group.id}
-                  data-complete={index <= currentStepIndex}
-                  aria-current={
-                    (flow.kind === "review" ? "review" : flow.group) ===
-                    group.id
-                      ? "step"
-                      : undefined
-                  }
-                >
-                  <span className={styles.segment} aria-hidden="true" />
-                  <span className={styles.srOnly}>{group.label}</span>
-                </li>
-              ))}
-            </ol>
-          </nav>
-          <nav className={styles.actions} aria-label="Registration navigation">
-            <Button
-              type="button"
-              variant="ghost"
-              aria-label={
-                flow.kind === "section" && flow.mode === "editing"
-                  ? "Back to review"
-                  : "Back"
-              }
-              disabled={busy}
-              onClick={() => {
-                setDirection("backward");
-                dispatch({ type: "back" });
-              }}
-            >
-              <ArrowLeft size={18} aria-hidden="true" />
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              aria-label={
-                flow.kind === "review"
-                  ? props.mode === "preview"
-                    ? "Finish preview"
-                    : "Submit registration"
-                  : flow.mode === "editing"
-                    ? "Return to review"
-                    : "Continue"
-              }
-              disabled={busy}
-              onClick={() => void advance()}
-            >
-              <ArrowRight size={18} aria-hidden="true" />
-            </Button>
-          </nav>
-          <div
-            key={flow.kind === "section" ? flow.group : flow.kind}
-            className={styles.page}
-            data-direction={direction}
-            data-personal={flow.kind === "section" && flow.group === "personal"}
-          >
-            <div className={styles.pageIntro}>
-              <h2 ref={heading} tabIndex={-1} className={styles.title}>
-                {currentGroup?.label ?? "Check your details"}
-              </h2>
-              <p className={styles.sectionDescription}>
-                {currentGroup?.description ??
-                  "Review your answers before submitting your registration."}
-              </p>
-            </div>
-            {flow.kind === "review" ? (
-              <div className={styles.review}>
-                {PARTNER_GROUPS.map((group) => (
-                  <section key={group.id} aria-label={group.label}>
-                    <h3 className={styles.reviewHeading}>{group.label}</h3>
-                    <dl>
-                      {partnerQuestionsForGroup(group.id).map(
-                        ({ field, label }) => (
-                          <div key={field} className={styles.reviewRow}>
-                            <div>
-                              <dt>{label}</dt>
-                              <dd>{answer(field)}</dd>
-                            </div>
-                            <button
-                              type="button"
-                              disabled={busy}
-                              className={styles.edit}
-                              aria-label={`Edit ${label}`}
-                              onClick={() => {
-                                setDirection("backward");
-                                dispatch({ type: "edit", field });
-                              }}
-                            >
-                              <Pencil size={18} aria-hidden="true" />
-                            </button>
-                          </div>
-                        ),
-                      )}
-                    </dl>
-                  </section>
-                ))}
-              </div>
-            ) : (
-              <div className={styles.fields}>
-                {currentQuestions.map((question) => (
-                  <QuestionField
-                    key={question.field}
-                    id={`${formId}-${question.field}`}
-                    field={question.field}
-                    label={question.label}
-                    required={
-                      question.required &&
-                      !(
-                        question.field === "companyName" &&
-                        values.participatingIndependently
-                      )
-                    }
-                    description={question.description}
-                    hint={
-                      question.kind === "textarea" ? question.hint : undefined
-                    }
-                    error={form.formState.errors[question.field]?.message}
-                  >
-                    {(common) => control(question, common)}
-                  </QuestionField>
-                ))}
-              </div>
-            )}
-            {form.formState.errors.root?.message && (
-              <p role="alert" className={styles.error}>
-                {form.formState.errors.root.message}
-              </p>
-            )}
-            <div className={styles.confirmActions}>
-              <Button type="submit" className={styles.okButton} disabled={busy}>
-                {busy
-                  ? "Submitting..."
-                  : flow.kind === "review"
-                    ? "Submit"
-                    : "OK"}
-              </Button>
-            </div>
-          </div>
-        </form>
-      )}
-    </section>
+    <RegistrationLayout
+      form={form}
+      groups={PARTNER_GROUPS}
+      questions={PARTNER_QUESTIONS}
+      title={PARTNER_WELCOME.title}
+      welcomeBody={PARTNER_WELCOME.body}
+      formLabel="BluePrint partner registration"
+      email={values.email}
+      renderControl={control}
+      answer={answer}
+      isRequired={(question) =>
+        question.required &&
+        !(question.field === "companyName" && values.participatingIndependently)
+      }
+      validateSection={validateSection}
+      onSubmit={props.mode === "live" ? props.onSubmit : undefined}
+    />
   );
 }

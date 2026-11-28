@@ -1,4 +1,5 @@
 .shell {
+  --registration-nav-top: 0px;
   width: 100%;
   min-height: 100svh;
   padding: 24px clamp(24px, 4vw, 56px) 24px;
@@ -12,6 +13,9 @@
 .shell[data-mode="preview"] {
   min-height: 640px;
 }
+.shell[data-mode="live"]:has(.form) {
+  padding-top: 0;
+}
 .previewNote {
   margin-bottom: 24px;
   color: #606060;
@@ -24,6 +28,22 @@
   flex: 1;
   width: 100%;
   margin: 0 auto;
+}
+.navigation {
+  position: sticky;
+  top: var(--registration-nav-top);
+  z-index: 10;
+  padding: 36px 0 0;
+}
+.navigation::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: rgb(255 255 255 / 94%);
+  backdrop-filter: blur(8px);
+  mask-image: linear-gradient(black calc(100% - 16px), transparent);
 }
 .groups {
   display: flex;
@@ -61,6 +81,9 @@
 }
 .page[data-direction="backward"] {
   animation-name: page-back;
+}
+.page :is(input, select, textarea, button) {
+  scroll-margin-top: calc(var(--registration-nav-top) + 80px);
 }
 .pageIntro {
   margin-bottom: 20px;
@@ -127,7 +150,6 @@
   resize: none;
   overflow-y: hidden;
 }
-.shell button:focus-visible,
 .headshot {
   display: flex;
   flex-direction: column;
@@ -147,7 +169,7 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  margin: 8px 0 0;
+  margin: 4px 0 0;
 }
 .actions button {
   width: 44px;
@@ -408,10 +430,22 @@
     transform: translateY(0);
   }
 }
+@media (min-width: 768px) {
+  :global(html):has(.shell) {
+    scrollbar-gutter: stable;
+  }
+  .shell {
+    padding-top: clamp(48px, 7svh, 72px);
+  }
+  .page {
+    padding-top: 32px;
+  }
+}
 @media (max-width: 767px) {
   .shell {
-    min-height: calc(100svh - 64px);
-    scroll-margin-top: 64px;
+    --registration-nav-top: 64px;
+    min-height: calc(100svh - var(--registration-nav-top));
+    scroll-margin-top: var(--registration-nav-top);
   }
   .welcome {
     grid-template-columns: 1fr;

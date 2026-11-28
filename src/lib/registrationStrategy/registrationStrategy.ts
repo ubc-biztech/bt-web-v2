@@ -38,7 +38,7 @@ export abstract class RegistrationStrategy {
     user: User,
   ): Promise<T> {
     const res = await fetchBackend({
-      endpoint: `/registrations?email=${userEmail}`,
+      endpoint: `/registrations?email=${encodeURIComponent(userEmail)}`,
       method: "GET",
       authenticatedCall: false,
     });

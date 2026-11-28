@@ -1,15 +1,11 @@
 import type { BluePrintPartnerRegistrationValues } from "./Definition";
-
-export const PARTNER_CONTACT_EMAIL = "blueprint@ubcbiztech.com";
-
-export const PARTNER_COMPLETION = {
-  image: "/assets/2027/blueprint/blueprint-registration-placeholder.svg",
-  imageAlt: "BluePrint illustration placeholder",
-};
+import {
+  registrationFlowReducer,
+  type RegistrationAction,
+  type RegistrationFlow,
+} from "./registrationFlow";
 
 export const PARTNER_WELCOME = {
-  video: "/assets/2027/blueprint/blueprint-registration-welcome.mp4",
-  poster: "/assets/2027/blueprint/blueprint-registration-welcome-poster.jpg",
   title: "BluePrint Tech Week 2027 Partner Registration",
   body: "Thank you for your interest in partnering with BluePrint Tech Week 2027! Please fill out the following form to register as a partner. We look forward to collaborating with you and making this event a success. If you have any trouble filling out the form, please reach out to us at",
 };
@@ -215,72 +211,20 @@ export function partnerQuestionsForGroup(group: PartnerGroupId) {
   return PARTNER_QUESTIONS.filter((question) => question.group === group);
 }
 
-export type PartnerFlow =
-  | { kind: "welcome" }
-  | { kind: "section"; group: PartnerGroupId; mode: "filling" }
-  | {
-      kind: "section";
-      group: PartnerGroupId;
-      mode: "editing";
-      focusField: PartnerQuestionField;
-    }
-  | { kind: "review" }
-  | { kind: "complete" };
-
-export type PartnerAction =
-  | { type: "start" }
-  | { type: "next" }
-  | { type: "back" }
-  | { type: "edit"; field: PartnerQuestionField }
-  | { type: "complete" };
+export type PartnerFlow = RegistrationFlow<
+  PartnerGroupId,
+  PartnerQuestionField
+>;
+export type PartnerAction = RegistrationAction<PartnerQuestionField>;
 
 export function partnerFlowReducer(
   state: PartnerFlow,
   action: PartnerAction,
 ): PartnerFlow {
-  switch (action.type) {
-    case "start":
-      return state.kind === "welcome"
-        ? { kind: "section", group: PARTNER_GROUPS[0].id, mode: "filling" }
-        : state;
-    case "next": {
-      if (state.kind !== "section") return state;
-      if (state.mode === "editing") return { kind: "review" };
-      const index = PARTNER_GROUPS.findIndex(({ id }) => id === state.group);
-      const next = PARTNER_GROUPS[index + 1];
-      return next
-        ? { kind: "section", group: next.id, mode: "filling" }
-        : { kind: "review" };
-    }
-    case "back": {
-      if (state.kind === "section") {
-        if (state.mode === "editing") return { kind: "review" };
-        const index = PARTNER_GROUPS.findIndex(({ id }) => id === state.group);
-        const previous = PARTNER_GROUPS[index - 1];
-        return previous
-          ? { kind: "section", group: previous.id, mode: "filling" }
-          : { kind: "welcome" };
-      }
-      if (state.kind === "review") {
-        return { kind: "section", group: "logistics", mode: "filling" };
-      }
-      return state;
-    }
-    case "edit": {
-      if (state.kind !== "review") return state;
-      const question = PARTNER_QUESTIONS.find(
-        ({ field }) => field === action.field,
-      );
-      return question
-        ? {
-            kind: "section",
-            group: question.group,
-            mode: "editing",
-            focusField: action.field,
-          }
-        : state;
-    }
-    case "complete":
-      return state.kind === "review" ? { kind: "complete" } : state;
-  }
+  return registrationFlowReducer(
+    state,
+    action,
+    PARTNER_GROUPS,
+    PARTNER_QUESTIONS,
+  );
 }

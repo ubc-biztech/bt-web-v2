@@ -8,7 +8,8 @@ type ChoiceFieldProps<Option extends string> = {
   required?: boolean;
   form?: string;
   options: readonly Option[];
-  columns?: 1 | 2;
+  labels?: Readonly<Partial<Record<Option, string>>>;
+  columns?: 1 | 2 | 3;
   other?: { value: string; onChange: (value: string) => void };
 } & (
   | { multiple: true; value: Option[]; onChange: (value: Option[]) => void }
@@ -43,18 +44,14 @@ export function ChoiceField<Option extends string>(
       aria-required={props.multiple ? undefined : props.required}
       className={styles.choices}
       data-multiple={!!props.multiple}
-      data-columns={
-        (props.columns ?? (props.options.length > 5 ? 2 : 1)) === 2
-          ? "multiple"
-          : "single"
-      }
+      data-columns={props.columns ?? (props.options.length > 5 ? 2 : 1)}
     >
       {props.options.map((option) => (
         <div key={option} className={styles.choiceRow}>
           <label className={styles.choice}>
             <input
               className={styles.nativeControl}
-              aria-label={option}
+              aria-label={props.labels?.[option] ?? option}
               type={props.multiple ? "checkbox" : "radio"}
               name={props.id}
               form={props.form}
@@ -66,7 +63,9 @@ export function ChoiceField<Option extends string>(
               aria-invalid={props.invalid}
             />
             <span className={styles.indicator} aria-hidden="true" />
-            {!(option === "Other" && props.other) && <span>{option}</span>}
+            {!(option === "Other" && props.other) && (
+              <span>{props.labels?.[option] ?? option}</span>
+            )}
           </label>
           {option === "Other" && props.other && (
             <input

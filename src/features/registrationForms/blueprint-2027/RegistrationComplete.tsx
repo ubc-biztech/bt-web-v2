@@ -1,9 +1,9 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { PARTNER_COMPLETION, PARTNER_CONTACT_EMAIL } from "./partnerFlow";
-import styles from "./PartnerRegistrationForm.module.css";
+import { BLUEPRINT_CONTACT_EMAIL } from "./registrationFlow";
+import styles from "./RegistrationLayout.module.css";
 
-export function PartnerRegistrationComplete({
+export function RegistrationComplete({
   email,
   preview,
 }: {
@@ -17,8 +17,8 @@ export function PartnerRegistrationComplete({
   return (
     <div role="status" className={styles.completion}>
       <Image
-        src={PARTNER_COMPLETION.image}
-        alt={PARTNER_COMPLETION.imageAlt}
+        src="/assets/2027/blueprint/blueprint-registration-placeholder.svg"
+        alt="BluePrint illustration placeholder"
         width={320}
         height={320}
         className={styles.completionImage}
@@ -31,10 +31,10 @@ export function PartnerRegistrationComplete({
         send any further information to {email}. If you have any questions,
         please reach out to us at{" "}
         <a
-          href={`mailto:${PARTNER_CONTACT_EMAIL}`}
+          href={`mailto:${BLUEPRINT_CONTACT_EMAIL}`}
           className={styles.contactLink}
         >
-          {PARTNER_CONTACT_EMAIL}
+          {BLUEPRINT_CONTACT_EMAIL}
         </a>
         .
       </p>
