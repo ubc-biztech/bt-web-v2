@@ -24,6 +24,7 @@ type CatalogProps = {
 function useCatalog(
   { projects, focusSearch, ownProject, stage }: CatalogProps,
   Card: ComponentType<CardProps>,
+  maxCards?: number,
 ) {
   const [search, setSearch] = useState("");
   const [previewId, setPreviewId] = useState("");
@@ -40,6 +41,8 @@ function useCatalog(
       companyName(p).toLowerCase().includes(query) ||
       (p.ticker && ("$" + p.ticker).toLowerCase().includes(query)),
   );
+  const visibleMatches =
+    maxCards === undefined ? matches : matches.slice(0, maxCards);
 
   function highlight(value: string) {
     const start = value.toLowerCase().indexOf(query);
@@ -93,8 +96,8 @@ function useCatalog(
       )}
     </div>
   );
-  const cards = matches.length ? (
-    matches.map((p) => {
+  const cards = visibleMatches.length ? (
+    visibleMatches.map((p) => {
       const cardProps: CardProps = {
         company: p,
         own: ownProject === p.projectId,
@@ -191,7 +194,7 @@ function useCatalog(
 }
 
 export function ExchangeCatalog(props: CatalogProps & { cardsOnly?: boolean }) {
-  const catalog = useCatalog(props, ExchangeCard);
+  const catalog = useCatalog(props, ExchangeCard, 8);
   return (
     <>
       <AngledPanel className="space-y-3">
