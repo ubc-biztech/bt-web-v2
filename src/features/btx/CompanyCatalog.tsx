@@ -194,7 +194,7 @@ function useCatalog(
 }
 
 export function ExchangeCatalog(props: CatalogProps & { cardsOnly?: boolean }) {
-  const catalog = useCatalog(props, ExchangeCard, 8);
+  const catalog = useCatalog(props, ExchangeCard, 6);
   return (
     <>
       <AngledPanel className="space-y-3">
