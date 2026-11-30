@@ -1,5 +1,9 @@
 import { z } from "zod";
 import { membershipFormFieldsSchema } from "./membershipFormSchema";
+import {
+  optionalPhoneNumberSchema,
+  validateSmsPhone,
+} from "@/lib/profileContact";
 
 export const ONBOARDING_YEAR_LEVELS = [
   "1st Year",
@@ -12,6 +16,8 @@ export const ONBOARDING_YEAR_LEVELS = [
 
 export const onboardingValidationSchema = membershipFormFieldsSchema
   .extend({
+    phoneNumber: optionalPhoneNumberSchema,
+    allowSmsNotifications: z.boolean(),
     dietaryRestrictionsOther: z.string(),
     studentNumber: z
       .string()
@@ -25,6 +31,7 @@ export const onboardingValidationSchema = membershipFormFieldsSchema
       }),
   })
   .superRefine((data, context) => {
+    validateSmsPhone(data, context);
     if (data.studentNumber && !/^\d+$/.test(data.studentNumber)) {
       context.addIssue({
         code: z.ZodIssueCode.custom,

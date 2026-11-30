@@ -770,7 +770,7 @@ export default function AttendeeFormRegister() {
       const RegistrationForm = definition.Component;
 
       return {
-        fullWidth: event.registrationFormKey === "blueprint-2027",
+        fullWidth: definition.fullWidth,
         content: (
           <RegistrationForm
             key={`${event.id};${event.year}`}

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/components/ui/use-toast";
@@ -12,60 +13,71 @@ import { FormInput } from "./FormComponents/FormInput";
 import { FormTextarea } from "./FormComponents/FormTextarea";
 import ProfilePhotoUploader from "@/components/ProfilePage/ProfilePhotoUploader";
 import { normalizeViewableMap } from "@/util/profile";
+import {
+  normalizePhoneNumber,
+  optionalPhoneNumberSchema,
+  validateSmsPhone,
+} from "@/lib/profileContact";
+import { stageProfileResume } from "@/lib/profileResume";
+import type { PrivateProfileFields } from "@/queries/userProfile";
+import type { BiztechProfile } from "./BizCardComponents";
+import { ProfileContactFields } from "./ProfileContactFields";
+import { ProfileResumeField } from "./ProfileResumeField";
 
-export const profileFormSchema = z.object({
-  description: z.string().min(1, "Description is required"),
-  hobby1: z.string().optional(),
-  hobby2: z.string().optional(),
-  funQuestion1: z.string().optional(),
-  funQuestion2: z.string().optional(),
-  linkedIn: z
-    .string()
-    .optional()
-    .refine(
-      (val) =>
-        !val || val.trim() === "" || z.string().url().safeParse(val).success,
-      { message: "LinkedIn URL must be a valid URL" },
+export const profileFormSchema = z
+  .object({
+    description: z.string().min(1, "Description is required"),
+    hobby1: z.string().optional(),
+    hobby2: z.string().optional(),
+    funQuestion1: z.string().optional(),
+    funQuestion2: z.string().optional(),
+    linkedIn: z
+      .string()
+      .optional()
+      .refine(
+        (val) =>
+          !val || val.trim() === "" || z.string().url().safeParse(val).success,
+        { message: "LinkedIn URL must be a valid URL" },
+      ),
+    profilePictureURL: z
+      .string()
+      .url("Profile picture URL must be a valid URL")
+      .optional()
+      .or(z.literal("")), // Allow empty strings
+    additionalLink: z
+      .string()
+      .url("Additional link must be a valid URL")
+      .optional()
+      .or(z.literal("")), // Allow empty strings
+    phoneNumber: optionalPhoneNumberSchema,
+    allowSmsNotifications: z.boolean(),
+    viewableMap: z.record(
+      z.string(),
+      z.boolean({
+        required_error: "Viewable map values must be boolean",
+      }),
     ),
-  profilePictureURL: z
-    .string()
-    .url("Profile picture URL must be a valid URL")
-    .optional()
-    .or(z.literal("")), // Allow empty strings
-  additionalLink: z
-    .string()
-    .url("Additional link must be a valid URL")
-    .optional()
-    .or(z.literal("")), // Allow empty strings
-  resumeURL: z
-    .string()
-    .url("Resume link must be a valid URL")
-    .optional()
-    .or(z.literal("")), // Allow empty strings
-  viewableMap: z.record(
-    z.string(),
-    z.boolean({
-      required_error: "Viewable map values must be boolean",
-    }),
-  ),
-});
+  })
+  .superRefine(validateSmsPhone);
 
 interface ProfileFormSchema extends z.infer<typeof profileFormSchema> {}
 
+export type EditableProfile = BiztechProfile & PrivateProfileFields;
+
 interface NFCProfilePageProps {
-  profileData: Partial<ProfileFormSchema>;
-  error?: string;
-  setProfileData: (data: any) => void;
+  profileData: EditableProfile;
+  setProfileData: (data: EditableProfile) => void;
   onFinishEdit?: () => void;
 }
 
 export const EditProfileForm: React.FC<NFCProfilePageProps> = ({
   profileData,
-  error,
   setProfileData,
   onFinishEdit,
 }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
+  const queryClient = useQueryClient();
 
   const form = useForm<ProfileFormSchema>({
     resolver: zodResolver(profileFormSchema),
@@ -79,7 +91,8 @@ export const EditProfileForm: React.FC<NFCProfilePageProps> = ({
       profilePictureURL: "",
       additionalLink: "",
       ...profileData,
-      resumeURL: profileData.resumeURL ?? "",
+      phoneNumber: profileData.phoneNumber ?? "",
+      allowSmsNotifications: profileData.allowSmsNotifications ?? false,
       viewableMap: normalizeViewableMap(profileData.viewableMap),
     },
     mode: "onChange",
@@ -88,10 +101,25 @@ export const EditProfileForm: React.FC<NFCProfilePageProps> = ({
   const handleSubmit = async (data: ProfileFormSchema) => {
     try {
       setIsSubmitting(true);
+      const { phoneNumber, allowSmsNotifications, ...profileValues } = data;
+      const phoneChanged = form.getFieldState("phoneNumber").isDirty;
+      const resumeUpload = resumeFile
+        ? await stageProfileResume(resumeFile)
+        : undefined;
       const response = await fetchBackend({
         endpoint: "/profiles/user/",
         method: "PATCH",
-        data: data,
+        data: {
+          ...profileValues,
+          ...(phoneChanged && {
+            phoneNumber: normalizePhoneNumber(phoneNumber) || null,
+          }),
+          ...((phoneChanged ||
+            form.getFieldState("allowSmsNotifications").isDirty) && {
+            allowSmsNotifications,
+          }),
+          ...(resumeUpload && { resumeUpload }),
+        },
         authenticatedCall: true,
       });
 
@@ -100,7 +128,22 @@ export const EditProfileForm: React.FC<NFCProfilePageProps> = ({
           title: "Success",
           description: "Profile updated successfully!",
         });
-        setProfileData({ ...profileData, ...data });
+        const updated = response.data?.Attributes;
+        setProfileData({
+          ...profileData,
+          ...profileValues,
+          phoneNumber:
+            updated?.phoneNumber === undefined
+              ? profileData.phoneNumber
+              : updated.phoneNumber,
+          allowSmsNotifications:
+            updated?.allowSmsNotifications ?? profileData.allowSmsNotifications,
+          ...(response.resume && {
+            resume: response.resume,
+            resumeURL: response.resumeURL,
+          }),
+        });
+        void queryClient.invalidateQueries({ queryKey: ["userProfile"] });
         if (onFinishEdit) onFinishEdit();
       }
     } catch (error) {
@@ -185,12 +228,12 @@ export const EditProfileForm: React.FC<NFCProfilePageProps> = ({
                 inputClassName="w-full truncate [&::placeholder]:text-sm"
               />
 
-              <FormInput
-                name="resumeURL"
-                label="Resume Link"
-                placeholder="https://drive.google.com/file/..."
-                control={form.control}
-                inputClassName="w-full truncate [&::placeholder]:text-sm"
+              <ProfileResumeField
+                file={resumeFile}
+                onFileChange={setResumeFile}
+                savedResume={profileData.resume}
+                resumeURL={profileData.resumeURL}
+                disabled={isSubmitting}
               />
 
               <ProfilePhotoUploader
@@ -205,6 +248,24 @@ export const EditProfileForm: React.FC<NFCProfilePageProps> = ({
                 maxSizeMB={5}
               />
             </div>
+
+            <ProfileContactFields
+              phoneNumber={form.watch("phoneNumber")}
+              allowSmsNotifications={form.watch("allowSmsNotifications")}
+              onPhoneChange={(value) =>
+                form.setValue("phoneNumber", value, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                })
+              }
+              onSmsChange={(value) =>
+                form.setValue("allowSmsNotifications", value, {
+                  shouldDirty: true,
+                })
+              }
+              phoneError={form.formState.errors.phoneNumber?.message}
+              inputClassName="h-10 w-full rounded-md border border-bt-blue-100 bg-bt-blue-300/50 px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bt-blue-100"
+            />
 
             <div className="space-y-6">
               <h4 className="font-semibold text-white mt-12">
@@ -224,7 +285,7 @@ export const EditProfileForm: React.FC<NFCProfilePageProps> = ({
                       { key: "funQuestion2", label: "Fun Question 2" },
                       { key: "linkedIn", label: "LinkedIn" },
                       { key: "additionalLink", label: "Additional Link" },
-                      { key: "resumeURL", label: "Resume Link" },
+                      { key: "resumeURL", label: "Résumé" },
                       { key: "profilePictureURL", label: "Profile Picture" },
                     ] as const
                   ).map(({ key, label }) => (

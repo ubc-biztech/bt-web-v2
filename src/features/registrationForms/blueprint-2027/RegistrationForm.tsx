@@ -1,9 +1,17 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { uploadRegistrationFile } from "@/lib/registrationUpload";
-import { useUserProfile, type UserProfile } from "@/queries/userProfile";
+import { normalizePhoneNumber } from "@/lib/profileContact";
+import {
+  RESUME_ACCEPT,
+  RESUME_MAX_BYTES,
+  saveProfileResume,
+} from "@/lib/profileResume";
+import { useUserProfile } from "@/queries/userProfile";
 import type { User } from "@/types";
 import type { RegistrationFormProps } from "../types";
 import { FACULTIES, YEAR_LEVELS } from "./demographics";
@@ -11,6 +19,7 @@ import {
   attendeeDefaults,
   blueprintAttendeeRegistrationSchema,
   buildRegistrationPayload,
+  type BlueprintAttendeeProfile,
   type BlueprintAttendeeRegistrationValues,
 } from "./attendee";
 import { AREAS_OF_EXPERTISE, DIETARY_OPTIONS, PRONOUNS } from "./Definition";
@@ -46,8 +55,14 @@ type AttendeeQuestion = {
 } & (
   | {
       kind: "input";
-      field: "email" | "firstName" | "lastName" | "major" | "execReferral";
-      type?: "text" | "email" | "url";
+      field:
+        | "email"
+        | "firstName"
+        | "lastName"
+        | "major"
+        | "execReferral"
+        | "phoneNumber";
+      type?: "text" | "email" | "tel";
       autoComplete?: string;
       readOnly?: boolean;
     }
@@ -61,9 +76,11 @@ type AttendeeQuestion = {
       field: "pronouns" | "dietaryRestrictions" | "interests";
     }
   | { kind: "upload"; field: "resume" }
+  | { kind: "checkbox"; field: "allowSmsNotifications" }
 );
 
-const RESUME_OPT_OUT = "Skip resume upload";
+const RESUME_OPT_OUT = "Skip resume for this registration";
+const SMS_OPT_IN = "Allow SMS notifications";
 
 const ATTENDEE_QUESTIONS = [
   {
@@ -98,6 +115,24 @@ const ATTENDEE_QUESTIONS = [
     field: "pronouns",
     label: "What are your pronouns?",
     required: true,
+  },
+  {
+    kind: "input",
+    group: "personal",
+    field: "phoneNumber",
+    label: "Phone number",
+    description: "Include your country code, for example +1 604 555 0123.",
+    required: true,
+    type: "tel",
+    autoComplete: "tel",
+  },
+  {
+    kind: "checkbox",
+    group: "personal",
+    field: "allowSmsNotifications",
+    label: "SMS notifications",
+    description: "Choose whether BizTech can text you event updates.",
+    required: false,
   },
   {
     kind: "demographic",
@@ -144,7 +179,7 @@ const ATTENDEE_QUESTIONS = [
     label: "Resume",
     required: true,
     description:
-      "Upload a PDF up to 3 MB to share with BluePrint organizers and recruiters, or skip this upload.",
+      "Upload a PDF up to 3 MB, use your saved resume, or skip. Uploads save to your BizTech profile immediately. Your profile visibility setting controls who can view the file.",
   },
   {
     kind: "input",
@@ -157,8 +192,9 @@ const ATTENDEE_QUESTIONS = [
 
 type AttendeeFieldsProps = {
   user: User;
-  profile?: Pick<UserProfile, "year" | "major">;
+  profile?: BlueprintAttendeeProfile;
   submitting?: boolean;
+  onUpload?: (file: File) => Promise<string>;
   onSubmit?: (
     values: BlueprintAttendeeRegistrationValues,
   ) => Promise<"redirecting">;
@@ -168,6 +204,7 @@ function AttendeeFields({
   user,
   profile,
   submitting,
+  onUpload,
   onSubmit,
 }: AttendeeFieldsProps) {
   const defaults = useMemo(
@@ -181,6 +218,13 @@ function AttendeeFields({
   });
   const { register, watch, setValue, resetField, getFieldState } = form;
   const values = watch();
+  const [uploading, setUploading] = useState(false);
+  const [uploadedName, setUploadedName] = useState<string>();
+  const uploadPending = useRef(false);
+  const savedResumeName =
+    uploadedName ??
+    profile?.resume?.fileName ??
+    (profile?.resumeURL ? "Existing profile resume" : undefined);
 
   useEffect(() => {
     for (const field of [
@@ -189,6 +233,8 @@ function AttendeeFields({
       "major",
       "dietaryRestrictions",
       "otherDietaryRestrictions",
+      "phoneNumber",
+      "allowSmsNotifications",
     ] as const) {
       register(field);
       const value = defaults[field];
@@ -197,6 +243,42 @@ function AttendeeFields({
       }
     }
   }, [defaults, register, getFieldState, resetField]);
+
+  async function uploadResume(file: File) {
+    if (uploadPending.current) return;
+    form.clearErrors("resume");
+    if (
+      !/\.pdf$/i.test(file.name) ||
+      (file.type && file.type !== "application/pdf")
+    ) {
+      form.setError("resume", { message: "Choose a PDF file." });
+      return;
+    }
+    if (!file.size || file.size > RESUME_MAX_BYTES) {
+      form.setError("resume", { message: "Choose a PDF file up to 3 MB." });
+      return;
+    }
+
+    uploadPending.current = true;
+    setUploading(true);
+    try {
+      const fileName = onUpload ? await onUpload(file) : file.name;
+      setUploadedName(fileName);
+      setValue("resume", fileName, { shouldDirty: true, shouldValidate: true });
+    } catch (error) {
+      const message =
+        error &&
+        typeof error === "object" &&
+        "message" in error &&
+        typeof error.message === "string"
+          ? error.message
+          : "Unable to save your resume. Please try again.";
+      form.setError("resume", { message });
+    } finally {
+      uploadPending.current = false;
+      setUploading(false);
+    }
+  }
 
   function control(
     question: AttendeeQuestion,
@@ -217,7 +299,23 @@ function AttendeeFields({
       return (
         <Input
           {...inputProps}
-          {...register(question.field)}
+          {...register(
+            question.field,
+            question.field === "phoneNumber"
+              ? {
+                  onChange: (event) => {
+                    if (
+                      normalizePhoneNumber(event.target.value) !==
+                      defaults.phoneNumber
+                    ) {
+                      setValue("allowSmsNotifications", false, {
+                        shouldDirty: true,
+                      });
+                    }
+                  },
+                }
+              : undefined,
+          )}
           type={question.type ?? "text"}
           autoComplete={question.autoComplete}
           readOnly={question.readOnly}
@@ -225,28 +323,65 @@ function AttendeeFields({
       );
     }
     const choiceProps = { ...common, form: formId };
+    if (question.kind === "checkbox") {
+      return (
+        <ChoiceField
+          {...choiceProps}
+          multiple
+          options={[SMS_OPT_IN]}
+          value={values.allowSmsNotifications ? [SMS_OPT_IN] : []}
+          onChange={(selected) =>
+            setValue("allowSmsNotifications", selected.length > 0, {
+              shouldDirty: true,
+            })
+          }
+        />
+      );
+    }
     if (question.kind === "upload") {
       return (
         <div className={styles.headshot}>
           {!values.keepResumePrivate && (
-            <FileUploadField
-              {...choiceProps}
-              dropzone
-              accept=".pdf,application/pdf"
-              value={values.resume}
-              onChange={(file) =>
-                setValue("resume", file, {
-                  shouldDirty: true,
-                  shouldValidate: true,
-                })
-              }
-            />
+            <>
+              <FileUploadField
+                {...choiceProps}
+                dropzone
+                accept={RESUME_ACCEPT}
+                displayName={values.resume || undefined}
+                disabled={uploading}
+                onChange={(file) => void uploadResume(file)}
+              />
+              {uploading && <p role="status">Saving resume to your profile…</p>}
+              {savedResumeName && !values.resume && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={uploading}
+                  onClick={() =>
+                    setValue("resume", savedResumeName, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    })
+                  }
+                >
+                  Use saved resume
+                </Button>
+              )}
+              {values.resume && (
+                <p role="status">
+                  {onUpload
+                    ? "Saved to your BizTech profile."
+                    : "Resume selected for preview."}
+                </p>
+              )}
+            </>
           )}
           <ChoiceField
             {...choiceProps}
             id={`${common.id}-sharing`}
             required={false}
             invalid={false}
+            disabled={uploading}
             multiple
             options={[RESUME_OPT_OUT]}
             value={values.keepResumePrivate ? [RESUME_OPT_OUT] : []}
@@ -255,7 +390,7 @@ function AttendeeFields({
                 shouldDirty: true,
               });
               if (selected.length)
-                setValue("resume", undefined, { shouldValidate: true });
+                setValue("resume", "", { shouldValidate: true });
             }}
           />
         </div>
@@ -364,8 +499,11 @@ function AttendeeFields({
     }
     if (field === "resume") {
       return values.keepResumePrivate
-        ? "Upload skipped"
-        : values.resume?.name || "Not provided";
+        ? "Skipped for this registration"
+        : values.resume || "Not provided";
+    }
+    if (field === "allowSmsNotifications") {
+      return values.allowSmsNotifications ? "Yes" : "No";
     }
     return values[field] || "Not provided";
   }
@@ -386,7 +524,8 @@ function AttendeeFields({
       email={values.email}
       renderControl={control}
       answer={answer}
-      submitting={submitting}
+      submitting={submitting || uploading}
+      busyLabel={uploading ? "Saving resume…" : undefined}
       onSubmit={onSubmit}
     />
   );
@@ -402,24 +541,56 @@ export function BluePrintRegistrationForm({
   submitting,
   onSubmit,
 }: RegistrationFormProps) {
-  const { data: profile } = useUserProfile();
-  const uploaded = useRef<{ file: File; url: string }>();
+  const { data: profile, isLoading, error, refetch } = useUserProfile();
+  const queryClient = useQueryClient();
+
+  if (isLoading) {
+    return (
+      <p className="mx-auto p-8 text-center">Loading your BizTech profile…</p>
+    );
+  }
+
+  if (!profile) {
+    const needsProfile = error && "status" in error && error.status === 404;
+    const registrationPath = `/event/${event.id}/${event.year}/register`;
+    return (
+      <div className="mx-auto max-w-xl space-y-4 p-8 text-center">
+        <p role="alert">
+          {needsProfile
+            ? "Set up your BizTech profile before registering for BluePrint."
+            : "We couldn’t load your BizTech profile."}
+        </p>
+        {needsProfile ? (
+          <Button asChild>
+            <Link
+              href={`/onboarding?redirect=${encodeURIComponent(registrationPath)}`}
+            >
+              Continue to onboarding
+            </Link>
+          </Button>
+        ) : (
+          <Button type="button" onClick={() => void refetch()}>
+            Try again
+          </Button>
+        )}
+      </div>
+    );
+  }
+
+  async function upload(file: File) {
+    const { resume } = await saveProfileResume(file);
+    void queryClient.invalidateQueries({ queryKey: ["userProfile"] });
+    return resume.fileName;
+  }
 
   async function submit(
     values: BlueprintAttendeeRegistrationValues,
   ): Promise<"redirecting"> {
-    let resumeUrl: string | undefined;
-    if (!values.keepResumePrivate && values.resume) {
-      if (uploaded.current?.file !== values.resume) {
-        const url = await uploadRegistrationFile(values.resume, event.id);
-        uploaded.current = { file: values.resume, url };
-      }
-      resumeUrl = uploaded.current.url;
-    }
-    const payload = buildRegistrationPayload(values, user.studentId, resumeUrl);
+    const payload = buildRegistrationPayload(values, user.studentId);
     if (!(await onSubmit(payload))) {
       throw new Error("Unable to submit registration. Please try again.");
     }
+    void queryClient.invalidateQueries({ queryKey: ["userProfile"] });
     return "redirecting";
   }
 
@@ -429,6 +600,7 @@ export function BluePrintRegistrationForm({
       user={user}
       profile={profile}
       submitting={submitting}
+      onUpload={upload}
       onSubmit={submit}
     />
   );

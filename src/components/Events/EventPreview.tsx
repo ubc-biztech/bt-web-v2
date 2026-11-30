@@ -4,7 +4,7 @@ import { Building, Calendar } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EventFormSchema } from "./EventFormSchema";
 import { PreviewForm } from "./PreviewForm";
-import { BluePrintRegistrationPreview } from "@/features/registrationForms/blueprint-2027/RegistrationForm";
+import { getRegistrationForm } from "@/features/registrationForms/registry";
 import { getPartnerRegistrationForm } from "@/features/registrationForms/partnerRegistry";
 import {
   extractTime,
@@ -26,6 +26,7 @@ export const EventPreview: React.FC<EventPreviewProps> = ({ form }) => {
     control: form.control,
     name: "partnerRegistrationFormKey",
   });
+  const AttendeePreview = getRegistrationForm(registrationFormKey)?.Preview;
   const definition = getPartnerRegistrationForm(partnerFormKey);
   const PartnerForm = definition?.Component;
   const imageUrl = useWatch({ control: form.control, name: "imageUrl" });
@@ -41,8 +42,8 @@ export const EventPreview: React.FC<EventPreviewProps> = ({ form }) => {
         <TabsTrigger value="partner">Partner Form</TabsTrigger>
       </TabsList>
       <TabsContent value="member">
-        {registrationFormKey === "blueprint-2027" ? (
-          <BluePrintRegistrationPreview />
+        {AttendeePreview ? (
+          <AttendeePreview />
         ) : (
           <div className="space-y-4 mt-8">
             <div className="aspect-video bg-gray-200 rounded-lg relative flex items-center justify-center overflow-hidden">

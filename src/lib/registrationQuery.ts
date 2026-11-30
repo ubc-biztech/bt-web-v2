@@ -2,10 +2,14 @@ import type { fetchBackend } from "@/lib/db";
 import { isRegistrationStatus } from "@/lib/registrationStatus";
 import type { DBRegistrationStatus } from "@/types";
 
-export function eventRegistrationsEndpoint(eventId: string, year: string) {
+export function eventRegistrationsEndpoint(
+  eventId: string,
+  year: string,
+  admin = false,
+) {
   // Encode query values so event IDs such as "product+" keep their literal +.
   const query = new URLSearchParams({ eventID: eventId, year });
-  return `/registrations?${query.toString()}`;
+  return `/registrations${admin ? "/admin" : ""}?${query.toString()}`;
 }
 
 export type RegistrationStatusUpdate = {

@@ -1,8 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchBackend } from "@/lib/db";
 import { getProfileIdFromSource, normalizeViewableMap } from "@/util/profile";
+import type { SavedProfileResume } from "@/lib/profileResume";
+import { useUserAttributes } from "./user";
 
-export interface UserProfile {
+export interface PrivateProfileFields {
+  resume?: SavedProfileResume;
+  phoneNumber?: string | null;
+  allowSmsNotifications?: boolean;
+}
+
+export interface UserProfile extends PrivateProfileFields {
   profileID?: string;
   compositeID?: string;
   profileType: "ATTENDEE" | "EXEC" | "PARTNER";
@@ -62,12 +70,16 @@ async function fetchUserProfile(): Promise<UserProfile> {
 }
 
 export function useUserProfile() {
-  return useQuery({
-    queryKey: ["userProfile"],
+  const { data: attributes, isLoading: authLoading } = useUserAttributes();
+  const email = attributes?.email;
+  const profile = useQuery({
+    queryKey: ["userProfile", email],
     queryFn: fetchUserProfile,
+    enabled: !!email,
     staleTime: 1000 * 60 * 5,
     retry: 1,
   });
+  return { ...profile, isLoading: authLoading || profile.isLoading };
 }
 
 async function fetchUserProfileByEmail(

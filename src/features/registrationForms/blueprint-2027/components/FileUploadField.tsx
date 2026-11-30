@@ -8,6 +8,8 @@ type FileUploadFieldProps = {
   accept: string;
   hint?: string;
   value?: File;
+  displayName?: string;
+  disabled?: boolean;
   invalid?: boolean;
   describedBy?: string;
   required?: boolean;
@@ -22,6 +24,8 @@ export function FileUploadField({
   accept,
   hint,
   value,
+  displayName,
+  disabled,
   invalid,
   describedBy,
   required,
@@ -30,7 +34,8 @@ export function FileUploadField({
   onChange,
 }: FileUploadFieldProps) {
   const [dragging, setDragging] = useState(false);
-  const fileName = value?.name ?? "No file selected";
+  const selectedFileName = displayName ?? value?.name;
+  const fileName = selectedFileName ?? "No file selected";
 
   return (
     <div className={styles.upload}>
@@ -44,7 +49,7 @@ export function FileUploadField({
         data-dropzone={dropzone || undefined}
         data-dragging={dragging || undefined}
         onDragOver={
-          dropzone
+          dropzone && !disabled
             ? (event) => {
                 if (!event.dataTransfer.types.includes("Files")) return;
                 event.preventDefault();
@@ -59,6 +64,7 @@ export function FileUploadField({
             ? (event) => {
                 event.preventDefault();
                 setDragging(false);
+                if (disabled) return;
                 const file = event.dataTransfer.files[0];
                 if (file) onChange(file);
               }
@@ -70,6 +76,7 @@ export function FileUploadField({
           id={id}
           form={form}
           required={required}
+          disabled={disabled}
           aria-required={required}
           type="file"
           accept={accept}
@@ -88,7 +95,7 @@ export function FileUploadField({
         {dropzone ? (
           <span className={styles.dropzoneContent}>
             <span>
-              {value
+              {selectedFileName
                 ? "Drop or choose a different file"
                 : "Drag a file here or click to browse"}
             </span>
@@ -98,7 +105,9 @@ export function FileUploadField({
           </span>
         ) : (
           <span>
-            {value ? "Choose a different file" : "Choose a file to upload"}
+            {selectedFileName
+              ? "Choose a different file"
+              : "Choose a file to upload"}
           </span>
         )}
       </label>

@@ -20,6 +20,10 @@ export type RegistrationPayload = {
   studentId?: string | number;
   basicInformation: Record<string, unknown>;
   dynamicResponses?: Record<string, unknown>;
+  blueprintContact?: {
+    phoneNumber: string;
+    allowSmsNotifications: boolean;
+  };
   [key: string]: any;
 };
 
@@ -75,11 +79,14 @@ export abstract class RegistrationStrategy {
   protected async createRegistration(
     registrationData: Record<string, unknown>,
   ): Promise<any> {
+    const isBlueprintAttendee = registrationData.blueprintContact !== undefined;
     return fetchBackend({
-      endpoint: "/registrations",
+      endpoint: isBlueprintAttendee
+        ? "/registrations/blueprint-attendee"
+        : "/registrations",
       method: "POST",
       data: registrationData,
-      authenticatedCall: false,
+      authenticatedCall: isBlueprintAttendee,
     });
   }
 

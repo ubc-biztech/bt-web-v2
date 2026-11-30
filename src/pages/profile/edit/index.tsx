@@ -1,10 +1,10 @@
-import { BiztechProfile } from "@/components/ProfilePage/BizCardComponents";
+import type { EditableProfile } from "@/components/ProfilePage/EditProfileForm";
 import { GetServerSideProps } from "next";
 import { fetchBackendFromServer } from "@/lib/db";
 import { EditProfilePage } from "@/components/ProfilePage/EditProfilePage";
 
 interface NFCProfilePageProps {
-  profileData: BiztechProfile | null;
+  profileData: EditableProfile | null;
   error?: string;
   isOwner?: boolean;
 }

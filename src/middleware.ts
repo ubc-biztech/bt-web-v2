@@ -63,9 +63,32 @@ export async function middleware(request: NextRequest) {
     const requiresOnboarding = needsOnboarding(userProfile);
 
     if (isOnboarding) {
-      return requiresOnboarding
-        ? NextResponse.next()
-        : redirectTo(onboardingDestination, request);
+      if (requiresOnboarding) return NextResponse.next();
+
+      // A migrated account can be marked onboarded before its profile exists.
+      if (onboardingDestination.startsWith("/event/")) {
+        try {
+          await fetchBackendFromServer({
+            endpoint: "/profiles/user",
+            method: "GET",
+            nextServerContext: {
+              request: request as any,
+              response: response as any,
+            },
+          });
+        } catch (error) {
+          if (
+            error &&
+            typeof error === "object" &&
+            "status" in error &&
+            error.status === 404
+          ) {
+            return NextResponse.next();
+          }
+          throw error;
+        }
+      }
+      return redirectTo(onboardingDestination, request);
     }
 
     if (requiresOnboarding) {

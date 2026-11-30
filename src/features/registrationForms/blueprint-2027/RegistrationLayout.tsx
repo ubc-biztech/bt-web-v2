@@ -45,6 +45,7 @@ type LayoutProps<Values extends FieldValues, Entry extends Question<Values>> = {
   isRequired?: (question: Entry) => boolean;
   validateSection?: (group: string) => boolean;
   submitting?: boolean;
+  busyLabel?: string;
   onSubmit?: (values: Values) => Promise<void | "redirecting">;
 };
 
@@ -103,6 +104,7 @@ export function RegistrationLayout<
   isRequired,
   validateSection,
   submitting,
+  busyLabel,
   onSubmit,
 }: LayoutProps<Values, Entry>) {
   const formId = useId();
@@ -405,7 +407,7 @@ export function RegistrationLayout<
             <div className={styles.confirmActions}>
               <Button type="submit" className={styles.okButton} disabled={busy}>
                 {busy
-                  ? "Submitting..."
+                  ? (busyLabel ?? "Submitting...")
                   : flow.kind === "review"
                     ? "Submit"
                     : "OK"}

@@ -6,7 +6,10 @@ import { MISRegistrationForm } from "./mis-2026/RegistrationForm";
 import { MIS_REGISTRATION_QUESTIONS } from "./mis-2026/Definition";
 import { HelloHacksRegistrationForm } from "./hello-hacks-2026/RegistrationForm";
 import { HELLO_HACKS_REGISTRATION_QUESTIONS } from "./hello-hacks-2026/Definition";
-import { BluePrintRegistrationForm } from "./blueprint-2027/RegistrationForm";
+import {
+  BluePrintRegistrationForm,
+  BluePrintRegistrationPreview,
+} from "./blueprint-2027/RegistrationForm";
 import { BLUEPRINT_REGISTRATION_QUESTIONS } from "./blueprint-2027/Definition";
 
 const DefaultRegistrationForm = dynamic(() =>
@@ -18,6 +21,8 @@ const DefaultRegistrationForm = dynamic(() =>
 export type RegistrationFormDefinition = {
   label: string;
   Component: ComponentType<RegistrationFormProps>;
+  Preview?: ComponentType;
+  fullWidth?: boolean;
   questions?: readonly RegistrationQuestion[];
 };
 
@@ -42,6 +47,8 @@ export const REGISTRATION_FORMS = {
   "blueprint-2027": {
     label: "BluePrint 2027 registration form",
     Component: BluePrintRegistrationForm,
+    Preview: BluePrintRegistrationPreview,
+    fullWidth: true,
     questions: BLUEPRINT_REGISTRATION_QUESTIONS,
   },
 } as const satisfies Record<string, RegistrationFormDefinition>;
@@ -63,7 +70,9 @@ export function isRegistrationFormKey(
   return Object.prototype.hasOwnProperty.call(REGISTRATION_FORMS, value);
 }
 
-export function getRegistrationForm(key?: string) {
+export function getRegistrationForm(
+  key?: string,
+): RegistrationFormDefinition | undefined {
   const resolvedKey = key ?? DEFAULT_REGISTRATION_FORM_KEY;
 
   return isRegistrationFormKey(resolvedKey)

@@ -389,8 +389,13 @@ const ProfilePage = ({
           url={additionalLink}
         />
       )}
-      {resumeURL && profileData.viewableMap?.resumeURL === true && (
-        <LinkButton linkIcon={FileText} label="Resume" url={resumeURL} />
+      {resumeURL && (
+        <LinkButton
+          linkIcon={FileText}
+          label="Résumé"
+          url={resumeURL}
+          showURL={false}
+        />
       )}
     </div>
   );

@@ -6,6 +6,7 @@ type ChoiceFieldProps<Option extends string> = {
   describedBy?: string;
   invalid?: boolean;
   required?: boolean;
+  disabled?: boolean;
   form?: string;
   options: readonly Option[];
   labels?: Readonly<Partial<Record<Option, string>>>;
@@ -37,6 +38,7 @@ export function ChoiceField<Option extends string>(
   return (
     <fieldset
       id={props.id}
+      disabled={props.disabled}
       aria-labelledby={props.labelledBy}
       aria-describedby={props.describedBy}
       aria-invalid={props.invalid}

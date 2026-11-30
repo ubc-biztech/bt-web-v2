@@ -2,6 +2,11 @@ import { z } from "zod";
 import type { User } from "@/types";
 import type { UserProfile } from "@/queries/userProfile";
 import type { RegistrationPayload } from "@/lib/registrationStrategy/registrationStrategy";
+import {
+  isPhoneNumber,
+  normalizePhoneNumber,
+  PHONE_NUMBER_ERROR,
+} from "@/lib/profileContact";
 import { FACULTIES, YEAR_LEVELS } from "./demographics";
 import {
   AREAS_OF_EXPERTISE,
@@ -16,6 +21,11 @@ import {
 export const blueprintAttendeeRegistrationSchema = z
   .object({
     email: z.string().email("Enter a valid email address."),
+    phoneNumber: z
+      .string()
+      .transform(normalizePhoneNumber)
+      .refine(isPhoneNumber, PHONE_NUMBER_ERROR),
+    allowSmsNotifications: z.boolean(),
     firstName: z.string().trim().min(1, "Enter your first name."),
     lastName: z.string().trim().min(1, "Enter your last name."),
     pronouns: z.enum(PRONOUNS, { required_error: "Select your pronouns." }),
@@ -33,22 +43,7 @@ export const blueprintAttendeeRegistrationSchema = z
       .array(z.enum(AREAS_OF_EXPERTISE))
       .min(1, "Select at least one area of interest."),
     otherInterest: z.string().trim(),
-    resume: z
-      .custom<File>(
-        (value) => typeof File !== "undefined" && value instanceof File,
-        "Upload your resume to continue.",
-      )
-      .refine(
-        (file) =>
-          file.type === "application/pdf" ||
-          (!file.type && /\.pdf$/i.test(file.name)),
-        "Upload your resume as a PDF.",
-      )
-      .refine(
-        (file) => file.size > 0 && file.size <= 3 * 1024 * 1024,
-        "Upload a PDF up to 3 MB.",
-      )
-      .optional(),
+    resume: z.string().trim(),
     keepResumePrivate: z.boolean(),
     execReferral: z.string().trim(),
   })
@@ -57,7 +52,7 @@ export const blueprintAttendeeRegistrationSchema = z
       validation.addIssue({
         code: "custom",
         path: ["resume"],
-        message: "Upload a PDF or opt out of sharing your resume.",
+        message: "Upload a PDF, use your saved resume, or skip this step.",
       });
     }
     if (
@@ -83,6 +78,16 @@ export type BlueprintAttendeeRegistrationValues = z.infer<
   typeof blueprintAttendeeRegistrationSchema
 >;
 
+export type BlueprintAttendeeProfile = Pick<
+  UserProfile,
+  | "year"
+  | "major"
+  | "phoneNumber"
+  | "allowSmsNotifications"
+  | "resume"
+  | "resumeURL"
+>;
+
 const normalizeOption = (value: string) =>
   value.toLowerCase().replace(/[^a-z0-9+]/g, "");
 
@@ -99,7 +104,7 @@ function registrationYear(savedYear?: string | number): string {
 
 export function attendeeDefaults(
   user: User,
-  profile?: Pick<UserProfile, "year" | "major">,
+  profile?: BlueprintAttendeeProfile,
 ): Partial<BlueprintAttendeeRegistrationValues> {
   const faculty = normalizeOption(user.faculty ?? "");
   const facultyOption = Object.entries(FACULTIES).find(
@@ -113,6 +118,8 @@ export function attendeeDefaults(
 
   return {
     email: user.email || user.id,
+    phoneNumber: profile?.phoneNumber ?? "",
+    allowSmsNotifications: profile?.allowSmsNotifications ?? false,
     firstName: user.fname ?? "",
     lastName: user.lname ?? "",
     otherPronoun: "",
@@ -123,6 +130,7 @@ export function attendeeDefaults(
     otherDietaryRestrictions: dietOption ? "" : diet.replace(/^other:\s*/i, ""),
     interests: [],
     otherInterest: "",
+    resume: "",
     keepResumePrivate: false,
     execReferral: "",
   };
@@ -131,12 +139,15 @@ export function attendeeDefaults(
 export function buildRegistrationPayload(
   values: BlueprintAttendeeRegistrationValues,
   studentId: User["studentId"],
-  resumeUrl?: string,
 ): RegistrationPayload {
   return {
     email: values.email,
     fname: values.firstName,
     studentId,
+    blueprintContact: {
+      phoneNumber: values.phoneNumber,
+      allowSmsNotifications: values.allowSmsNotifications,
+    },
     basicInformation: {
       fname: values.firstName,
       lname: values.lastName,
@@ -154,7 +165,7 @@ export function buildRegistrationPayload(
     },
     dynamicResponses: {
       ...(!values.keepResumePrivate &&
-        resumeUrl && { [resumeQuestion.questionId]: resumeUrl }),
+        values.resume && { [resumeQuestion.questionId]: "Saved on profile" }),
       [interestsQuestion.questionId]: values.interests
         .map((interest) =>
           interest === "Other" ? values.otherInterest : interest,

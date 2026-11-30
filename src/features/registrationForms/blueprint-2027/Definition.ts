@@ -54,16 +54,31 @@ export const referralQuestion = {
 export const resumeQuestion = {
   questionId: "bp_resume",
   label: "Resume",
-  type: "UPLOAD",
+  type: "TEXT",
   required: false,
 };
 
 export const resumeConsentQuestion = {
   questionId: "bp_resume_consent",
-  label: "Share resume with BluePrint recruiters",
+  label: "Use profile resume for BluePrint",
   type: "SELECT",
   choices: "Yes,No",
   required: true,
+};
+
+export const phoneQuestion = {
+  questionId: "bp_phone_number",
+  label: "Phone number",
+  type: "TEXT",
+  required: true,
+};
+
+export const smsQuestion = {
+  questionId: "bp_sms_notifications",
+  label: "Allow SMS notifications",
+  type: "SELECT",
+  choices: "Yes,No",
+  required: false,
 };
 
 export const BLUEPRINT_REGISTRATION_QUESTIONS = [
@@ -71,6 +86,8 @@ export const BLUEPRINT_REGISTRATION_QUESTIONS = [
   referralQuestion,
   resumeQuestion,
   resumeConsentQuestion,
+  phoneQuestion,
+  smsQuestion,
 ] satisfies readonly RegistrationQuestion[];
 
 export const blueprintHeadshotSchema = z
