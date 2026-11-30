@@ -20,10 +20,12 @@ import {
 import {
   PARTNER_GROUPS,
   PARTNER_QUESTIONS,
-  PARTNER_WELCOME,
+  PARTNER_WELCOME_BODY,
   type PartnerQuestion,
   type PartnerQuestionField,
 } from "./partnerFlow";
+
+const INDEPENDENT_PARTICIPATION = "I’m participating independently";
 
 type Props =
   | { mode: "preview" }
@@ -132,7 +134,7 @@ export function BluePrintPartnerRegistrationForm(props: Props) {
               {...form.register("linkedin")}
               type="text"
               value={values.linkedin}
-              placeholder={question.placeholder}
+              placeholder={question.placeholder ?? " "}
               onChange={(event) => {
                 form.setValue("linkedin", event.target.value, {
                   shouldDirty: true,
@@ -180,27 +182,30 @@ export function BluePrintPartnerRegistrationForm(props: Props) {
                 aria-required={!values.participatingIndependently}
                 disabled={values.participatingIndependently}
                 autoComplete={question.autoComplete}
-                placeholder={question.placeholder}
+                placeholder={question.placeholder ?? " "}
                 className={styles.textInput}
               />
-              <label className={styles.independentChoice}>
-                <input
-                  type="checkbox"
-                  {...form.register("participatingIndependently")}
-                  onChange={(event) => {
-                    form.setValue(
-                      "participatingIndependently",
-                      event.target.checked,
-                      {
-                        shouldDirty: true,
-                      },
-                    );
-                    if (event.target.checked) form.clearErrors("companyName");
-                    else void form.trigger("companyName");
-                  }}
-                />
-                I’m participating independently
-              </label>
+              <ChoiceField
+                {...choiceProps}
+                id={`${common.id}-independent`}
+                required={false}
+                invalid={false}
+                multiple
+                options={[INDEPENDENT_PARTICIPATION]}
+                value={
+                  values.participatingIndependently
+                    ? [INDEPENDENT_PARTICIPATION]
+                    : []
+                }
+                onChange={(selected) => {
+                  const independent = selected.length > 0;
+                  form.setValue("participatingIndependently", independent, {
+                    shouldDirty: true,
+                  });
+                  if (independent) form.clearErrors("companyName");
+                  else void form.trigger("companyName");
+                }}
+              />
             </div>
           );
         }
@@ -216,7 +221,7 @@ export function BluePrintPartnerRegistrationForm(props: Props) {
             }}
             type={question.type}
             autoComplete={question.autoComplete}
-            placeholder={question.placeholder}
+            placeholder={question.placeholder ?? " "}
             autoCapitalize={question.type === "url" ? "none" : undefined}
             autoCorrect={question.type === "url" ? "off" : undefined}
             spellCheck={question.type === "url" ? false : undefined}
@@ -235,7 +240,7 @@ export function BluePrintPartnerRegistrationForm(props: Props) {
               textarea.current = element;
               if (element) resizeAskMeAbout(element);
             }}
-            placeholder={question.placeholder}
+            placeholder={question.placeholder ?? " "}
             rows={1}
             className={`${styles.textInput} ${styles.textarea}`}
           />
@@ -290,8 +295,10 @@ export function BluePrintPartnerRegistrationForm(props: Props) {
             <p className={styles.uploadLabel}>Upload your own</p>
             <FileUploadField
               {...choiceProps}
+              dropzone
               id={`${common.id}-file`}
               required={false}
+              disabled={headshot === "linkedin-permission"}
               accept={question.accept}
               value={headshot instanceof File ? headshot : undefined}
               onChange={(file) =>
@@ -405,11 +412,11 @@ export function BluePrintPartnerRegistrationForm(props: Props) {
 
   return (
     <RegistrationLayout
+      variant="partner"
       form={form}
       groups={PARTNER_GROUPS}
       questions={PARTNER_QUESTIONS}
-      title={PARTNER_WELCOME.title}
-      welcomeBody={PARTNER_WELCOME.body}
+      welcomeBody={PARTNER_WELCOME_BODY}
       formLabel="BluePrint partner registration"
       email={values.email}
       renderControl={control}

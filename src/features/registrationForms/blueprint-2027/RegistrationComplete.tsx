@@ -27,7 +27,7 @@ export function RegistrationComplete({
         {preview ? "Preview complete" : "Registration submitted"}
       </h2>
       <p>
-        Thank you for your registration for BluePrint Tech Week 2027. We will
+        Thank you for your registration for BluePrint Tech Week. We will
         send any further information to {email}. If you have any questions,
         please reach out to us at{" "}
         <a

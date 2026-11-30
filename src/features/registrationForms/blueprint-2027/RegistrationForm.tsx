@@ -317,6 +317,7 @@ function AttendeeFields({
               : undefined,
           )}
           type={question.type ?? "text"}
+          placeholder=" "
           autoComplete={question.autoComplete}
           readOnly={question.readOnly}
         />
@@ -341,40 +342,37 @@ function AttendeeFields({
     if (question.kind === "upload") {
       return (
         <div className={styles.headshot}>
-          {!values.keepResumePrivate && (
-            <>
-              <FileUploadField
-                {...choiceProps}
-                dropzone
-                accept={RESUME_ACCEPT}
-                displayName={values.resume || undefined}
-                disabled={uploading}
-                onChange={(file) => void uploadResume(file)}
-              />
-              {uploading && <p role="status">Saving resume to your profile…</p>}
-              {savedResumeName && !values.resume && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={uploading}
-                  onClick={() =>
-                    setValue("resume", savedResumeName, {
-                      shouldDirty: true,
-                      shouldValidate: true,
-                    })
-                  }
-                >
-                  Use saved resume
-                </Button>
-              )}
-              {values.resume && (
-                <p role="status">
-                  {onUpload
-                    ? "Saved to your BizTech profile."
-                    : "Resume selected for preview."}
-                </p>
-              )}
-            </>
+          <FileUploadField
+            {...choiceProps}
+            dropzone
+            accept={RESUME_ACCEPT}
+            displayName={values.resume || undefined}
+            disabled={uploading || values.keepResumePrivate}
+            onChange={(file) => void uploadResume(file)}
+          />
+          {uploading && <p role="status">Saving resume to your profile…</p>}
+          {savedResumeName && !values.resume && (
+            <Button
+              type="button"
+              variant="outline"
+              className={styles.secondaryButton}
+              disabled={uploading || values.keepResumePrivate}
+              onClick={() =>
+                setValue("resume", savedResumeName, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                })
+              }
+            >
+              Use saved resume
+            </Button>
+          )}
+          {values.resume && (
+            <p role="status">
+              {onUpload
+                ? "Saved to your BizTech profile."
+                : "Resume selected for preview."}
+            </p>
           )}
           <ChoiceField
             {...choiceProps}
@@ -510,11 +508,11 @@ function AttendeeFields({
 
   return (
     <RegistrationLayout
+      variant="attendee"
       form={form}
       groups={ATTENDEE_GROUPS}
       questions={ATTENDEE_QUESTIONS}
-      title="BluePrint Tech Week 2027 Registration"
-      welcomeBody="Register to attend BluePrint Tech Week 2027. If you have any trouble filling out the form, please reach out to us at"
+      welcomeBody="Register to attend BluePrint Tech Week. If you have any trouble filling out the form, please reach out to us at"
       isRequired={(question) =>
         question.field === "resume"
           ? !values.keepResumePrivate

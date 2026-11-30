@@ -1,14 +1,62 @@
 .shell {
   --registration-nav-top: 0px;
+  --registration-arrow-gap: 16px;
   width: 100%;
   min-height: 100svh;
   padding: 24px clamp(24px, 4vw, 56px) 24px;
-  background: white;
-  color: black;
+  background: var(--registration-surface, white);
+  color: var(--registration-ink, black);
   font-family: "Schibsted Grotesk", Arial, sans-serif;
   letter-spacing: -0.03em;
   display: flex;
   flex-direction: column;
+}
+.shell[data-step="welcome"] {
+  --registration-ink: white;
+  --registration-muted: rgb(255 255 255 / 75%);
+  --registration-surface: black;
+}
+.shell[data-step="welcome"],
+.questionnaireBackdrop::before {
+  background-image: url("/assets/2027/blueprint/registration-starfield.webp");
+  background-position: center;
+  background-size: cover;
+}
+.shell[data-step="welcome"],
+.shell:is([data-step="section"], [data-step="review"]) {
+  --registration-primary-border: transparent;
+  --registration-primary-hover: rgb(255 255 255 / 70%);
+  --registration-nav-button: transparent;
+  --registration-nav-button-hover: rgb(255 255 255 / 10%);
+  --registration-control-focus: #afbcff;
+}
+.shell:is([data-step="section"], [data-step="review"]) {
+  --registration-surface: #030303;
+  --registration-ink: #f7f8ff;
+  --registration-muted: #bec3d6;
+  --registration-placeholder: #9da6bf;
+  --registration-accent: #afbcff;
+  --registration-accent-wash: #20263f;
+  --registration-surface-raised: #212637;
+  --registration-border: #9ba5c3;
+  --registration-error: #ffaba3;
+  --registration-nav: rgb(3 3 3 / 85%);
+  position: relative;
+  isolation: isolate;
+  color-scheme: dark;
+}
+.questionnaireBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.questionnaireBackdrop::before {
+  content: "";
+  display: block;
+  position: sticky;
+  top: var(--registration-nav-top);
+  height: min(100%, calc(100svh - var(--registration-nav-top)));
 }
 .shell[data-mode="preview"] {
   min-height: 640px;
@@ -18,7 +66,7 @@
 }
 .previewNote {
   margin-bottom: 24px;
-  color: #606060;
+  color: var(--registration-muted, #606060);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -41,7 +89,7 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: rgb(255 255 255 / 94%);
+  background: var(--registration-nav, rgb(255 255 255 / 94%));
   backdrop-filter: blur(8px);
   mask-image: linear-gradient(black calc(100% - 16px), transparent);
 }
@@ -62,10 +110,10 @@
   width: 100%;
   height: 4px;
   border-radius: 1px;
-  background: #e5e5e5;
+  background: var(--registration-surface-raised, #e5e5e5);
 }
 .groups [data-complete="true"] .segment {
-  background: black;
+  background: var(--registration-accent, black);
 }
 .page {
   flex: 1;
@@ -83,26 +131,29 @@
   animation-name: page-back;
 }
 .page :is(input, select, textarea, button) {
-  scroll-margin-top: calc(var(--registration-nav-top) + 80px);
+  scroll-margin-top: calc(
+    var(--registration-nav-top) + 88px + var(--registration-arrow-gap)
+  );
 }
 .pageIntro {
   margin-bottom: 20px;
 }
 .shell .title,
 .completion .title {
-  color: black !important;
+  color: var(--registration-ink, black) !important;
   font-family: "Source Serif 4", Georgia, serif;
   font-size: clamp(28px, 3.5vw, 40px);
   font-weight: 350;
   line-height: 1.05;
   letter-spacing: -0.05em;
 }
-.title:focus {
+.title:focus,
+.welcomeTitle:focus {
   outline: none;
 }
 .sectionDescription {
   margin-top: 12px;
-  color: #606060;
+  color: var(--registration-muted, #606060);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -118,31 +169,19 @@
 .fields > [data-question-field="lastName"] {
   grid-column: span 1;
 }
+.textInput {
+  composes: textBox from "./components/RegistrationFields.module.css";
+}
 .shell .textInput {
   width: 100%;
   height: 44px;
   min-height: 44px;
-  border: 0;
-  border-bottom: 1px solid black;
-  border-radius: 0;
-  padding: 8px 0;
-  background: transparent;
-  box-shadow: none;
+  padding: 8px 12px;
   font-family: inherit;
   font-size: 16px;
   line-height: 1.45;
   letter-spacing: -0.025em;
-  color: black;
   transition: border-color 180ms ease;
-}
-.shell .textInput:focus {
-  border-color: #0057ff;
-  outline: none;
-  box-shadow: inset 0 -1px 0 #0057ff;
-}
-.shell .textInput::placeholder {
-  color: #a3a3a3;
-  opacity: 1;
 }
 .shell .textarea {
   height: auto;
@@ -169,7 +208,7 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  margin: 4px 0 0;
+  margin: var(--registration-arrow-gap) 0 0;
 }
 .actions button {
   width: 44px;
@@ -177,39 +216,76 @@
   padding: 0;
   border: 0;
   box-shadow: none;
-  border-radius: 8px;
-  color: #0057ff;
-  background: transparent;
+  border-radius: 50%;
+  background: var(--registration-nav-button, #171825);
   cursor: pointer;
+}
+.actions button::before {
+  content: "";
+  width: 44px;
+  height: 44px;
+  background: url("/assets/2027/blueprint/registration-navigation-arrow.svg")
+    center no-repeat;
+}
+.actions .backButton::before {
+  transform: rotate(180deg);
 }
 .actions button:hover {
-  color: #0057ff;
-  background: #f2f2f2;
+  background: var(--registration-nav-button-hover, #333650);
 }
 .actions button:focus-visible {
-  outline: 2px solid #0057ff;
+  outline: 2px solid var(--registration-control-focus, #433dad);
   outline-offset: 2px;
-  color: #0057ff;
-  background: #f2f2f2;
 }
-.shell .okButton,
-.shell .startButton {
+.shell .primaryButton,
+.shell .secondaryButton {
   min-height: 44px;
-  border: 0;
+  gap: 6px;
   border-radius: 8px;
-  color: white;
-  background: #0057ff;
+  font-weight: 400;
+  box-shadow: none;
   cursor: pointer;
+}
+.shell .primaryButton {
+  border: 1px solid var(--registration-primary-border, #c4c4d3);
+  color: black;
+  background: white;
+}
+.shell .primaryButton:hover {
+  background: var(--registration-primary-hover, #e7e8ef);
+}
+.shell .secondaryButton {
+  border: 1px solid white;
+  color: white;
+  background: transparent;
+}
+.shell .secondaryButton:hover {
+  background: rgb(255 255 255 / 10%);
+}
+.primaryButton::after,
+.secondaryButton::after {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 15px;
+  background: var(--registration-button-arrow) center no-repeat;
+}
+.primaryButton {
+  --registration-button-arrow: url("/assets/2027/blueprint/registration-button-arrow-dark.svg");
+}
+.secondaryButton {
+  --registration-button-arrow: url("/assets/2027/blueprint/registration-button-arrow-light.svg");
+}
+.shell .primaryButton:focus-visible,
+.shell .secondaryButton:focus-visible {
+  outline: 2px solid var(--registration-control-focus, #433dad);
+  outline-offset: 2px;
 }
 .shell .okButton {
   align-self: flex-start;
   width: fit-content;
   min-width: 64px;
   margin-top: 0;
-}
-.shell .okButton:hover,
-.shell .startButton:hover {
-  background: #0048d6;
 }
 .shell button:disabled {
   cursor: not-allowed;
@@ -219,7 +295,7 @@
   bottom: 0;
   z-index: 2;
   padding: 12px 0 max(12px, env(safe-area-inset-bottom));
-  background: white;
+  background: var(--registration-surface, white);
 }
 .organization {
   display: grid;
@@ -230,29 +306,11 @@
   border-color: #a3a3a3;
   cursor: not-allowed;
 }
-.independentChoice {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: fit-content;
-  min-height: 44px;
-  font-size: 14px;
-  cursor: pointer;
-}
-.independentChoice input {
-  width: 18px;
-  height: 18px;
-  accent-color: #0057ff;
-}
-.independentChoice input:focus-visible {
-  outline: 2px solid #0057ff;
-  outline-offset: 4px;
-}
 .orDivider {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #606060;
+  color: var(--registration-muted, #606060);
   font-size: 13px;
 }
 .orDivider::before,
@@ -260,7 +318,7 @@
   content: "";
   height: 1px;
   flex: 1;
-  background: #dedede;
+  background: var(--registration-border, #dedede);
 }
 .uploadLabel {
   font-size: 14px;
@@ -274,12 +332,13 @@
   gap: clamp(32px, 5vw, 72px);
   align-items: center;
   margin: 24px auto 48px;
-  animation: page-in 300ms ease both;
+  animation: page-in 300ms ease backwards;
 }
 .welcomeMedia {
   position: relative;
   overflow: hidden;
   border-radius: 4px;
+  mix-blend-mode: lighten;
 }
 .welcomeImage {
   display: block;
@@ -297,9 +356,31 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 24px;
+  container-type: inline-size;
+}
+.shell .welcomeTitle {
+  color: var(--registration-ink, white);
+  font-family: inherit;
+  font-size: clamp(22px, 11cqi, 56px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+.techWeek {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-style: italic;
+  font-weight: 300;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.registrationSubtitle {
+  display: block;
+  margin-top: 0.15em;
+  font-size: 0.61em;
+  letter-spacing: -0.04em;
 }
 .welcomeBody {
-  color: #606060;
+  color: var(--registration-muted, #606060);
   font-size: 15px;
   line-height: 1.6;
   letter-spacing: -0.015em;
@@ -307,6 +388,12 @@
 .shell .startButton {
   margin-top: 8px;
   padding: 12px 28px;
+}
+.welcomeBody .contactLink {
+  color: inherit;
+}
+.welcomeBody .contactLink:focus-visible {
+  outline-color: white;
 }
 .completion {
   max-width: 800px;
@@ -343,11 +430,11 @@
 .shell .reviewHeading {
   font-size: 12px;
   font-weight: 600;
-  color: #0057ff;
+  color: var(--registration-accent, #0057ff);
   text-transform: uppercase;
   letter-spacing: -0.015em;
   padding: 12px 0;
-  border-bottom: 1px solid rgb(0 0 0 / 0.15);
+  border-bottom: 1px solid var(--registration-surface-raised, #e5e5e5);
 }
 .reviewRow {
   display: flex;
@@ -355,7 +442,7 @@
   align-items: center;
   gap: 24px;
   padding: 14px 0;
-  border-bottom: 1px solid #e5e5e5;
+  border-bottom: 1px solid var(--registration-surface-raised, #e5e5e5);
 }
 .reviewRow > div {
   min-width: 0;
@@ -363,7 +450,7 @@
 .reviewRow dt {
   position: relative;
   font-size: 14px;
-  color: #606060;
+  color: var(--registration-muted, #606060);
 }
 .reviewRow dt::before {
   content: "";
@@ -373,7 +460,7 @@
   width: 6px;
   height: 6px;
   border-radius: 1px;
-  background: black;
+  background: var(--registration-ink, black);
 }
 .reviewRow dd {
   margin-top: 8px;
@@ -386,17 +473,17 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  color: #0057ff;
+  color: var(--registration-accent, #0057ff);
   border-radius: 8px;
   background: transparent;
   cursor: pointer;
 }
 .edit:hover {
-  background: #f2f2f2;
+  background: var(--registration-accent-wash, #f2f2f2);
 }
 .error {
   margin-top: 24px;
-  color: #b42318;
+  color: var(--registration-error, #b42318);
   font-size: 14px;
 }
 .srOnly {
@@ -431,9 +518,6 @@
   }
 }
 @media (min-width: 768px) {
-  :global(html):has(.shell) {
-    scrollbar-gutter: stable;
-  }
   .shell {
     padding-top: clamp(48px, 7svh, 72px);
   }
@@ -451,9 +535,14 @@
     grid-template-columns: 1fr;
     max-width: 520px;
     margin-top: 8px;
+    gap: 16px;
+  }
+  .welcomeContent {
+    gap: 16px;
   }
   .welcomeImage {
-    max-height: none;
+    height: clamp(88px, 22svh, 220px);
+    padding: 0;
   }
 }
 @media (max-width: 640px) {
@@ -483,5 +572,19 @@
   }
   .textInput {
     transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .actions button::before {
+    content: "→" / "";
+    display: grid;
+    place-items: center;
+    color: ButtonText;
+    background: none;
+    font-size: 24px;
+  }
+  .actions button:disabled::before {
+    color: GrayText;
   }
 }

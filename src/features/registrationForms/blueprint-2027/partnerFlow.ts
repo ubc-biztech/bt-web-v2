@@ -5,10 +5,8 @@ import {
   type RegistrationFlow,
 } from "./registrationFlow";
 
-export const PARTNER_WELCOME = {
-  title: "BluePrint Tech Week 2027 Partner Registration",
-  body: "Thank you for your interest in partnering with BluePrint Tech Week 2027! Please fill out the following form to register as a partner. We look forward to collaborating with you and making this event a success. If you have any trouble filling out the form, please reach out to us at",
-};
+export const PARTNER_WELCOME_BODY =
+  "Thank you for your interest in partnering with BluePrint Tech Week! Please fill out the following form to register as a partner. We look forward to collaborating with you and making this event a success. If you have any trouble filling out the form, please reach out to us at";
 
 export const PARTNER_GROUPS = [
   {

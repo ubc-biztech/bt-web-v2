@@ -47,14 +47,15 @@ export function FileUploadField({
       <label
         className={styles.uploadButton}
         data-dropzone={dropzone || undefined}
-        data-dragging={dragging || undefined}
+        data-disabled={disabled || undefined}
+        data-dragging={(dragging && !disabled) || undefined}
         onDragOver={
-          dropzone && !disabled
+          dropzone
             ? (event) => {
                 if (!event.dataTransfer.types.includes("Files")) return;
                 event.preventDefault();
-                event.dataTransfer.dropEffect = "copy";
-                setDragging(true);
+                event.dataTransfer.dropEffect = disabled ? "none" : "copy";
+                setDragging(!disabled);
               }
             : undefined
         }
@@ -87,7 +88,7 @@ export function FileUploadField({
             .join(" ")}
           onChange={(event) => {
             const file = event.target.files?.[0];
-            if (file) onChange(file);
+            if (file && !disabled) onChange(file);
             event.target.value = "";
           }}
         />
@@ -95,9 +96,11 @@ export function FileUploadField({
         {dropzone ? (
           <span className={styles.dropzoneContent}>
             <span>
-              {selectedFileName
-                ? "Drop or choose a different file"
-                : "Drag a file here or click to browse"}
+              {disabled
+                ? "File upload unavailable"
+                : selectedFileName
+                  ? "Drop or choose a different file"
+                  : "Drag a file here or click to browse"}
             </span>
             <span className={styles.fileName} role="status">
               {fileName}

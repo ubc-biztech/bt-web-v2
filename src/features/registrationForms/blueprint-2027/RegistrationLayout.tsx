@@ -2,7 +2,8 @@ import { useEffect, useId, useReducer, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { FieldPath, FieldValues, UseFormReturn } from "react-hook-form";
 import Head from "next/head";
-import { ArrowLeft, ArrowRight, Pencil } from "lucide-react";
+import Image from "next/image";
+import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   QuestionField,
@@ -32,7 +33,7 @@ type LayoutProps<Values extends FieldValues, Entry extends Question<Values>> = {
   form: UseFormReturn<Values>;
   groups: readonly [Group, ...Group[]];
   questions: readonly Entry[];
-  title: string;
+  variant: "attendee" | "partner";
   welcomeBody: string;
   formLabel: string;
   email?: string;
@@ -49,39 +50,6 @@ type LayoutProps<Values extends FieldValues, Entry extends Question<Values>> = {
   onSubmit?: (values: Values) => Promise<void | "redirecting">;
 };
 
-function WelcomeVideo() {
-  const video = useRef<HTMLVideoElement>(null);
-  const [autoplayAllowed, setAutoplayAllowed] = useState(false);
-
-  useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    function applyPreference() {
-      setAutoplayAllowed(!preference.matches);
-      if (preference.matches) video.current?.pause();
-      else void video.current?.play().catch(() => {});
-    }
-    applyPreference();
-    preference.addEventListener("change", applyPreference);
-    return () => preference.removeEventListener("change", applyPreference);
-  }, []);
-
-  return (
-    <div className={styles.welcomeMedia}>
-      <video
-        ref={video}
-        src="/assets/2027/blueprint/blueprint-registration-welcome.mp4"
-        poster="/assets/2027/blueprint/blueprint-registration-welcome-poster.jpg"
-        muted
-        loop
-        playsInline
-        autoPlay={autoplayAllowed}
-        aria-hidden="true"
-        className={styles.welcomeImage}
-      />
-    </div>
-  );
-}
-
 function questionControl(shell: HTMLElement | null, field: string) {
   return shell?.querySelector<HTMLElement>(
     `[data-question-field="${field}"] :is(input, select, textarea):not(:disabled)`,
@@ -95,7 +63,7 @@ export function RegistrationLayout<
   form,
   groups,
   questions,
-  title,
+  variant,
   welcomeBody,
   formLabel,
   email,
@@ -209,11 +177,17 @@ export function RegistrationLayout<
   }
 
   return (
-    <section ref={shell} className={styles.shell} data-mode={mode}>
+    <section
+      ref={shell}
+      className={styles.shell}
+      data-mode={mode}
+      data-step={flow.kind}
+      data-variant={variant}
+    >
       <Head>
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=Source+Serif+4:ital,wght@0,350;1,350&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,14,350;1,60,400&display=swap"
         />
       </Head>
       {mode === "preview" && (
@@ -228,10 +202,25 @@ export function RegistrationLayout<
         />
       ) : flow.kind === "welcome" ? (
         <div className={styles.welcome}>
-          <WelcomeVideo />
+          <div className={styles.welcomeMedia}>
+            <Image
+              src="/assets/2027/blueprint/registration-crest.webp"
+              alt=""
+              width={782}
+              height={756}
+              priority
+              unoptimized
+              className={styles.welcomeImage}
+            />
+          </div>
           <div className={styles.welcomeContent}>
-            <h2 ref={heading} tabIndex={-1} className={styles.title}>
-              {title}
+            <h2 ref={heading} tabIndex={-1} className={styles.welcomeTitle}>
+              BluePrint <span className={styles.techWeek}>Tech Week</span>{" "}
+              <span className={styles.registrationSubtitle}>
+                {variant === "partner"
+                  ? "Partner Registration"
+                  : "Attendee Registration"}
+              </span>
             </h2>
             <p className={styles.welcomeBody}>
               {welcomeBody}{" "}
@@ -245,10 +234,10 @@ export function RegistrationLayout<
             </p>
             <Button
               type="button"
-              className={styles.startButton}
+              className={`${styles.primaryButton} ${styles.startButton}`}
               onClick={() => void advance()}
             >
-              Start <ArrowRight size={18} aria-hidden="true" />
+              Start
             </Button>
           </div>
         </div>
@@ -273,6 +262,7 @@ export function RegistrationLayout<
           aria-busy={busy}
           className={styles.form}
         >
+          <div aria-hidden="true" className={styles.questionnaireBackdrop} />
           <div className={styles.navigation}>
             <nav aria-label="Registration sections">
               <ol className={styles.groups}>
@@ -300,6 +290,7 @@ export function RegistrationLayout<
               <Button
                 type="button"
                 variant="ghost"
+                className={styles.backButton}
                 aria-label={
                   flow.kind === "section" && flow.mode === "editing"
                     ? "Back to review"
@@ -310,9 +301,7 @@ export function RegistrationLayout<
                   setDirection("backward");
                   dispatch({ type: "back" });
                 }}
-              >
-                <ArrowLeft size={18} aria-hidden="true" />
-              </Button>
+              />
               <Button
                 type="button"
                 variant="ghost"
@@ -327,9 +316,7 @@ export function RegistrationLayout<
                 }
                 disabled={busy}
                 onClick={() => void advance()}
-              >
-                <ArrowRight size={18} aria-hidden="true" />
-              </Button>
+              />
             </nav>
           </div>
           <div
@@ -405,7 +392,11 @@ export function RegistrationLayout<
               </p>
             )}
             <div className={styles.confirmActions}>
-              <Button type="submit" className={styles.okButton} disabled={busy}>
+              <Button
+                type="submit"
+                className={`${styles.primaryButton} ${styles.okButton}`}
+                disabled={busy}
+              >
                 {busy
                   ? (busyLabel ?? "Submitting...")
                   : flow.kind === "review"
