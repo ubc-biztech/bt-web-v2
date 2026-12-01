@@ -9,6 +9,7 @@ export interface Company {
   ticker?: string;
   marketCapCents: number;
   netShares?: number;
+  version?: number;
   seedSharesAtIpo?: number | null;
   seedStartedAt?: number | null;
   isActive?: boolean;
@@ -25,6 +26,7 @@ export interface Market {
   phase: "SEED" | "IPO_PREPARING" | "IPO_RESETTING" | "LIVE";
   serverTime: number;
   ipoAt?: number | null;
+  allowFundedTeamMembership?: boolean;
   lastReset?: {
     ipoAt: number;
     status: "SUCCEEDED" | "DECLINED";
