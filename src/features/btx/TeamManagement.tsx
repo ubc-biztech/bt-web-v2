@@ -36,6 +36,7 @@ export interface TeamManagementProps {
   created: boolean;
   removed: boolean;
   membershipState: TeamMembershipState;
+  finalMemberLeaveLocked: boolean;
   checkingPermissions: boolean;
   busy: boolean;
   leaving: boolean;
@@ -64,6 +65,7 @@ export function TeamManagement({
   created,
   removed,
   membershipState,
+  finalMemberLeaveLocked,
   checkingPermissions,
   busy,
   leaving,
@@ -80,6 +82,7 @@ export function TeamManagement({
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const isLeader = team.leader_user_id === email;
   const canManage = !removed && membershipState === "open";
+  const canLeave = canManage && !finalMemberLeaveLocked;
   const locked =
     membershipState === "seedLocked" || membershipState === "ipoLocked";
 
@@ -93,6 +96,7 @@ export function TeamManagement({
     if (
       removed ||
       membershipState !== "open" ||
+      (confirmation?.action === "leave" && finalMemberLeaveLocked) ||
       (confirmation?.action === "remove" &&
         (!isLeader ||
           !team.members.some(
@@ -101,7 +105,14 @@ export function TeamManagement({
     ) {
       setConfirmation(null);
     }
-  }, [confirmation, isLeader, membershipState, removed, team.members]);
+  }, [
+    confirmation,
+    finalMemberLeaveLocked,
+    isLeader,
+    membershipState,
+    removed,
+    team.members,
+  ]);
 
   async function copyCode() {
     try {
@@ -115,8 +126,10 @@ export function TeamManagement({
 
   async function confirmAction() {
     if (!confirmation || !canManage || busy) return;
-    if (confirmation.action === "leave") await onLeave();
-    else await onRemove(confirmation.member);
+    if (confirmation.action === "leave") {
+      if (!canLeave) return;
+      await onLeave();
+    } else await onRemove(confirmation.member);
     setConfirmation(null);
   }
 
@@ -273,15 +286,20 @@ export function TeamManagement({
                   );
                 })}
               </ul>
-              <div className="flex justify-end border-t border-[#263850] pt-5">
+              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#263850] pt-5">
+                {finalMemberLeaveLocked && (
+                  <p className="mr-auto text-[13px] text-[#98a9c8]">
+                    This company must keep at least one member.
+                  </p>
+                )}
                 <Button
                   className={`${dangerButton} w-full md:w-auto`}
-                  disabled={busy || !canManage}
+                  disabled={busy || !canLeave}
                   onClick={() => setConfirmation({ action: "leave" })}
                 >
                   {leaving
                     ? "Leaving…"
-                    : locked
+                    : locked || finalMemberLeaveLocked
                       ? "Leave company (locked)"
                       : "Leave company"}
                 </Button>
@@ -324,7 +342,11 @@ export function TeamManagement({
             </AlertDialogCancel>
             <AlertDialogAction
               className={dangerButton}
-              disabled={busy || !canManage}
+              disabled={
+                busy ||
+                !canManage ||
+                (confirmation?.action === "leave" && !canLeave)
+              }
               onClick={(event) => {
                 event.preventDefault();
                 void confirmAction();

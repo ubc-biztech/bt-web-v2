@@ -26,7 +26,12 @@ export type TeamMembershipState =
 
 export function teamMembershipState(
   snapshot:
-    | { eventId: string; phase: string; ipoAt?: number | null }
+    | {
+        eventId: string;
+        phase: string;
+        ipoAt?: number | null;
+        allowFundedTeamMembership?: boolean;
+      }
     | undefined,
   company: { seedStartedAt?: number | null; netShares?: number } | undefined,
 ): TeamMembershipState {
@@ -41,6 +46,7 @@ export function teamMembershipState(
     return "ipoLocked";
   if (snapshot.phase !== "SEED" || snapshot.ipoAt !== null || !company)
     return "unavailable";
+  if (snapshot.allowFundedTeamMembership === true) return "open";
   if (
     (company.netShares ?? 0) > 0 ||
     (typeof company.seedStartedAt === "number" &&

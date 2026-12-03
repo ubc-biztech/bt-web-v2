@@ -140,12 +140,18 @@ function EligibleTeamPage({
     (team.isSuccess && !currentTeam && !expectedDeparture.current
       ? lastTeam.current
       : null);
-  const membershipState = teamMembershipState(
-    snapshot.isSuccess ? snapshot.data : undefined,
-    snapshot.data?.projects.find(
-      (company) => company.projectId === currentTeam?.projectId,
-    ),
+  const company = snapshot.data?.projects.find(
+    (project) => project.projectId === currentTeam?.projectId,
   );
+  const marketSnapshot = snapshot.isSuccess ? snapshot.data : undefined;
+  const membershipState = teamMembershipState(marketSnapshot, company);
+  const finalMemberLeaveLocked =
+    marketSnapshot?.allowFundedTeamMembership === true &&
+    company != null &&
+    currentTeam?.members.length === 1 &&
+    (company.version !== 0 ||
+      company.seedStartedAt !== null ||
+      (company.netShares ?? 0) > 0);
   const busy =
     create.isPending ||
     join.isPending ||
@@ -299,6 +305,7 @@ function EligibleTeamPage({
       !currentTeam ||
       busy ||
       membershipWrite.current ||
+      finalMemberLeaveLocked ||
       membershipState !== "open"
     )
       return;
@@ -422,6 +429,7 @@ function EligibleTeamPage({
           created={created}
           removed={!currentTeam}
           membershipState={membershipState}
+          finalMemberLeaveLocked={finalMemberLeaveLocked}
           checkingPermissions={
             snapshot.isPending ||
             (snapshot.isFetching && membershipState === "unavailable")
