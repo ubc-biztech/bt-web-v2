@@ -58,18 +58,25 @@ const LinkButton = ({
   linkIcon: LinkIcon,
   label,
   url,
+  showURL = true,
 }: {
   linkIcon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
   label: string;
   url: string;
+  showURL?: boolean;
 }) => {
   return (
-    <Link href={url} target="_blank" className="w-full">
+    <Link
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="w-full"
+    >
       <Button className="w-full px-4 py-2 h-fit rounded-lg flex items-center gap-2 transition-colors text-bt-blue-0 shadow-[inset_0_0_12px_rgba(255,255,255,0.1)] bg-bt-blue-300 border-bt-blue-100 border hover:bg-bt-blue-400">
         <LinkIcon className="flex-shrink-0" />
         <div className="text-left min-w-0 flex-1">
           <div className="truncate">{label}</div>
-          <p className="text-xs opacity-75 truncate">{url}</p>
+          {showURL && <p className="text-xs opacity-75 truncate">{url}</p>}
         </div>
       </Button>
     </Link>

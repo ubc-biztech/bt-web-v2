@@ -25,12 +25,24 @@ import { UserProfile, BackendProfile } from "@/types";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
-import { useUserProfile, getProfileId } from "@/queries/userProfile";
+import {
+  useUserProfile,
+  getProfileId,
+  type PrivateProfileFields,
+} from "@/queries/userProfile";
 import { useForm } from "react-hook-form";
 import { toast } from "@/components/ui/use-toast";
 import { DynamicPageProps } from "@/constants/companion-events";
 import { useQueryClient } from "@tanstack/react-query";
 import { ensureAbsoluteUrl, normalizeViewableMap } from "@/util/profile";
+import { ProfileContactFields } from "@/components/ProfilePage/ProfileContactFields";
+import { ProfileResumeField } from "@/components/ProfilePage/ProfileResumeField";
+import {
+  isPhoneNumber,
+  normalizePhoneNumber,
+  PHONE_NUMBER_ERROR,
+} from "@/lib/profileContact";
+import { stageProfileResume } from "@/lib/profileResume";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -184,14 +196,7 @@ export default function BluePrintProfile2026(
           }}
           eventId={eventId}
           year={year}
-          currentUserProfile={
-            currentUserProfile
-              ? {
-                  viewableMap: currentUserProfile.viewableMap,
-                  profilePictureURL: currentUserProfile.profilePictureURL,
-                }
-              : null
-          }
+          currentUserProfile={currentUserProfile ?? null}
         />
       </BluePrintLayout>
     );
@@ -438,10 +443,7 @@ function ProfileLinks({ profile }: { profile: UserProfile }) {
     profile.linkedIn && profile.viewableMap?.linkedIn !== false;
   const showAdditionalLink =
     profile.additionalLink && profile.viewableMap?.additionalLink !== false;
-  const showResume =
-    profile.resumeURL && profile.viewableMap?.resumeURL === true;
-
-  if (!showLinkedIn && !showAdditionalLink && !showResume) return null;
+  if (!showLinkedIn && !showAdditionalLink && !profile.resumeURL) return null;
 
   return (
     <div className="flex flex-col gap-3">
@@ -473,16 +475,16 @@ function ProfileLinks({ profile }: { profile: UserProfile }) {
         </a>
       )}
 
-      {showResume && (
+      {profile.resumeURL && (
         <a
-          href={ensureAbsoluteUrl(profile.resumeURL!)}
+          href={ensureAbsoluteUrl(profile.resumeURL)}
           target="_blank"
           rel="noopener noreferrer"
           className="w-full"
         >
           <BluePrintButton className="w-full justify-center py-3 bg-transparent border-white/30">
             <FileText size={18} />
-            <span>Resume</span>
+            <span>Résumé</span>
           </BluePrintButton>
         </a>
       )}
@@ -498,7 +500,8 @@ interface ProfileFormData {
   funQuestion2: string;
   linkedIn: string;
   additionalLink: string;
-  resumeURL: string;
+  phoneNumber: string;
+  allowSmsNotifications: boolean;
   profilePictureURL: string;
   viewableMap: Record<string, boolean>;
   [key: string]: unknown;
@@ -510,10 +513,13 @@ interface BluePrintEditProfileProps {
   onSave: (updatedProfile: UserProfile) => void;
   eventId: string;
   year: string;
-  currentUserProfile: {
-    viewableMap?: Record<string, boolean>;
-    profilePictureURL?: string;
-  } | null;
+  currentUserProfile:
+    | (PrivateProfileFields & {
+        viewableMap?: Record<string, boolean>;
+        profilePictureURL?: string;
+        resumeURL?: string;
+      })
+    | null;
 }
 
 function BluePrintEditProfile({
@@ -525,11 +531,17 @@ function BluePrintEditProfile({
   currentUserProfile,
 }: BluePrintEditProfileProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
   const queryClient = useQueryClient();
 
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
+    setError,
+    clearErrors,
+    getFieldState,
     formState: { errors },
   } = useForm<ProfileFormData>({
     defaultValues: {
@@ -540,7 +552,8 @@ function BluePrintEditProfile({
       funQuestion2: profile.funQuestion2 || "",
       linkedIn: profile.linkedIn || "",
       additionalLink: profile.additionalLink || "",
-      resumeURL: profile.resumeURL || "",
+      phoneNumber: currentUserProfile?.phoneNumber ?? "",
+      allowSmsNotifications: currentUserProfile?.allowSmsNotifications ?? false,
       profilePictureURL:
         currentUserProfile?.profilePictureURL ||
         profile.profilePictureURL ||
@@ -552,8 +565,21 @@ function BluePrintEditProfile({
   });
 
   const onSubmit = async (data: ProfileFormData) => {
+    const { phoneNumber, allowSmsNotifications, ...profileValues } = data;
+    const phoneChanged = getFieldState("phoneNumber").isDirty;
+    const normalizedPhone = normalizePhoneNumber(phoneNumber);
+    if (
+      (normalizedPhone || allowSmsNotifications) &&
+      !isPhoneNumber(phoneNumber)
+    ) {
+      setError("phoneNumber", { message: PHONE_NUMBER_ERROR });
+      return;
+    }
     setIsSubmitting(true);
     try {
+      const resumeUpload = resumeFile
+        ? await stageProfileResume(resumeFile)
+        : undefined;
       // Auto-set viewableMap to true for fields that have values
       const updatedViewableMap: Record<string, boolean> = {
         ...data.viewableMap,
@@ -568,11 +594,19 @@ function BluePrintEditProfile({
         profilePictureURL: !!data.profilePictureURL?.trim(),
       };
 
-      await fetchBackend({
+      const response = await fetchBackend({
         endpoint: "/profiles/user/",
         method: "PATCH",
         data: {
-          ...data,
+          ...profileValues,
+          ...(phoneChanged && {
+            phoneNumber: normalizedPhone || null,
+          }),
+          ...((phoneChanged ||
+            getFieldState("allowSmsNotifications").isDirty) && {
+            allowSmsNotifications,
+          }),
+          ...(resumeUpload && { resumeUpload }),
           viewableMap: updatedViewableMap,
         },
         authenticatedCall: true,
@@ -596,7 +630,11 @@ function BluePrintEditProfile({
         funQuestion2: data.funQuestion2,
         linkedIn: data.linkedIn,
         additionalLink: data.additionalLink,
-        resumeURL: data.resumeURL,
+        resumeURL: updatedViewableMap.resumeURL
+          ? (response.resumeURL ??
+            currentUserProfile?.resumeURL ??
+            profile.resumeURL)
+          : "",
         profilePictureURL: data.profilePictureURL,
         viewableMap: updatedViewableMap,
       };
@@ -734,18 +772,32 @@ function BluePrintEditProfile({
                     className="w-full bg-black/30 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:border-[#6299ff]/50"
                   />
                 </div>
-                <div className="flex items-center gap-2">
-                  <FileText
-                    size={18}
-                    className="text-[#6299ff] flex-shrink-0"
-                  />
-                  <input
-                    {...register("resumeURL")}
-                    placeholder="https://drive.google.com/file/..."
-                    className="w-full bg-black/30 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:border-[#6299ff]/50"
-                  />
-                </div>
+                <ProfileResumeField
+                  file={resumeFile}
+                  onFileChange={setResumeFile}
+                  savedResume={currentUserProfile?.resume}
+                  resumeURL={currentUserProfile?.resumeURL ?? profile.resumeURL}
+                  disabled={isSubmitting}
+                />
               </div>
+            </BluePrintCard>
+
+            <BluePrintCard className="bg-black/40 border-white/20">
+              <ProfileContactFields
+                phoneNumber={watch("phoneNumber")}
+                allowSmsNotifications={watch("allowSmsNotifications")}
+                onPhoneChange={(value) => {
+                  clearErrors("phoneNumber");
+                  setValue("phoneNumber", value, { shouldDirty: true });
+                }}
+                onSmsChange={(value) =>
+                  setValue("allowSmsNotifications", value, {
+                    shouldDirty: true,
+                  })
+                }
+                phoneError={errors.phoneNumber?.message}
+                inputClassName="w-full rounded-lg border border-white/20 bg-black/30 px-4 py-3 text-white placeholder-white/40 focus:border-[#6299ff]/50 focus:outline-none"
+              />
             </BluePrintCard>
 
             <BluePrintCard className="bg-black/40 border-white/20">

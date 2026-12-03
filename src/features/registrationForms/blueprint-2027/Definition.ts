@@ -1,15 +1,6 @@
+import type { RegistrationQuestion } from "@/types";
 import { z } from "zod";
 import { normalizePartnerLinkedin } from "./linkedin";
-import type { RegistrationQuestion } from "@/types";
-
-export const BLUEPRINT_REGISTRATION_QUESTIONS =
-  [] satisfies readonly RegistrationQuestion[];
-
-export const blueprintAttendeeRegistrationSchema = z.object({});
-
-export type BlueprintAttendeeRegistrationValues = z.infer<
-  typeof blueprintAttendeeRegistrationSchema
->;
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png"];
@@ -44,6 +35,60 @@ export const DIETARY_OPTIONS = [
   "Kosher",
   "Other",
 ] as const;
+
+export const interestsQuestion = {
+  questionId: "bp_areas_of_interest",
+  label: "What are your areas of interest?",
+  type: "CHECKBOX",
+  required: true,
+  choices: AREAS_OF_EXPERTISE.join(","),
+};
+
+export const referralQuestion = {
+  questionId: "bp_exec_referral",
+  label: "Which BizTech exec referred you?",
+  type: "TEXT",
+  required: false,
+};
+
+export const resumeQuestion = {
+  questionId: "bp_resume",
+  label: "Resume",
+  type: "TEXT",
+  required: false,
+};
+
+export const resumeConsentQuestion = {
+  questionId: "bp_resume_consent",
+  label: "Use profile resume for BluePrint",
+  type: "SELECT",
+  choices: "Yes,No",
+  required: true,
+};
+
+export const phoneQuestion = {
+  questionId: "bp_phone_number",
+  label: "Phone number",
+  type: "TEXT",
+  required: true,
+};
+
+export const smsQuestion = {
+  questionId: "bp_sms_notifications",
+  label: "Allow SMS notifications",
+  type: "SELECT",
+  choices: "Yes,No",
+  required: false,
+};
+
+export const BLUEPRINT_REGISTRATION_QUESTIONS = [
+  interestsQuestion,
+  referralQuestion,
+  resumeQuestion,
+  resumeConsentQuestion,
+  phoneQuestion,
+  smsQuestion,
+] satisfies readonly RegistrationQuestion[];
 
 export const blueprintHeadshotSchema = z
   .instanceof(File, {

@@ -8,9 +8,8 @@ interface ProfileLinksProps {
 }
 
 export default function ProfileLinks({ profile }: ProfileLinksProps) {
-  const showResume =
-    profile.resumeURL && profile.viewableMap?.resumeURL === true;
-  const hasLinks = profile.linkedIn || profile.additionalLink || showResume;
+  const hasLinks =
+    profile.linkedIn || profile.additionalLink || profile.resumeURL;
 
   if (!hasLinks) return null;
 
@@ -44,16 +43,16 @@ export default function ProfileLinks({ profile }: ProfileLinksProps) {
         </a>
       )}
 
-      {showResume && (
+      {profile.resumeURL && (
         <a
-          href={ensureAbsoluteUrl(profile.resumeURL!)}
+          href={ensureAbsoluteUrl(profile.resumeURL)}
           target="_blank"
           rel="noopener noreferrer"
           className="w-full"
         >
           <BluePrintButton className="w-full justify-center py-3 bg-transparent border-white/30">
             <FileText size={18} />
-            <span>Resume</span>
+            <span>Résumé</span>
           </BluePrintButton>
         </a>
       )}

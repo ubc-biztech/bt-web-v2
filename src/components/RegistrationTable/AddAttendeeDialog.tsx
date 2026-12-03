@@ -52,7 +52,7 @@ export const AddAttendeeDialog: React.FC<AddAttendeeDialogProps> = ({
     setAddError(null);
     try {
       await fetchBackend({
-        endpoint: "/registrations",
+        endpoint: "/registrations/admin",
         method: "POST",
         data: {
           email,

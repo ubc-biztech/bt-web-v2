@@ -23,6 +23,13 @@ import { getMembershipHref, getSafeRedirect } from "@/util/url";
 import PageLoadingState from "@/components/Common/PageLoadingState";
 import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/components/ui/use-toast";
+import { ProfileContactFields } from "@/components/ProfilePage/ProfileContactFields";
+import { ProfileResumeField } from "@/components/ProfilePage/ProfileResumeField";
+import { normalizePhoneNumber } from "@/lib/profileContact";
+import {
+  stageProfileResume,
+  type SavedProfileResume,
+} from "@/lib/profileResume";
 import { MEMBERSHIP_FORM_DEFAULTS } from "@/components/SignUpForm/membershipFormSchema";
 import {
   onboardingValidationSchema,
@@ -74,6 +81,8 @@ const stepFields: (keyof OnboardingFormValues)[][] = [
     "pronounsOther",
     "email",
     "linkedIn",
+    "phoneNumber",
+    "allowSmsNotifications",
   ],
   [
     "education",
@@ -111,6 +120,11 @@ export default function Onboarding() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
+  const [existingResume, setExistingResume] = useState<{
+    resume?: SavedProfileResume;
+    resumeURL?: string;
+  }>();
   const [hasMembership, setHasMembership] = useState(false);
   const [{ step, direction }, dispatch] = useReducer(flowReducer, {
     step: 0,
@@ -122,6 +136,8 @@ export default function Onboarding() {
     defaultValues: {
       ...MEMBERSHIP_FORM_DEFAULTS,
       dietaryRestrictionsOther: "",
+      phoneNumber: "",
+      allowSmsNotifications: false,
     },
     mode: "onTouched",
   });
@@ -151,6 +167,11 @@ export default function Onboarding() {
         const savedPronouns = profile?.pronouns ?? user.gender ?? "";
         const savedLevelOfStudy = profile?.year ?? user.year ?? "";
         const standardPronouns = ["He/Him", "She/Her", "They/Them"];
+        setExistingResume(
+          profile
+            ? { resume: profile.resume, resumeURL: profile.resumeURL }
+            : undefined,
+        );
 
         reset({
           ...MEMBERSHIP_FORM_DEFAULTS,
@@ -169,6 +190,8 @@ export default function Onboarding() {
             ? ""
             : savedPronouns,
           linkedIn: profile?.linkedIn ?? "",
+          phoneNumber: profile?.phoneNumber ?? "",
+          allowSmsNotifications: profile?.allowSmsNotifications ?? false,
           levelOfStudy: ONBOARDING_YEAR_LEVELS.includes(savedLevelOfStudy)
             ? savedLevelOfStudy
             : savedLevelOfStudy
@@ -248,11 +271,24 @@ export default function Onboarding() {
   const submit = methods.handleSubmit(async (values) => {
     setSubmitting(true);
     try {
+      const { phoneNumber, allowSmsNotifications, ...profileValues } = values;
+      const phoneChanged = methods.getFieldState("phoneNumber").isDirty;
+      const resumeUpload = resumeFile
+        ? await stageProfileResume(resumeFile)
+        : undefined;
       await fetchBackend({
         endpoint: "/profiles",
         method: "POST",
         data: {
-          ...values,
+          ...profileValues,
+          ...(phoneChanged && {
+            phoneNumber: normalizePhoneNumber(phoneNumber) || null,
+          }),
+          ...((phoneChanged ||
+            methods.getFieldState("allowSmsNotifications").isDirty) && {
+            allowSmsNotifications,
+          }),
+          ...(resumeUpload && { resumeUpload }),
           dietaryRestrictions:
             values.dietaryRestrictions === "Other"
               ? values.dietaryRestrictionsOther.trim()
@@ -325,7 +361,17 @@ export default function Onboarding() {
                     }
                   />
                   <div className="mt-9">
-                    {step === 1 && <ProfileStep />}
+                    {step === 1 && (
+                      <ProfileStep>
+                        <ProfileResumeField
+                          file={resumeFile}
+                          onFileChange={setResumeFile}
+                          savedResume={existingResume?.resume}
+                          resumeURL={existingResume?.resumeURL}
+                          disabled={submitting}
+                        />
+                      </ProfileStep>
+                    )}
                     {step === 2 && <AcademicStep />}
                     {step === 3 && <PreferencesStep />}
                     {step === 4 && <HistoryStep />}
@@ -579,8 +625,9 @@ function Pills({
   );
 }
 
-function ProfileStep() {
-  const { watch } = useFormContext<OnboardingFormValues>();
+function ProfileStep({ children }: { children: React.ReactNode }) {
+  const { watch, setValue, formState } = useFormContext<OnboardingFormValues>();
+  const phoneNumber = watch("phoneNumber");
   return (
     <div className="mx-auto max-w-[560px]">
       <Heading>Create your profile</Heading>
@@ -622,12 +669,30 @@ function ProfileStep() {
         <TextField name="email" label="Email Address" type="email" disabled />
       </div>
       <div className="mt-4">
+        <ProfileContactFields
+          phoneNumber={phoneNumber}
+          allowSmsNotifications={watch("allowSmsNotifications")}
+          onPhoneChange={(next) =>
+            setValue("phoneNumber", next, {
+              shouldDirty: true,
+              shouldValidate: true,
+            })
+          }
+          onSmsChange={(enabled) =>
+            setValue("allowSmsNotifications", enabled, { shouldDirty: true })
+          }
+          phoneError={formState.errors.phoneNumber?.message}
+          inputClassName={fieldClass}
+        />
+      </div>
+      <div className="mt-4">
         <TextField
           name="linkedIn"
           label="LinkedIn"
           placeholder="https://www.linkedin.com/in/your-profile/"
         />
       </div>
+      <div className="mt-4">{children}</div>
     </div>
   );
 }

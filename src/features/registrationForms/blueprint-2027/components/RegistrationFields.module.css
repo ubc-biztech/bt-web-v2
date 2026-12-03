@@ -6,8 +6,14 @@
   gap: 4px 24px;
   min-width: 0;
 }
-.choices[data-columns="multiple"] {
+.choices[data-columns="2"],
+.choices[data-columns="3"] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 768px) {
+  .choices[data-columns="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .choiceRow {
   display: flex;
@@ -38,9 +44,9 @@
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-  border: 1px solid #767676;
+  border: 1px solid var(--registration-border, #767676);
   border-radius: 50%;
-  background: white;
+  background: var(--registration-surface, white);
   display: grid;
   place-content: center;
 }
@@ -50,48 +56,62 @@
   border-radius: 0;
 }
 .nativeControl:checked + .indicator {
-  border-color: #0057ff;
+  border-color: var(--registration-accent, #0057ff);
 }
 .nativeControl:checked + .indicator::after {
   content: "";
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #0057ff;
+  background: var(--registration-accent, #0057ff);
 }
 .choices[data-multiple="true"] .nativeControl:checked + .indicator {
-  border-color: #767676;
+  border-color: var(--registration-border, #767676);
 }
 .choices[data-multiple="true"] .nativeControl:checked + .indicator::after {
   width: 16px;
   height: 16px;
   border-radius: 0;
-  background: #0057ff;
+  background: var(--registration-accent, #0057ff);
 }
 .choice:has(input[type="radio"]:checked) {
-  color: #0057ff;
+  color: var(--registration-accent, #0057ff);
 }
 .nativeControl:focus-visible + .indicator {
-  outline: 2px solid #0057ff;
+  outline: 2px solid var(--registration-accent, #0057ff);
   outline-offset: 4px;
 }
-.other:focus {
-  outline: none;
-  box-shadow: inset 0 -1px 0 #0057ff;
+:is(input, textarea).textBox {
+  color: var(--registration-ink, black);
+  background: rgb(35 31 98 / 20%);
+  border: 0;
+  border-bottom: 1px solid #7970e6;
+  border-radius: 0;
+  box-shadow: none;
+}
+:is(input, textarea).textBox:not(:placeholder-shown) {
+  background: rgb(35 31 98 / 28%);
+  border-bottom-color: #7080e6;
+}
+:is(input, textarea).textBox:focus {
+  background: rgb(35 31 98 / 16%);
+  outline: 1px solid #7080e6;
+  outline-offset: -1px;
+  border-bottom-color: transparent;
+  border-radius: 7px;
+  box-shadow: none;
+}
+.textBox::placeholder {
+  color: var(--registration-placeholder, #55516d);
+  opacity: 1;
 }
 .other {
+  composes: textBox;
   min-width: 80px;
   width: 160px;
   max-width: 100%;
-  border: 0;
-  border-bottom: 1px solid black;
-  padding: 8px 0;
-  color: black;
-  background: transparent;
+  padding: 8px 12px;
   font: inherit;
-}
-.choiceRow:has(.nativeControl:checked) .other {
-  border-bottom-color: #0057ff;
 }
 .upload {
   display: flex;
@@ -101,7 +121,7 @@
 }
 .upload .uploadHint {
   flex-basis: 100%;
-  color: #606060;
+  color: var(--registration-muted, #606060);
   font-size: 14px;
 }
 .uploadButton {
@@ -112,19 +132,47 @@
   gap: 12px;
   min-height: 44px;
   padding: 10px 14px;
-  border: 1px solid #0057ff;
+  border: 1px solid var(--registration-accent, #0057ff);
   border-radius: 8px;
-  color: #0057ff;
+  color: var(--registration-accent, #0057ff);
   cursor: pointer;
   font-size: 14px;
   font-weight: 600;
 }
 .uploadButton:focus-within {
-  outline: 2px solid #0057ff;
+  outline: 2px solid var(--registration-accent, #0057ff);
   outline-offset: 4px;
 }
-.uploadButton:hover {
-  background: #f5f8ff;
+.uploadButton:not([data-disabled]):hover {
+  background: var(--registration-accent-wash, #f5f8ff);
+}
+.uploadButton[data-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.uploadButton[data-dropzone="true"] {
+  width: 100%;
+  min-height: 120px;
+  padding: 20px;
+  border-style: dashed;
+  flex-direction: column;
+  text-align: center;
+}
+.uploadButton[data-dragging="true"] {
+  background: var(--registration-surface-raised, #eef4ff);
+  border-style: solid;
+}
+.uploadButton[data-dropzone="true"] > * {
+  pointer-events: none;
+}
+.dropzoneContent {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.dropzoneContent .fileName {
+  color: var(--registration-muted, #606060);
+  font-weight: 400;
 }
 .fileInput {
   position: absolute;
@@ -138,7 +186,12 @@
   overflow-wrap: anywhere;
 }
 @media (max-width: 640px) {
-  .choices[data-columns="multiple"] {
+  .choices[data-columns="2"] {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 383px) {
+  .choices[data-columns="3"] {
     grid-template-columns: 1fr;
   }
 }
@@ -153,10 +206,6 @@
   .indicator {
     display: none;
   }
-}
-.other::placeholder {
-  color: #b5b5b5;
-  opacity: 1;
 }
 .questionField {
   position: relative;
@@ -173,10 +222,10 @@
   width: 6px;
   height: 6px;
   border-radius: 1px;
-  background: black;
+  background: var(--registration-ink, black);
 }
 .questionField .questionLabel {
-  color: black;
+  color: var(--registration-ink, black);
   font-family: "Source Serif 4", Georgia, serif;
   font-size: 18px;
   font-weight: 350;
@@ -186,7 +235,7 @@
 .optional {
   display: inline-block;
   margin-left: 12px;
-  color: #606060;
+  color: var(--registration-muted, #606060);
   font-family: "Schibsted Grotesk", Arial, sans-serif;
   font-size: 12px;
   font-weight: 400;
@@ -194,13 +243,13 @@
   vertical-align: middle;
 }
 .description {
-  color: #606060;
+  color: var(--registration-muted, #606060);
   font-size: 14px;
   line-height: 1.5;
   letter-spacing: -0.01em;
 }
 .error {
-  color: #b42318;
+  color: var(--registration-error, #b42318);
   font-size: 14px;
   line-height: 1.5;
 }

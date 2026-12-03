@@ -1,0 +1,19 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame 88">
+<rect x="0.5" y="0.5" width="43" height="43" rx="21.5" stroke="url(#paint0_linear_0_4)"/>
+<rect x="0.5" y="0.5" width="43" height="43" rx="21.5" stroke="url(#paint1_linear_0_4)"/>
+<path id="Arrow 1" d="M15 21.5C14.7239 21.5 14.5 21.7239 14.5 22C14.5 22.2761 14.7239 22.5 15 22.5L15 22L15 21.5ZM15 22L15 22.5L29 22.5L29 22L29 21.5L15 21.5L15 22ZM29.3536 22.3536C29.5488 22.1583 29.5488 21.8417 29.3536 21.6464L26.1716 18.4645C25.9763 18.2692 25.6597 18.2692 25.4645 18.4645C25.2692 18.6597 25.2692 18.9763 25.4645 19.1716L28.2929 22L25.4645 24.8284C25.2692 25.0237 25.2692 25.3403 25.4645 25.5355C25.6597 25.7308 25.9763 25.7308 26.1716 25.5355L29.3536 22.3536Z" fill="white" fill-opacity="0.83"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="11.5" y1="-16.5" x2="63.1602" y2="23.2866" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="0.480769" stop-color="#999999" stop-opacity="0"/>
+<stop offset="1" stop-color="white"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_4" x1="11.5" y1="-16.5" x2="63.1602" y2="23.2866" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="0.480769" stop-color="#999999" stop-opacity="0"/>
+<stop offset="1" stop-color="white"/>
+</linearGradient>
+</defs>
+</svg>

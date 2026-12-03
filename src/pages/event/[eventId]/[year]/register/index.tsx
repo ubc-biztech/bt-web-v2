@@ -84,7 +84,7 @@ export default function AttendeeFormRegister() {
   const checkRegistered = useCallback(
     async (email: string): Promise<boolean> => {
       const registrations = await fetchBackend({
-        endpoint: `/registrations?email=${email}`,
+        endpoint: `/registrations?email=${encodeURIComponent(email)}`,
         method: "GET",
         authenticatedCall: false,
       });
@@ -318,13 +318,41 @@ export default function AttendeeFormRegister() {
         return true;
       }
 
-      if (event.isApplicationBased) {
-        await state.regForFreeApp(payload);
-      } else {
-        await state.regForFree(payload);
+      try {
+        if (event.isApplicationBased) {
+          await state.regForFreeApp(payload);
+        } else {
+          await state.regForFree(payload);
+        }
+      } catch (submissionError) {
+        if (
+          !userLoggedIn ||
+          payload.email.toLowerCase() !== user.id.toLowerCase()
+        ) {
+          throw submissionError;
+        }
+
+        const saved = await RegistrationStateOld.load(
+          event,
+          payload.email,
+          user,
+        ).catch(() => null);
+        const status = saved?.registrationStatus();
+        if (
+          !saved ||
+          !saved.isAttendee() ||
+          (status !== DBRegistrationStatus.REGISTERED &&
+            status !== DBRegistrationStatus.WAITLISTED) ||
+          (event.isApplicationBased &&
+            saved.applicationStatus() !== ApplicationStatus.REVIEWING)
+        ) {
+          throw submissionError;
+        }
       }
 
-      await router.push(successUrl());
+      const url = successUrl();
+      const navigated = await router.push(url).catch(() => false);
+      if (!navigated) window.location.assign(url);
       return true;
     } catch (error) {
       console.error("Registration submission failed:", error);
@@ -336,27 +364,29 @@ export default function AttendeeFormRegister() {
   };
 
   const renderErrorText = (children: JSX.Element) => {
-    return (
-      <div className="flex text-white">
-        <div className="space-y-4 p-4 max-w-lg mx-auto py-10">
-          <div
-            className={`aspect-video bg-gray-200 rounded-lg flex relative items-center justify-center overflow-hidden`}
-          >
-            {event?.imageUrl ? (
-              <Image
-                src={event.imageUrl}
-                alt="Event Cover"
-                fill
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <span className="text-gray-400">Event Cover Photo</span>
-            )}
+    return {
+      content: (
+        <div className="flex text-white">
+          <div className="space-y-4 p-4 max-w-lg mx-auto py-10">
+            <div
+              className={`aspect-video bg-gray-200 rounded-lg flex relative items-center justify-center overflow-hidden`}
+            >
+              {event?.imageUrl ? (
+                <Image
+                  src={event.imageUrl}
+                  alt="Event Cover"
+                  fill
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span className="text-gray-400">Event Cover Photo</span>
+              )}
+            </div>
+            {children}
           </div>
-          {children}
         </div>
-      </div>
-    );
+      ),
+    };
   };
 
   const renderIsNonMemberDialog = () => {
@@ -416,7 +446,10 @@ export default function AttendeeFormRegister() {
     );
   };
 
-  const renderConditionalViews = () => {
+  const renderConditionalViews = (): {
+    content: JSX.Element;
+    fullWidth?: boolean;
+  } | null => {
     if (userLoading) return null;
 
     // wait for fields to load, otherwise the views will display a flash change
@@ -712,7 +745,7 @@ export default function AttendeeFormRegister() {
       );
 
       // regular
-    } else if (event) {
+    } else {
       {
         event?.pricing?.nonMembers &&
           event?.pricing?.members &&
@@ -736,23 +769,35 @@ export default function AttendeeFormRegister() {
 
       const RegistrationForm = definition.Component;
 
-      return (
-        <RegistrationForm
-          event={event}
-          user={user}
-          hasMembership={hasMembership}
-          submitting={isSubmitting}
-          onSubmit={submitRegistration}
-        />
-      );
+      return {
+        fullWidth: definition.fullWidth,
+        content: (
+          <RegistrationForm
+            key={`${event.id};${event.year}`}
+            event={event}
+            user={user}
+            hasMembership={hasMembership}
+            submitting={isSubmitting}
+            onSubmit={submitRegistration}
+          />
+        ),
+      };
     }
   };
 
+  const view = event ? renderConditionalViews() : null;
+
   return (
-    <main className="bg-bt-blue-600 min-h-screen pb-8 md:pt-8 md:px-12 md:pb-12 lg:p-16">
+    <main
+      className={
+        view?.fullWidth
+          ? "min-h-screen"
+          : "bg-bt-blue-600 min-h-screen pb-8 md:pt-8 md:px-12 md:pb-12 lg:p-16"
+      }
+    >
       <div className="mx-auto flex flex-col">
         {regAlert}
-        {event && renderConditionalViews()}
+        {view?.content}
       </div>
     </main>
   );

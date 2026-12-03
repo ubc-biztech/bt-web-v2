@@ -296,21 +296,12 @@ export const EventForm: React.FC<EventFormProps> = ({
     saveEvent({ ...data, isCompleted: !data.isCompleted }),
   );
 
-  const getSlugPreview = () => {
-    if (initialData) {
-      return {
-        main: `https://ubcbiztech.com/event/${eventId}/${eventYear}/register`,
-        partner: `https://ubcbiztech.com/event/${eventId}/${eventYear}/register/partner`,
-      };
-    } else {
-      const slug = eventSlug || "[slug]";
-      const year = new Date().getFullYear().toString();
-      return {
-        main: `https://ubcbiztech.com/event/${slug}/${year}/register`,
-        partner: `https://ubcbiztech.com/event/${slug}/${year}/register/partner`,
-      };
-    }
-  };
+  const startDate = useWatch({ control: form.control, name: "startDate" });
+  const previewSlug = initialData ? eventId : eventSlug || "[slug]";
+  const previewYear = initialData
+    ? eventYear
+    : (startDate?.getFullYear() ?? "[year]");
+  const registrationUrl = `https://ubcbiztech.com/event/${previewSlug}/${previewYear}/register`;
 
   return (
     <div className="text-white px-4 py-6 sm:px-6 lg:px-8 max-w-[1600px] mx-auto w-full">
@@ -509,8 +500,10 @@ export const EventForm: React.FC<EventFormProps> = ({
                     <LinkIcon className="w-3 h-3" />
                     URL Preview
                   </div>
-                  <div className="truncate">{getSlugPreview().main}</div>
-                  <div className="truncate">{getSlugPreview().partner}</div>
+                  <div className="truncate">Attendee: {registrationUrl}</div>
+                  <div className="truncate">
+                    Partner: {registrationUrl}/partner
+                  </div>
                 </div>
                 <FormTextarea name="description" label="Description*" />
               </SectionCard>

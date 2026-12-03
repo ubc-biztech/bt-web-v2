@@ -3,7 +3,7 @@ import { DataTable } from "@/components/RegistrationTable/data-table";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { GetServerSideProps } from "next";
-import { fetchBackend } from "@/lib/db";
+import { fetchBackend, fetchBackendFromServer } from "@/lib/db";
 import {
   eventRegistrationsEndpoint,
   type RegistrationStatusUpdate,
@@ -60,9 +60,8 @@ function EventDashboard({ initialData, eventData }: Props) {
     const version = ++readVersion.current;
     try {
       const response = await fetchBackend({
-        endpoint: eventRegistrationsEndpoint(eventId, year),
+        endpoint: eventRegistrationsEndpoint(eventId, year, true),
         method: "GET",
-        authenticatedCall: false,
       });
       if (version === readVersion.current) setRegistrations(response.data);
     } catch (error) {
@@ -263,13 +262,14 @@ function EventDashboard({ initialData, eventData }: Props) {
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
   const { eventId, year } = context.params as { eventId: string; year: string };
+  context.res.setHeader("Cache-Control", "private, no-store");
 
   try {
     const [registrationData, eventData] = await Promise.all([
-      fetchBackend({
-        endpoint: eventRegistrationsEndpoint(eventId, year),
+      fetchBackendFromServer({
+        endpoint: eventRegistrationsEndpoint(eventId, year, true),
         method: "GET",
-        authenticatedCall: false,
+        nextServerContext: { request: context.req, response: context.res },
       }),
       fetchBackend({
         endpoint: `/events/${eventId}/${year}`,

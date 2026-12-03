@@ -20,6 +20,10 @@ export class RegistrationStateOld extends RegistrationStrategy {
     return !!this.record;
   }
 
+  isAttendee() {
+    return this.exists() && !this.record?.isPartner;
+  }
+
   registrationStatus() {
     return this.record?.registrationStatus ?? null;
   }

@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import ShareProfileDrawer from "@/components/ProfilePage/ShareProfileDrawer";
 import {
-  BiztechProfile,
   DisplayUserField,
   HobbyTag,
   LinkButton,
@@ -28,13 +27,13 @@ import { Button } from "@/components/ui/button";
 import { useRouter as useNavRouter } from "next/navigation";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { FormTextarea } from "../Events/FormComponents/FormTextarea";
-import { EditProfileForm } from "./EditProfileForm";
+import { EditProfileForm, type EditableProfile } from "./EditProfileForm";
 import Image from "next/image";
 import { IconButton } from "../Common/IconButton";
 import { getProfileIdFromSource, normalizeViewableMap } from "@/util/profile";
 
 interface NFCProfilePageProps {
-  profileData: BiztechProfile | null;
+  profileData: EditableProfile | null;
   error?: string;
 }
 
@@ -69,7 +68,7 @@ export const EditProfilePage = ({
   profileData: initialProfileData,
   error,
 }: NFCProfilePageProps) => {
-  const [profileData, setProfileData] = useState<BiztechProfile | null>(
+  const [profileData, setProfileData] = useState<EditableProfile | null>(
     initialProfileData
       ? {
           ...initialProfileData,
@@ -207,7 +206,12 @@ export const EditProfilePage = ({
         />
       )}
       {resumeURL && viewableMap.resumeURL && (
-        <LinkButton linkIcon={FileText} label="Resume" url={resumeURL} />
+        <LinkButton
+          linkIcon={FileText}
+          label="Résumé"
+          url={resumeURL}
+          showURL={false}
+        />
       )}
     </div>
   ));
