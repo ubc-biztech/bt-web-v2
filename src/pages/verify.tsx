@@ -3,17 +3,12 @@ import { useRouter } from "next/router";
 import { resendSignUpCode } from "@aws-amplify/auth";
 import Link from "next/link";
 import Image from "next/image";
-import { getQueryString } from "@/util/url";
-import { isProductArenaDestination } from "@/features/product+/2026/access";
+import { buildAuthHref } from "@/util/url";
 
 export default function Verify() {
   const router = useRouter();
   const email = router.query.email as string;
-  const destination = getQueryString(router.query.redirect);
-  const loginHref =
-    destination && isProductArenaDestination(destination)
-      ? `/login?redirect=${encodeURIComponent(destination)}`
-      : "/login";
+  const loginHref = buildAuthHref("/login", router.query.redirect);
   const [isResending, setIsResending] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");

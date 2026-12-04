@@ -137,6 +137,7 @@ export default function AttendeeFormRegister() {
 
         setUser({
           id: email,
+          email,
           fname: attributes?.name || undefined,
         });
         setUserLoggedIn(true);
@@ -154,7 +155,13 @@ export default function AttendeeFormRegister() {
           }),
         ]);
 
-        if (userData) setUser(userData);
+        if (userData) {
+          setUser({
+            ...userData,
+            id: userData.id || email,
+            email: userData.email || email,
+          });
+        }
         setHasMembership(membershipStatus);
         setUserLoading(false);
       } catch (err: any) {

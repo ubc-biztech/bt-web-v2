@@ -56,3 +56,27 @@ export const getMembershipHref = (
   if (path === "/membership" || path.startsWith("/membership?")) return path;
   return `/membership?redirect=${encodeURIComponent(path)}`;
 };
+
+export const buildAuthHref = (
+  basePath: "/login" | "/register",
+  redirect: string | string[] | undefined,
+): string => {
+  const path = getSafeRedirect(redirect);
+  if (path === "/") return basePath;
+  return `${basePath}?redirect=${encodeURIComponent(path)}`;
+};
+
+export const isEventOnboardingDeferredPath = (
+  value: string | string[] | undefined,
+): boolean => {
+  const safePath = getSafeRedirect(value);
+  if (safePath === "/") return false;
+  const rawPathname = safePath.split(/[?#]/)[0];
+  let pathname = rawPathname;
+  try {
+    pathname = decodeURIComponent(rawPathname);
+  } catch {
+    return false;
+  }
+  return /^\/event(?:\/|$)/.test(pathname);
+};

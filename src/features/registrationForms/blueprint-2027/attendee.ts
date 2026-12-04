@@ -8,6 +8,7 @@ import {
   PHONE_NUMBER_ERROR,
 } from "@/lib/profileContact";
 import { FACULTIES, YEAR_LEVELS } from "./demographics";
+import type { ResumeUpload } from "@/lib/profileResume";
 import {
   AREAS_OF_EXPERTISE,
   DIETARY_OPTIONS,
@@ -133,6 +134,72 @@ export function attendeeDefaults(
     resume: "",
     keepResumePrivate: false,
     execReferral: "",
+  };
+}
+
+const PROFILE_YEAR_LEVELS: Record<string, string> = {
+  year1: "1st Year",
+  year2: "2nd Year",
+  year3: "3rd Year",
+  year4: "4th Year",
+  "year5+": "5+ Year",
+  notApplicable: "Other",
+};
+
+export function buildBlueprintProfilePayload(
+  values: BlueprintAttendeeRegistrationValues,
+  user: User,
+  resumeUpload?: ResumeUpload,
+) {
+  const pronouns =
+    values.pronouns === "Other"
+      ? values.otherPronoun || values.pronouns
+      : values.pronouns;
+  const dietaryRestrictions =
+    values.dietaryRestrictions === "Other"
+      ? values.otherDietaryRestrictions || "Other"
+      : (values.dietaryRestrictions ?? "None");
+  const levelOfStudy = PROFILE_YEAR_LEVELS[values.year] ?? "Other";
+  const faculty =
+    FACULTIES[values.faculty as keyof typeof FACULTIES] ?? "Other";
+
+  return {
+    email: values.email,
+    firstName: values.firstName,
+    lastName: values.lastName,
+    studentNumber: user.studentId === undefined ? "" : String(user.studentId),
+    education: user.education || "NA",
+    pronouns,
+    pronounsOther: "",
+    linkedIn: "",
+    levelOfStudy,
+    levelOfStudyOther: levelOfStudy === "Other" ? "Not Applicable" : "",
+    faculty,
+    major: values.major,
+    internationalStudent:
+      typeof user.international === "boolean"
+        ? user.international
+          ? "Yes"
+          : "No"
+        : "No",
+    previousMember:
+      typeof user.prevMember === "boolean"
+        ? user.prevMember
+          ? "Yes"
+          : "No"
+        : "No",
+    dietaryRestrictions,
+    dietaryRestrictionsOther: "",
+    referral:
+      user.referral || (values.execReferral ? "Word of Mouth" : "Other"),
+    topics: values.interests.map((interest) =>
+      interest === "Other" ? values.otherInterest : interest,
+    ),
+    phoneNumber: normalizePhoneNumber(values.phoneNumber),
+    allowSmsNotifications: values.allowSmsNotifications,
+    ...(!values.keepResumePrivate &&
+      values.resume &&
+      resumeUpload && { resumeUpload }),
   };
 }
 

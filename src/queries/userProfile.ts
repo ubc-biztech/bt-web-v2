@@ -77,7 +77,13 @@ export function useUserProfile() {
     queryFn: fetchUserProfile,
     enabled: !!email,
     staleTime: 1000 * 60 * 5,
-    retry: 1,
+    retry: (failureCount, error) =>
+      !(
+        error &&
+        typeof error === "object" &&
+        "status" in error &&
+        error.status === 404
+      ) && failureCount < 1,
   });
   return { ...profile, isLoading: authLoading || profile.isLoading };
 }
