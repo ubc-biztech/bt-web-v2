@@ -23,6 +23,10 @@ import {
   type BlueprintAttendeeRegistrationValues,
 } from "./attendee";
 import { AREAS_OF_EXPERTISE, DIETARY_OPTIONS, PRONOUNS } from "./Definition";
+import {
+  PhoneNumberField,
+  type PhoneDraft,
+} from "./components/PhoneNumberField";
 import { ChoiceField } from "./components/ChoiceField";
 import { FileUploadField } from "./components/FileUploadField";
 import type { QuestionControlProps } from "./components/QuestionField";
@@ -121,7 +125,7 @@ const ATTENDEE_QUESTIONS = [
     group: "personal",
     field: "phoneNumber",
     label: "Phone number",
-    description: "Include your country code, for example +1 604 555 0123.",
+    description: "Choose your country code and enter your phone number.",
     required: true,
     type: "tel",
     autoComplete: "tel",
@@ -218,6 +222,7 @@ function AttendeeFields({
   });
   const { register, watch, setValue, resetField, getFieldState } = form;
   const values = watch();
+  const [phoneDraft, setPhoneDraft] = useState<PhoneDraft>();
   const [uploading, setUploading] = useState(false);
   const [uploadedName, setUploadedName] = useState<string>();
   const uploadPending = useRef(false);
@@ -296,26 +301,32 @@ function AttendeeFields({
       className: styles.textInput,
     };
     if (question.kind === "input") {
+      if (question.field === "phoneNumber") {
+        return (
+          <PhoneNumberField
+            {...inputProps}
+            value={values.phoneNumber}
+            draft={phoneDraft}
+            onEdit={(draft) => {
+              setPhoneDraft(draft);
+              setValue("phoneNumber", draft.value, {
+                shouldDirty: true,
+                shouldValidate: form.formState.isSubmitted || common.invalid,
+              });
+              if (
+                normalizePhoneNumber(draft.value) !==
+                normalizePhoneNumber(values.phoneNumber)
+              ) {
+                setValue("allowSmsNotifications", false, { shouldDirty: true });
+              }
+            }}
+          />
+        );
+      }
       return (
         <Input
           {...inputProps}
-          {...register(
-            question.field,
-            question.field === "phoneNumber"
-              ? {
-                  onChange: (event) => {
-                    if (
-                      normalizePhoneNumber(event.target.value) !==
-                      defaults.phoneNumber
-                    ) {
-                      setValue("allowSmsNotifications", false, {
-                        shouldDirty: true,
-                      });
-                    }
-                  },
-                }
-              : undefined,
-          )}
+          {...register(question.field)}
           type={question.type ?? "text"}
           placeholder=" "
           autoComplete={question.autoComplete}

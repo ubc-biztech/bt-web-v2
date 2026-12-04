@@ -11,12 +11,38 @@
   display: flex;
   flex-direction: column;
 }
-.shell[data-step="welcome"] {
-  --registration-ink: white;
+.invertedCursor {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: white;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+@supports (mix-blend-mode: difference) {
+  @media (any-pointer: fine) and (forced-colors: none) {
+    .invertedCursor[data-visible] {
+      display: block;
+    }
+    :global(body):has(> .invertedCursor[data-visible]),
+    :global(body):has(> .invertedCursor[data-visible]) * {
+      cursor: none !important;
+    }
+  }
+}
+.shell:is([data-step="welcome"], [data-step="complete"]) {
+  color-scheme: dark;
+  --registration-accent: #afbcff;
+  --registration-ink: #f7f8ff;
   --registration-muted: rgb(255 255 255 / 75%);
   --registration-surface: black;
 }
-.shell[data-step="welcome"],
+.shell:is([data-step="welcome"], [data-step="complete"]),
 .questionnaireBackdrop::before {
   background-image: url("/assets/2027/blueprint/registration-starfield.webp");
   background-position: center;
@@ -26,8 +52,6 @@
 .shell:is([data-step="section"], [data-step="review"]) {
   --registration-primary-border: transparent;
   --registration-primary-hover: rgb(255 255 255 / 70%);
-  --registration-nav-button: transparent;
-  --registration-nav-button-hover: rgb(255 255 255 / 10%);
   --registration-control-focus: #afbcff;
 }
 .shell:is([data-step="section"], [data-step="review"]) {
@@ -217,21 +241,17 @@
   border: 0;
   box-shadow: none;
   border-radius: 50%;
-  background: var(--registration-nav-button, #171825);
+  background: white;
+  color: black;
   cursor: pointer;
 }
-.actions button::before {
-  content: "";
-  width: 44px;
-  height: 44px;
-  background: url("/assets/2027/blueprint/registration-navigation-arrow.svg")
-    center no-repeat;
-}
-.actions .backButton::before {
-  transform: rotate(180deg);
-}
 .actions button:hover {
-  background: var(--registration-nav-button-hover, #333650);
+  background: white;
+  color: black;
+}
+.actions button:disabled {
+  color: #606060;
+  opacity: 1;
 }
 .actions button:focus-visible {
   outline: 2px solid var(--registration-control-focus, #433dad);
@@ -336,19 +356,37 @@
 }
 .welcomeMedia {
   position: relative;
-  overflow: hidden;
-  border-radius: 4px;
-  mix-blend-mode: lighten;
+  aspect-ratio: 720 / 816;
+  pointer-events: none;
 }
 .welcomeImage {
-  display: block;
-  width: 100%;
-  aspect-ratio: 720 / 816;
-  padding-top: 48px;
-  padding-bottom: 24px;
-  border-radius: 4px;
+  position: absolute;
+  inset: 11%;
+  width: 78%;
+  height: 78%;
   object-fit: contain;
-  object-position: center;
+  transition: opacity 280ms ease;
+}
+.welcomeCloud {
+  position: absolute;
+  inset: -35% 0;
+  width: 100%;
+  height: 170%;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 8%,
+    black 92%,
+    transparent
+  );
+}
+.welcomeMedia[data-cloud="ready"] .welcomeImage {
+  opacity: 0;
+}
+.welcomeMedia[data-cloud="ready"] .welcomeCloud {
+  opacity: 1;
 }
 
 .welcomeContent {
@@ -403,7 +441,7 @@
   animation: page-in 300ms ease both;
 }
 .completion p {
-  color: #606060;
+  color: var(--registration-muted);
   overflow-wrap: anywhere;
   margin-top: 24px;
   line-height: 1.5;
@@ -414,12 +452,12 @@
   margin-bottom: 32px;
 }
 .contactLink {
-  color: #0057ff;
+  color: var(--registration-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .contactLink:focus-visible {
-  outline: 2px solid #0057ff;
+  outline: 2px solid var(--registration-accent);
   outline-offset: 4px;
 }
 .review {
@@ -540,9 +578,9 @@
   .welcomeContent {
     gap: 16px;
   }
-  .welcomeImage {
+  .welcomeMedia {
+    aspect-ratio: auto;
     height: clamp(88px, 22svh, 220px);
-    padding: 0;
   }
 }
 @media (max-width: 640px) {
@@ -570,21 +608,21 @@
   .completion {
     animation: none;
   }
-  .textInput {
+  .textInput,
+  .welcomeImage,
+  .welcomeCloud {
     transition: none;
   }
 }
 
 @media (forced-colors: active) {
-  .actions button::before {
-    content: "→" / "";
-    display: grid;
-    place-items: center;
+  .actions button,
+  .actions button:hover {
+    border: 1px solid ButtonText;
     color: ButtonText;
-    background: none;
-    font-size: 24px;
   }
-  .actions button:disabled::before {
+  .actions button:disabled {
+    border-color: GrayText;
     color: GrayText;
   }
 }
