@@ -83,19 +83,19 @@
 }
 :is(input, textarea).textBox {
   color: var(--registration-ink, black);
-  background: rgb(35 31 98 / 20%);
+  background: rgb(33 38 55 / 65%);
   border: 0;
-  border-bottom: 1px solid #7970e6;
+  border-bottom: 1px solid var(--registration-border);
   border-radius: 0;
   box-shadow: none;
 }
 :is(input, textarea).textBox:not(:placeholder-shown) {
-  background: rgb(35 31 98 / 28%);
-  border-bottom-color: #7080e6;
+  background: var(--registration-surface-raised);
+  border-bottom-color: var(--registration-accent);
 }
 :is(input, textarea).textBox:focus {
-  background: rgb(35 31 98 / 16%);
-  outline: 1px solid #7080e6;
+  background: var(--registration-accent-wash);
+  outline: 1px solid var(--registration-accent);
   outline-offset: -1px;
   border-bottom-color: transparent;
   border-radius: 7px;

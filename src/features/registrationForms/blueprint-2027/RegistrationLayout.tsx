@@ -2,14 +2,14 @@ import { useEffect, useId, useReducer, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { FieldPath, FieldValues, UseFormReturn } from "react-hook-form";
 import Head from "next/head";
-import Image from "next/image";
-import { Pencil } from "lucide-react";
+import { ArrowLeft, ArrowRight, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   QuestionField,
   type QuestionControlProps,
 } from "./components/QuestionField";
 import { RegistrationComplete } from "./RegistrationComplete";
+import { RegistrationLogoCloud } from "./components/RegistrationLogoCloud";
 import {
   BLUEPRINT_CONTACT_EMAIL,
   registrationFlowReducer,
@@ -107,6 +107,55 @@ export function RegistrationLayout<
 
   const firstField = currentQuestions[0]?.field;
   useEffect(() => {
+    const frame = shell.current;
+    if (!frame) return;
+
+    const circle = document.createElement("span");
+    circle.className = styles.invertedCursor;
+    circle.setAttribute("aria-hidden", "true");
+    document.body.append(circle);
+
+    let point: { x: number; y: number } | undefined;
+
+    function hideCursor() {
+      point = undefined;
+      circle.removeAttribute("data-visible");
+    }
+
+    const updateCursor = () => {
+      if (!point) return;
+      const { x, y } = point;
+      const visible = frame.contains(document.elementFromPoint(x, y));
+      if (visible) {
+        circle.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+      }
+      circle.toggleAttribute("data-visible", visible);
+    };
+
+    function moveCursor(event: PointerEvent) {
+      if (event.pointerType !== "mouse") {
+        hideCursor();
+        return;
+      }
+      point = { x: event.clientX, y: event.clientY };
+      updateCursor();
+    }
+
+    document.addEventListener("pointermove", moveCursor);
+    document.addEventListener("pointerdown", moveCursor);
+    document.documentElement.addEventListener("pointerleave", hideCursor);
+    window.addEventListener("blur", hideCursor);
+    window.addEventListener("scroll", updateCursor, true);
+    return () => {
+      document.removeEventListener("pointermove", moveCursor);
+      document.removeEventListener("pointerdown", moveCursor);
+      document.documentElement.removeEventListener("pointerleave", hideCursor);
+      window.removeEventListener("blur", hideCursor);
+      window.removeEventListener("scroll", updateCursor, true);
+      circle.remove();
+    };
+  }, []);
+  useEffect(() => {
     if (flow.kind !== "welcome") {
       shell.current?.scrollIntoView({ block: "start", behavior: "auto" });
     }
@@ -202,17 +251,7 @@ export function RegistrationLayout<
         />
       ) : flow.kind === "welcome" ? (
         <div className={styles.welcome}>
-          <div className={styles.welcomeMedia}>
-            <Image
-              src="/assets/2027/blueprint/registration-crest.webp"
-              alt=""
-              width={782}
-              height={756}
-              priority
-              unoptimized
-              className={styles.welcomeImage}
-            />
-          </div>
+          <RegistrationLogoCloud />
           <div className={styles.welcomeContent}>
             <h2 ref={heading} tabIndex={-1} className={styles.welcomeTitle}>
               BluePrint <span className={styles.techWeek}>Tech Week</span>{" "}
@@ -290,7 +329,6 @@ export function RegistrationLayout<
               <Button
                 type="button"
                 variant="ghost"
-                className={styles.backButton}
                 aria-label={
                   flow.kind === "section" && flow.mode === "editing"
                     ? "Back to review"
@@ -301,7 +339,9 @@ export function RegistrationLayout<
                   setDirection("backward");
                   dispatch({ type: "back" });
                 }}
-              />
+              >
+                <ArrowLeft size={16} aria-hidden="true" />
+              </Button>
               <Button
                 type="button"
                 variant="ghost"
@@ -316,7 +356,9 @@ export function RegistrationLayout<
                 }
                 disabled={busy}
                 onClick={() => void advance()}
-              />
+              >
+                <ArrowRight size={16} aria-hidden="true" />
+              </Button>
             </nav>
           </div>
           <div

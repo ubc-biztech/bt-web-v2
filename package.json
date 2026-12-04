@@ -59,6 +59,7 @@
     "framer-motion": "^11.2.10",
     "html2canvas": "^1.4.1",
     "install": "^0.13.0",
+    "libphonenumber-js": "^1.13.18",
     "lodash": "^4.17.21",
     "lodash.throttle": "^4.1.1",
     "lucide-react": "^0.539.0",

@@ -17,10 +17,10 @@ export function RegistrationComplete({
   return (
     <div role="status" className={styles.completion}>
       <Image
-        src="/assets/2027/blueprint/blueprint-registration-placeholder.svg"
-        alt="BluePrint illustration placeholder"
-        width={320}
-        height={320}
+        src="/assets/2027/blueprint/registration-crest.webp"
+        alt=""
+        width={782}
+        height={756}
         className={styles.completionImage}
       />
       <h2 ref={heading} tabIndex={-1} className={styles.title}>
