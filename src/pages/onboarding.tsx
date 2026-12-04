@@ -1,16 +1,19 @@
 import React, { useEffect, useReducer, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/router";
 import { fetchAuthSession, fetchUserAttributes } from "@aws-amplify/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, useForm, useFormContext } from "react-hook-form";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowLeft,
   BookOpen,
   Check,
   Gift,
   Heart,
   Lock,
+  LogOut,
   MessageCircle,
   Settings,
   Sparkles,
@@ -19,7 +22,13 @@ import {
 import { fetchBackend } from "@/lib/db";
 import { checkMembership } from "@/lib/membership";
 import { ensureAuthenticatedUser, getAuthenticatedUser } from "@/lib/user";
-import { getMembershipHref, getSafeRedirect } from "@/util/url";
+import { logout } from "@/util/auth";
+import {
+  buildAuthHref,
+  getMembershipHref,
+  getSafeRedirect,
+  isEventOnboardingDeferredPath,
+} from "@/util/url";
 import PageLoadingState from "@/components/Common/PageLoadingState";
 import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/components/ui/use-toast";
@@ -120,6 +129,7 @@ export default function Onboarding() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [existingResume, setExistingResume] = useState<{
     resume?: SavedProfileResume;
@@ -315,6 +325,25 @@ export default function Onboarding() {
     }
   });
 
+  const signedInEmail = methods.watch("email");
+  const exitEventHref =
+    step < 6 && isEventOnboardingDeferredPath(router.query.redirect)
+      ? getSafeRedirect(router.query.redirect)
+      : null;
+
+  async function handleLogout() {
+    if (signingOut || submitting) return;
+    setSigningOut(true);
+    try {
+      await logout({
+        redirectTo: buildAuthHref("/login", router.query.redirect),
+      });
+    } catch (error) {
+      console.error("Error signing out from onboarding:", error);
+      setSigningOut(false);
+    }
+  }
+
   if (loading)
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -324,8 +353,15 @@ export default function Onboarding() {
   return (
     <FormProvider {...methods}>
       <Toaster />
-      <main className="min-h-screen overflow-x-hidden bg-gradient-to-b from-[#111a30] to-[#1b253d] text-[#f7faff]">
+      <main className="relative min-h-screen overflow-x-hidden bg-gradient-to-b from-[#111a30] to-[#1b253d] text-[#f7faff]">
         {step > 0 && <Brand />}
+        <TopActions
+          email={signedInEmail}
+          exitHref={exitEventHref}
+          signingOut={signingOut}
+          disabled={submitting || signingOut}
+          onLogout={handleLogout}
+        />
         <div className="mx-auto flex min-h-screen w-full max-w-[920px] items-center justify-center px-5 py-20 sm:px-8">
           <AnimatePresence mode="wait" custom={direction}>
             <motion.section
@@ -414,6 +450,47 @@ function Brand() {
       <span className="hidden text-base font-semibold sm:block">
         UBC BizTech
       </span>
+    </div>
+  );
+}
+function TopActions({
+  email,
+  exitHref,
+  signingOut,
+  disabled,
+  onLogout,
+}: {
+  email: string;
+  exitHref: string | null;
+  signingOut: boolean;
+  disabled: boolean;
+  onLogout: () => void;
+}) {
+  return (
+    <div className="absolute right-5 top-5 z-10 flex items-center gap-2 sm:right-10 sm:top-8">
+      {email && (
+        <span className="hidden max-w-[220px] truncate text-xs text-[#9cb0d9] md:inline">
+          {email}
+        </span>
+      )}
+      {exitHref && (
+        <Link
+          href={exitHref}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#3b4866] bg-[#1b253d]/80 px-3 py-1.5 text-xs font-medium text-[#d8e1f5] transition hover:border-[#7282a8] hover:bg-[#26324d] hover:text-white sm:text-sm"
+        >
+          <ArrowLeft size={14} aria-hidden="true" />
+          Back to event
+        </Link>
+      )}
+      <button
+        type="button"
+        onClick={onLogout}
+        disabled={disabled}
+        className="inline-flex items-center gap-1.5 rounded-lg border border-[#3b4866] bg-[#1b253d]/80 px-3 py-1.5 text-xs font-medium text-[#d8e1f5] transition hover:border-[#7282a8] hover:bg-[#26324d] hover:text-white disabled:opacity-50 sm:text-sm"
+      >
+        <LogOut size={14} aria-hidden="true" />
+        {signingOut ? "Signing out..." : "Log out"}
+      </button>
     </div>
   );
 }

@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { fetchBackend } from "@/lib/db";
 import { normalizePhoneNumber } from "@/lib/profileContact";
 import {
   RESUME_ACCEPT,
   RESUME_MAX_BYTES,
   saveProfileResume,
+  stageProfileResume,
+  type ResumeUpload,
 } from "@/lib/profileResume";
 import { useUserProfile } from "@/queries/userProfile";
 import type { User } from "@/types";
@@ -18,6 +20,7 @@ import { FACULTIES, YEAR_LEVELS } from "./demographics";
 import {
   attendeeDefaults,
   blueprintAttendeeRegistrationSchema,
+  buildBlueprintProfilePayload,
   buildRegistrationPayload,
   type BlueprintAttendeeProfile,
   type BlueprintAttendeeRegistrationValues,
@@ -197,6 +200,7 @@ const ATTENDEE_QUESTIONS = [
 type AttendeeFieldsProps = {
   user: User;
   profile?: BlueprintAttendeeProfile;
+  hasProfile?: boolean;
   submitting?: boolean;
   onUpload?: (file: File) => Promise<string>;
   onSubmit?: (
@@ -207,10 +211,25 @@ type AttendeeFieldsProps = {
 function AttendeeFields({
   user,
   profile,
+  hasProfile = true,
   submitting,
   onUpload,
   onSubmit,
 }: AttendeeFieldsProps) {
+  const questions = useMemo(
+    () =>
+      hasProfile
+        ? ATTENDEE_QUESTIONS
+        : ATTENDEE_QUESTIONS.map((question) =>
+            question.field === "resume"
+              ? {
+                  ...question,
+                  description: "Upload a PDF up to 3 MB, or skip this step.",
+                }
+              : question,
+          ),
+    [hasProfile],
+  );
   const defaults = useMemo(
     () => attendeeDefaults(user, profile),
     [user, profile],
@@ -361,7 +380,13 @@ function AttendeeFields({
             disabled={uploading || values.keepResumePrivate}
             onChange={(file) => void uploadResume(file)}
           />
-          {uploading && <p role="status">Saving resume to your profile…</p>}
+          {uploading && (
+            <p role="status">
+              {hasProfile
+                ? "Saving resume to your profile…"
+                : "Uploading resume…"}
+            </p>
+          )}
           {savedResumeName && !values.resume && (
             <Button
               type="button"
@@ -375,14 +400,16 @@ function AttendeeFields({
                 })
               }
             >
-              Use saved resume
+              {hasProfile ? "Use saved resume" : "Use uploaded resume"}
             </Button>
           )}
           {values.resume && (
             <p role="status">
-              {onUpload
-                ? "Saved to your BizTech profile."
-                : "Resume selected for preview."}
+              {!onUpload
+                ? "Resume selected for preview."
+                : hasProfile
+                  ? "Saved to your BizTech profile."
+                  : "Resume uploaded for this registration."}
             </p>
           )}
           <ChoiceField
@@ -522,7 +549,7 @@ function AttendeeFields({
       variant="attendee"
       form={form}
       groups={ATTENDEE_GROUPS}
-      questions={ATTENDEE_QUESTIONS}
+      questions={questions}
       welcomeBody="Register to attend BluePrint Tech Week. If you have any trouble filling out the form, please reach out to us at"
       isRequired={(question) =>
         question.field === "resume"
@@ -534,7 +561,13 @@ function AttendeeFields({
       renderControl={control}
       answer={answer}
       submitting={submitting || uploading}
-      busyLabel={uploading ? "Saving resume…" : undefined}
+      busyLabel={
+        uploading
+          ? hasProfile
+            ? "Saving resume…"
+            : "Uploading resume…"
+          : undefined
+      }
       onSubmit={onSubmit}
     />
   );
@@ -545,56 +578,93 @@ export function BluePrintRegistrationPreview() {
 }
 
 export function BluePrintRegistrationForm({
-  event,
   user,
   submitting,
   onSubmit,
 }: RegistrationFormProps) {
   const { data: profile, isLoading, error, refetch } = useUserProfile();
   const queryClient = useQueryClient();
+  const stagedResumeRef = useRef<ResumeUpload>();
+  const profileCreatedRef = useRef(false);
 
   if (isLoading) {
-    return (
-      <p className="mx-auto p-8 text-center">Loading your BizTech profile…</p>
-    );
+    return <p className="mx-auto p-8 text-center">Loading registration…</p>;
   }
 
-  if (!profile) {
-    const needsProfile = error && "status" in error && error.status === 404;
-    const registrationPath = `/event/${event.id}/${event.year}/register`;
+  const isMissingProfile =
+    !profile &&
+    !!error &&
+    typeof error === "object" &&
+    "status" in error &&
+    error.status === 404;
+
+  if (!profile && !isMissingProfile) {
     return (
       <div className="mx-auto max-w-xl space-y-4 p-8 text-center">
-        <p role="alert">
-          {needsProfile
-            ? "Set up your BizTech profile before registering for BluePrint."
-            : "We couldn’t load your BizTech profile."}
-        </p>
-        {needsProfile ? (
-          <Button asChild>
-            <Link
-              href={`/onboarding?redirect=${encodeURIComponent(registrationPath)}`}
-            >
-              Continue to onboarding
-            </Link>
-          </Button>
-        ) : (
-          <Button type="button" onClick={() => void refetch()}>
-            Try again
-          </Button>
-        )}
+        <p role="alert">We couldn’t load your BizTech profile.</p>
+        <Button type="button" onClick={() => void refetch()}>
+          Try again
+        </Button>
       </div>
     );
   }
 
+  const hasProfile = !!profile;
+
   async function upload(file: File) {
-    const { resume } = await saveProfileResume(file);
-    void queryClient.invalidateQueries({ queryKey: ["userProfile"] });
-    return resume.fileName;
+    if (hasProfile || profileCreatedRef.current) {
+      const { resume } = await saveProfileResume(file);
+      void queryClient.invalidateQueries({ queryKey: ["userProfile"] });
+      return resume.fileName;
+    }
+    const staged = await stageProfileResume(file);
+    stagedResumeRef.current = staged;
+    return staged.fileName;
   }
 
   async function submit(
     values: BlueprintAttendeeRegistrationValues,
   ): Promise<"redirecting"> {
+    if (!hasProfile && !profileCreatedRef.current) {
+      if (
+        !values.keepResumePrivate &&
+        values.resume &&
+        !stagedResumeRef.current
+      ) {
+        throw new Error("Please re-upload your resume before submitting.");
+      }
+      try {
+        await fetchBackend({
+          endpoint: "/profiles",
+          method: "POST",
+          data: buildBlueprintProfilePayload(
+            values,
+            user,
+            stagedResumeRef.current,
+          ),
+        });
+      } catch (profileError) {
+        const isConflict =
+          profileError &&
+          typeof profileError === "object" &&
+          "status" in profileError &&
+          profileError.status === 409;
+        if (!isConflict) throw profileError;
+        if (
+          !values.keepResumePrivate &&
+          values.resume &&
+          stagedResumeRef.current
+        ) {
+          await fetchBackend({
+            endpoint: "/profiles/user/resume",
+            method: "POST",
+            data: stagedResumeRef.current,
+          });
+        }
+      }
+      profileCreatedRef.current = true;
+    }
+
     const payload = buildRegistrationPayload(values, user.studentId);
     if (!(await onSubmit(payload))) {
       throw new Error("Unable to submit registration. Please try again.");
@@ -608,6 +678,7 @@ export function BluePrintRegistrationForm({
       key={user.email || user.id}
       user={user}
       profile={profile}
+      hasProfile={hasProfile}
       submitting={submitting}
       onUpload={upload}
       onSubmit={submit}
