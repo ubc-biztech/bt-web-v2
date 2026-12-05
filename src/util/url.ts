@@ -66,6 +66,15 @@ export const buildAuthHref = (
   return `${basePath}?redirect=${encodeURIComponent(path)}`;
 };
 
+// Events whose attendee form collects everything registration needs, so new
+// attendees can register before onboarding. Other events' forms still rely on
+// onboarding data (e.g. studentId), so they keep the onboarding gate.
+const ONBOARDING_DEFERRED_EVENTS = new Set(["blueprint/2027"]);
+
+// The event page, attendee registration, and its success page. Partner
+// registration, Q&A, and feedback still require onboarding.
+const ONBOARDING_DEFERRED_EVENT_PAGES = /^(?:\/register(?:\/success)?)?\/?$/;
+
 export const isEventOnboardingDeferredPath = (
   value: string | string[] | undefined,
 ): boolean => {
@@ -78,5 +87,11 @@ export const isEventOnboardingDeferredPath = (
   } catch {
     return false;
   }
-  return /^\/event(?:\/|$)/.test(pathname);
+  const match = pathname.match(/^\/event\/([^/]+)\/([^/]+)(\/.*)?$/);
+  if (!match) return false;
+  const [, eventId, year, page = ""] = match;
+  return (
+    ONBOARDING_DEFERRED_EVENTS.has(`${eventId}/${year}`) &&
+    ONBOARDING_DEFERRED_EVENT_PAGES.test(page)
+  );
 };
