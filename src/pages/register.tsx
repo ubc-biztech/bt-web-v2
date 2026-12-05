@@ -1,11 +1,9 @@
 import React, { useState } from "react";
 import { useRouter } from "next/router";
 import { signUp, signInWithRedirect } from "@aws-amplify/auth";
-import { fetchBackend } from "@/lib/db";
 import Link from "next/link";
 import Image from "next/image";
-import { getQueryString } from "@/util/url";
-import { isProductArenaDestination } from "@/features/product+/2026/access";
+import { buildAuthHref, getSafeRedirect } from "@/util/url";
 
 const Register: React.FC = () => {
   const [email, setEmail] = useState("");
@@ -25,12 +23,9 @@ const Register: React.FC = () => {
   });
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-  const destination = getQueryString(router.query.redirect);
-  const arenaRedirect =
-    destination && isProductArenaDestination(destination) ? destination : null;
-  const loginHref = arenaRedirect
-    ? `/login?redirect=${encodeURIComponent(arenaRedirect)}`
-    : "/login";
+  const safeRedirect = getSafeRedirect(router.query.redirect);
+  const redirectDestination = safeRedirect !== "/" ? safeRedirect : null;
+  const loginHref = buildAuthHref("/login", redirectDestination ?? undefined);
 
   const validateEmail = (value: string) => {
     let error = "";
@@ -100,7 +95,7 @@ const Register: React.FC = () => {
 
       // Redirect to verification page (if email verification is enabled in Cognito)
       router.push(
-        `/verify?email=${encodeURIComponent(email)}${arenaRedirect ? `&redirect=${encodeURIComponent(arenaRedirect)}` : ""}`,
+        `/verify?email=${encodeURIComponent(email)}${redirectDestination ? `&redirect=${encodeURIComponent(redirectDestination)}` : ""}`,
       );
     } catch (error: any) {
       console.error("Error during sign-up", error);
@@ -110,11 +105,12 @@ const Register: React.FC = () => {
     }
   };
 
-  const handleGoogleSignIn = async () => {
+  const handleGoogleSignIn = async (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
     try {
       await signInWithRedirect({
         provider: "Google",
-        customState: arenaRedirect ?? undefined,
+        customState: redirectDestination ?? undefined,
         options: { prompt: "SELECT_ACCOUNT" },
       });
     } catch (error: any) {

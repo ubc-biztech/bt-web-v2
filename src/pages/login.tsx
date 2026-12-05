@@ -10,7 +10,11 @@ import Link from "next/link";
 import PageLoadingState from "@/components/Common/PageLoadingState";
 import { clearCognitoCookies } from "@/lib/dbUtils";
 import Image from "next/image";
-import { getLoginRedirect } from "@/util/url";
+import {
+  buildAuthHref,
+  getLoginRedirect,
+  isEventOnboardingDeferredPath,
+} from "@/util/url";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -18,10 +22,7 @@ import {
   getSignInErrorCode,
   getSignInErrorMessage,
 } from "@/lib/signInError";
-import {
-  isProductArenaDestination,
-  isProductPlusLoginDestination,
-} from "@/features/product+/2026/access";
+import { isProductPlusLoginDestination } from "@/features/product+/2026/access";
 import {
   ensureAuthenticatedUser,
   getAuthenticatedUser,
@@ -29,7 +30,12 @@ import {
 } from "@/lib/user";
 
 async function getPostLoginPath(destination: string): Promise<string> {
-  if (isProductPlusLoginDestination(destination)) return destination;
+  if (
+    isProductPlusLoginDestination(destination) ||
+    isEventOnboardingDeferredPath(destination)
+  ) {
+    return destination;
+  }
 
   const user = await getAuthenticatedUser();
   return needsOnboarding(user) && !/^\/onboarding(?:[?#]|$)/.test(destination)
@@ -53,13 +59,11 @@ const LoginForm: React.FC = () => {
   const [isResending, setIsResending] = useState(false);
 
   const router = useRouter();
-  const audienceDestination = getLoginRedirect(
+  const redirectDestination = getLoginRedirect(
     router.query.redirect,
     router.query.state,
   );
-  const signupHref = isProductArenaDestination(audienceDestination)
-    ? `/register?redirect=${encodeURIComponent(audienceDestination)}`
-    : "/register";
+  const signupHref = buildAuthHref("/register", redirectDestination);
   const hasRedirectedRef = useRef(false); // prevent double redirects
 
   useEffect(() => {

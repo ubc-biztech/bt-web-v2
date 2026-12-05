@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getLoginRedirect } from "./url";
+import {
+  buildAuthHref,
+  getLoginRedirect,
+  isEventOnboardingDeferredPath,
+} from "./url";
 
 const destination = "/companion/product%2B/2026/submission/?tab=video#preview";
 const oauthState = (path: string) =>
@@ -48,5 +52,61 @@ test("login rejects unsafe destinations from query parameters and OAuth state", 
   ]) {
     assert.equal(getLoginRedirect(unsafe, undefined), "/");
     assert.equal(getLoginRedirect(destination, oauthState(unsafe)), "/");
+  }
+});
+
+test("buildAuthHref preserves safe non-root redirects and drops root or unsafe ones", () => {
+  assert.equal(
+    buildAuthHref("/register", "/event/blueprint/2027/register"),
+    "/register?redirect=%2Fevent%2Fblueprint%2F2027%2Fregister",
+  );
+  assert.equal(
+    buildAuthHref("/login", "/event/blueprint/2027/register?step=1#top"),
+    "/login?redirect=%2Fevent%2Fblueprint%2F2027%2Fregister%3Fstep%3D1%23top",
+  );
+  assert.equal(buildAuthHref("/register", "/"), "/register");
+  assert.equal(buildAuthHref("/login", undefined), "/login");
+  assert.equal(buildAuthHref("/register", "https://evil.example"), "/register");
+  assert.equal(buildAuthHref("/login", "//evil.example/event"), "/login");
+});
+
+test("isEventOnboardingDeferredPath only defers BluePrint 2027 attendee pages", () => {
+  for (const deferred of [
+    "/event/blueprint/2027",
+    "/event/blueprint/2027/",
+    "/event/blueprint/2027/register",
+    "/event/blueprint/2027/register/",
+    "/event/blueprint/2027/register/success",
+    "/event/blueprint/2027/register/success?isApplicationBased=true",
+    "/event/blueprint/2027/register#form",
+  ]) {
+    assert.equal(isEventOnboardingDeferredPath(deferred), true, deferred);
+  }
+
+  for (const nonDeferred of [
+    undefined,
+    "/",
+    "/event",
+    "/event/blueprint",
+    "/events",
+    "/events/blueprint",
+    "/event-other",
+    "/profile",
+    "/event/blueprint/2026/register",
+    "/event/product%2B/2026/register",
+    "/event/blueprint/2027/register/partner",
+    "/event/blueprint/2027/qa",
+    "/event/blueprint/2027/feedback",
+    "/event/blueprint/2027/feedback/attendee",
+    "/membership?redirect=%2Fevent%2Fblueprint%2F2027%2Fregister",
+    "/onboarding?redirect=%2Fevent%2Fblueprint%2F2027%2Fregister",
+    "https://evil.example/event/blueprint/2027",
+    "//evil.example/event/blueprint/2027",
+  ]) {
+    assert.equal(
+      isEventOnboardingDeferredPath(nonDeferred),
+      false,
+      String(nonDeferred),
+    );
   }
 });
