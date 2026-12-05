@@ -4,7 +4,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { fetchBackend } from "@/lib/db";
 import { normalizePhoneNumber } from "@/lib/profileContact";
 import {
   RESUME_ACCEPT,
@@ -20,7 +19,6 @@ import { FACULTIES, YEAR_LEVELS } from "./demographics";
 import {
   attendeeDefaults,
   blueprintAttendeeRegistrationSchema,
-  buildBlueprintProfilePayload,
   buildRegistrationPayload,
   type BlueprintAttendeeProfile,
   type BlueprintAttendeeRegistrationValues,
@@ -585,7 +583,6 @@ export function BluePrintRegistrationForm({
   const { data: profile, isLoading, error, refetch } = useUserProfile();
   const queryClient = useQueryClient();
   const stagedResumeRef = useRef<ResumeUpload>();
-  const profileCreatedRef = useRef(false);
 
   if (isLoading) {
     return <p className="mx-auto p-8 text-center">Loading registration…</p>;
@@ -612,7 +609,7 @@ export function BluePrintRegistrationForm({
   const hasProfile = !!profile;
 
   async function upload(file: File) {
-    if (hasProfile || profileCreatedRef.current) {
+    if (hasProfile) {
       const { resume } = await saveProfileResume(file);
       void queryClient.invalidateQueries({ queryKey: ["userProfile"] });
       return resume.fileName;
@@ -625,47 +622,22 @@ export function BluePrintRegistrationForm({
   async function submit(
     values: BlueprintAttendeeRegistrationValues,
   ): Promise<"redirecting"> {
-    if (!hasProfile && !profileCreatedRef.current) {
-      if (
-        !values.keepResumePrivate &&
-        values.resume &&
-        !stagedResumeRef.current
-      ) {
-        throw new Error("Please re-upload your resume before submitting.");
-      }
-      try {
-        await fetchBackend({
-          endpoint: "/profiles",
-          method: "POST",
-          data: buildBlueprintProfilePayload(
-            values,
-            user,
-            stagedResumeRef.current,
-          ),
-        });
-      } catch (profileError) {
-        const isConflict =
-          profileError &&
-          typeof profileError === "object" &&
-          "status" in profileError &&
-          profileError.status === 409;
-        if (!isConflict) throw profileError;
-        if (
-          !values.keepResumePrivate &&
-          values.resume &&
-          stagedResumeRef.current
-        ) {
-          await fetchBackend({
-            endpoint: "/profiles/user/resume",
-            method: "POST",
-            data: stagedResumeRef.current,
-          });
-        }
-      }
-      profileCreatedRef.current = true;
+    // Without a profile, the registration endpoint creates one and saves the
+    // staged résumé there, leaving onboarding for later.
+    if (
+      !hasProfile &&
+      !values.keepResumePrivate &&
+      values.resume &&
+      !stagedResumeRef.current
+    ) {
+      throw new Error("Please re-upload your resume before submitting.");
     }
 
-    const payload = buildRegistrationPayload(values, user.studentId);
+    const payload = buildRegistrationPayload(
+      values,
+      user.studentId,
+      hasProfile ? undefined : stagedResumeRef.current,
+    );
     if (!(await onSubmit(payload))) {
       throw new Error("Unable to submit registration. Please try again.");
     }

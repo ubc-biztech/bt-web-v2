@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  buildBlueprintProfilePayload,
   buildRegistrationPayload,
   type BlueprintAttendeeRegistrationValues,
 } from "./attendee";
@@ -47,76 +46,32 @@ test("buildRegistrationPayload sends blueprintContact and Saved on profile resum
   });
 });
 
-test("buildBlueprintProfilePayload maps Blueprint fields and staged resume into POST /profiles body", () => {
+test("buildRegistrationPayload carries a staged resume for attendees without a profile", () => {
   const resumeUpload = { id: "upload-123", fileName: "jane-resume.pdf" };
-  const payload = buildBlueprintProfilePayload(
-    baseValues,
-    { id: "attendee@example.com" },
-    resumeUpload,
-  );
+  const payload = buildRegistrationPayload(baseValues, undefined, resumeUpload);
 
-  assert.deepEqual(payload, {
-    email: "attendee@example.com",
-    firstName: "Jane",
-    lastName: "Doe",
-    studentNumber: "",
-    education: "NA",
-    pronouns: "She/Her",
-    pronounsOther: "",
-    linkedIn: "",
-    levelOfStudy: "3rd Year",
-    levelOfStudyOther: "",
-    faculty: "Science",
-    major: "Computer Science",
-    internationalStudent: "No",
-    previousMember: "No",
-    dietaryRestrictions: "None",
-    dietaryRestrictionsOther: "",
-    referral: "Word of Mouth",
-    topics: ["Software Engineering", "Product Management"],
-    phoneNumber: "+16045550199",
-    allowSmsNotifications: true,
-    resumeUpload,
-  });
+  assert.deepEqual(payload.resumeUpload, resumeUpload);
+  assert.equal(payload.basicInformation.lname, "Doe");
+  assert.equal(
+    payload.dynamicResponses?.[resumeConsentQuestion.questionId],
+    "Yes",
+  );
 });
 
-test("buildBlueprintProfilePayload omits resumeUpload when resume is skipped and maps Other/Not Applicable values", () => {
-  const payload = buildBlueprintProfilePayload(
-    {
-      ...baseValues,
-      pronouns: "Other",
-      otherPronoun: "Xe/Xem",
-      year: "notApplicable",
-      faculty: "landFoodSystems",
-      dietaryRestrictions: "Other",
-      otherDietaryRestrictions: "Nut allergy",
-      interests: ["Other"],
-      otherInterest: "Robotics",
-      resume: "",
-      keepResumePrivate: true,
-      execReferral: "",
-    },
-    {
-      id: "attendee@example.com",
-      studentId: 87654321,
-      education: "UBC",
-      international: true,
-      prevMember: true,
-      referral: "Instagram",
-    },
+test("buildRegistrationPayload drops the staged resume when it is kept private", () => {
+  const payload = buildRegistrationPayload(
+    { ...baseValues, resume: "", keepResumePrivate: true },
+    undefined,
     { id: "stale-upload", fileName: "stale.pdf" },
   );
 
   assert.equal("resumeUpload" in payload, false);
-  assert.equal(payload.studentNumber, "87654321");
-  assert.equal(payload.education, "UBC");
-  assert.equal(payload.pronouns, "Xe/Xem");
-  assert.equal(payload.levelOfStudy, "Other");
-  assert.equal(payload.levelOfStudyOther, "Not Applicable");
-  assert.equal(payload.faculty, "Land and Food Systems");
-  assert.equal(payload.dietaryRestrictions, "Nut allergy");
-  assert.equal(payload.internationalStudent, "Yes");
-  assert.equal(payload.previousMember, "Yes");
-  assert.equal(payload.referral, "Instagram");
-  assert.deepEqual(payload.topics, ["Robotics"]);
+  assert.equal(
+    payload.dynamicResponses?.[resumeConsentQuestion.questionId],
+    "No",
+  );
+  assert.equal(
+    resumeQuestion.questionId in (payload.dynamicResponses ?? {}),
+    false,
+  );
 });
