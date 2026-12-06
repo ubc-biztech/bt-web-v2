@@ -5,7 +5,6 @@ import {
   User,
 } from "@/types";
 import { fetchBackend } from "@/lib/db";
-import type { ResumeUpload } from "@/lib/profileResume";
 
 export type RegistrationRecord = {
   registrationStatus: DBRegistrationStatus;
@@ -25,7 +24,6 @@ export type RegistrationPayload = {
     phoneNumber: string;
     allowSmsNotifications: boolean;
   };
-  resumeUpload?: ResumeUpload;
   [key: string]: any;
 };
 

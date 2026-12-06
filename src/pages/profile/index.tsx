@@ -71,24 +71,17 @@ export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
   } catch (error: any) {
     console.error("Error in getServerSideProps:", error);
 
+    // Signing in again creates a missing user record (404).
     if (
       error?.name === UnauthenticatedUserError.name ||
       error?.status === 401 ||
       error?.status === 403 ||
+      error?.status === 404 ||
       error?.message === "Authentication required but no valid session found"
     ) {
       return {
         redirect: {
           destination: "/login?redirect=%2Fprofile",
-          permanent: false,
-        },
-      };
-    }
-
-    if (error?.status === 404) {
-      return {
-        redirect: {
-          destination: "/onboarding",
           permanent: false,
         },
       };

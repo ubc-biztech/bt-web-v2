@@ -10,11 +10,7 @@ import Link from "next/link";
 import PageLoadingState from "@/components/Common/PageLoadingState";
 import { clearCognitoCookies } from "@/lib/dbUtils";
 import Image from "next/image";
-import {
-  buildAuthHref,
-  getLoginRedirect,
-  isEventOnboardingDeferredPath,
-} from "@/util/url";
+import { buildAuthHref, getLoginRedirect } from "@/util/url";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -22,26 +18,7 @@ import {
   getSignInErrorCode,
   getSignInErrorMessage,
 } from "@/lib/signInError";
-import { isProductPlusLoginDestination } from "@/features/product+/2026/access";
-import {
-  ensureAuthenticatedUser,
-  getAuthenticatedUser,
-  needsOnboarding,
-} from "@/lib/user";
-
-async function getPostLoginPath(destination: string): Promise<string> {
-  if (
-    isProductPlusLoginDestination(destination) ||
-    isEventOnboardingDeferredPath(destination)
-  ) {
-    return destination;
-  }
-
-  const user = await getAuthenticatedUser();
-  return needsOnboarding(user) && !/^\/onboarding(?:[?#]|$)/.test(destination)
-    ? `/onboarding?redirect=${encodeURIComponent(destination)}`
-    : destination;
-}
+import { ensureAuthenticatedUser } from "@/lib/user";
 
 const LoginForm: React.FC = () => {
   const [email, setEmail] = useState("");
@@ -111,7 +88,7 @@ const LoginForm: React.FC = () => {
 
         if (cancelled || hasRedirectedRef.current) return;
         hasRedirectedRef.current = true;
-        await router.replace(await getPostLoginPath(destination));
+        await router.replace(destination);
       } catch {
         // treat as signed-out
         await clearAuthState();
@@ -180,7 +157,7 @@ const LoginForm: React.FC = () => {
       }
 
       await ensureAuthenticatedUser();
-      await router.replace(await getPostLoginPath(destination));
+      await router.replace(destination);
     } catch (error) {
       console.error("Error signing in", error);
       if (getSignInErrorCode(error) === AuthErrorCode.USER_NOT_CONFIRMED) {

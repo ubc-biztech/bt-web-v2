@@ -1,13 +1,11 @@
 import React, { useEffect, useReducer, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/router";
 import { fetchAuthSession, fetchUserAttributes } from "@aws-amplify/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, useForm, useFormContext } from "react-hook-form";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowLeft,
   BookOpen,
   Check,
   Gift,
@@ -23,12 +21,7 @@ import { fetchBackend } from "@/lib/db";
 import { checkMembership } from "@/lib/membership";
 import { ensureAuthenticatedUser, getAuthenticatedUser } from "@/lib/user";
 import { logout } from "@/util/auth";
-import {
-  buildAuthHref,
-  getMembershipHref,
-  getSafeRedirect,
-  isEventOnboardingDeferredPath,
-} from "@/util/url";
+import { buildAuthHref, getMembershipHref, getSafeRedirect } from "@/util/url";
 import PageLoadingState from "@/components/Common/PageLoadingState";
 import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/components/ui/use-toast";
@@ -326,10 +319,6 @@ export default function Onboarding() {
   });
 
   const signedInEmail = methods.watch("email");
-  const exitEventHref =
-    step < 6 && isEventOnboardingDeferredPath(router.query.redirect)
-      ? getSafeRedirect(router.query.redirect)
-      : null;
 
   async function handleLogout() {
     if (signingOut || submitting) return;
@@ -357,7 +346,6 @@ export default function Onboarding() {
         {step > 0 && <Brand />}
         <TopActions
           email={signedInEmail}
-          exitHref={exitEventHref}
           signingOut={signingOut}
           disabled={submitting || signingOut}
           onLogout={handleLogout}
@@ -455,13 +443,11 @@ function Brand() {
 }
 function TopActions({
   email,
-  exitHref,
   signingOut,
   disabled,
   onLogout,
 }: {
   email: string;
-  exitHref: string | null;
   signingOut: boolean;
   disabled: boolean;
   onLogout: () => void;
@@ -472,15 +458,6 @@ function TopActions({
         <span className="hidden max-w-[220px] truncate text-xs text-[#9cb0d9] md:inline">
           {email}
         </span>
-      )}
-      {exitHref && (
-        <Link
-          href={exitHref}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#3b4866] bg-[#1b253d]/80 px-3 py-1.5 text-xs font-medium text-[#d8e1f5] transition hover:border-[#7282a8] hover:bg-[#26324d] hover:text-white sm:text-sm"
-        >
-          <ArrowLeft size={14} aria-hidden="true" />
-          Back to event
-        </Link>
       )}
       <button
         type="button"

@@ -69,6 +69,16 @@ async function fetchUserProfile(): Promise<UserProfile> {
   };
 }
 
+// The signed-in user hasn't created a BizTech profile yet.
+export function isProfileNotFound(error: unknown): boolean {
+  return (
+    !!error &&
+    typeof error === "object" &&
+    "status" in error &&
+    error.status === 404
+  );
+}
+
 export function useUserProfile() {
   const { data: attributes, isLoading: authLoading } = useUserAttributes();
   const email = attributes?.email;
@@ -78,12 +88,7 @@ export function useUserProfile() {
     enabled: !!email,
     staleTime: 1000 * 60 * 5,
     retry: (failureCount, error) =>
-      !(
-        error &&
-        typeof error === "object" &&
-        "status" in error &&
-        error.status === 404
-      ) && failureCount < 1,
+      !isProfileNotFound(error) && failureCount < 1,
   });
   return { ...profile, isLoading: authLoading || profile.isLoading };
 }

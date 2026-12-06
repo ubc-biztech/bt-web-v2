@@ -19,7 +19,7 @@ export default function Page() {
         iconDirection="right"
         label="Become a member"
         variant="green"
-        onClick={() => router.push("/login")}
+        onClick={() => router.push("/login?redirect=%2Fmembership")}
       />
     </div>
   );

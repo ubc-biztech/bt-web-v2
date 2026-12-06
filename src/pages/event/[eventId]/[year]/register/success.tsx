@@ -8,11 +8,13 @@ import { isMISNightEventId } from "@/features/registrationForms/mis-2026/constan
 import { MISRegistrationSuccessPage } from "@/features/registrationForms/mis-2026/pages/RegistrationSuccessPage";
 import { isHelloHacksEventId } from "@/features/registrationForms/hello-hacks-2026/constants";
 import { HelloHacksRegistrationSuccessPage } from "@/features/registrationForms/hello-hacks-2026/pages/RegistrationSuccessPage";
+import { getAuthenticatedUser, needsOnboarding } from "@/lib/user";
 
 const GenericSuccessPage = () => {
   const router = useRouter();
   const [linkCopied, setLinkCopied] = useState(false);
   const [companionAvailable, setCompanionAvailable] = useState(false);
+  const [showProfileCta, setShowProfileCta] = useState(false);
   const { eventId, year } = router.query;
   const { isApplicationBased } = router.query;
   const isApplicationBasedBoolean = isApplicationBased === "true";
@@ -26,6 +28,18 @@ const GenericSuccessPage = () => {
       setCompanionAvailable(!!companion);
     }
   }, [router.isReady, eventId, year]);
+
+  useEffect(() => {
+    let active = true;
+    getAuthenticatedUser()
+      .then((user) => {
+        if (active) setShowProfileCta(needsOnboarding(user));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const copyLinkToClipboard = async () => {
     try {
@@ -93,6 +107,23 @@ const GenericSuccessPage = () => {
               >
                 <span className="mr-2">Access Event Companion</span>
               </button>
+            </div>
+          )}
+          {showProfileCta && (
+            <div className="mb-4 rounded-lg border border-bt-green-300/40 bg-bt-blue-500 p-4">
+              <p className="font-semibold">Finish your BizTech profile</p>
+              <p className="mt-1 text-sm text-bt-blue-0">
+                Set up your profile to make connections at events and unlock
+                membership.
+              </p>
+              <Link
+                href={`/onboarding?redirect=${encodeURIComponent(
+                  `/event/${eventId}/${year}`,
+                )}`}
+                className="mt-3 inline-block font-semibold text-bt-green-300 underline underline-offset-4"
+              >
+                Finish your profile
+              </Link>
             </div>
           )}
           <div className="mb-4">
