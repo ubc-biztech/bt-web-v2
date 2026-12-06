@@ -76,7 +76,8 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
           // Backend says user is not authenticated, redirect to login
           await router.push("/login");
         } else if (error.status === 404) {
-          await router.push("/onboarding");
+          // Signing in again creates the missing user record.
+          await router.push("/login");
         } else {
           // Other errors - just log and show loading state
           console.error("Failed to fetch user data:", error);

@@ -22,6 +22,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { ConnectionTypeFilter } from "@/constants/connectionTypes";
 import { useConnections, type ConnectionsScope } from "@/queries/connections";
 import { useEvents } from "@/queries/events";
+import { isProfileNotFound, useUserProfile } from "@/queries/userProfile";
+import FinishProfileCard from "@/components/FinishProfileCard";
 
 const ALL_EVENTS_VALUE = "all";
 
@@ -71,6 +73,8 @@ export default function ConnectionsPage() {
     : ALL_EVENTS_VALUE;
 
   const { data: events = [] } = useEvents();
+  const { error: profileError } = useUserProfile();
+  const missingProfile = isProfileNotFound(profileError);
 
   const selectedScope = useMemo<ConnectionsScope | undefined>(() => {
     if (selectedEventValue === ALL_EVENTS_VALUE) return undefined;
@@ -85,7 +89,9 @@ export default function ConnectionsPage() {
     isError,
     isFetching,
     refetch,
-  } = useConnections(selectedScope, { enabled: router.isReady });
+  } = useConnections(selectedScope, {
+    enabled: router.isReady && !missingProfile,
+  });
 
   const filteredConnections = useMemo(
     () =>
@@ -126,11 +132,13 @@ export default function ConnectionsPage() {
                 My Connections
               </h1>
               <p className="mt-1 text-bt-blue-0">
-                {showInitialLoading
-                  ? "Loading connections..."
-                  : totalCount === 1
-                    ? "1 connection made"
-                    : `${totalCount} connections made`}
+                {missingProfile
+                  ? "Connect with people at BizTech events."
+                  : showInitialLoading
+                    ? "Loading connections..."
+                    : totalCount === 1
+                      ? "1 connection made"
+                      : `${totalCount} connections made`}
               </p>
             </div>
 
@@ -185,7 +193,9 @@ export default function ConnectionsPage() {
             </div>
           </div>
 
-          {isError ? (
+          {missingProfile ? (
+            <FinishProfileCard purpose="see the people you meet at BizTech events" />
+          ) : isError ? (
             <div className="rounded-lg border border-bt-red-300/30 bg-bt-red-300/10 p-6 text-center">
               <p className="font-medium text-white">
                 Couldn&apos;t load connections.

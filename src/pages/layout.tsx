@@ -4,7 +4,6 @@ import { Toaster } from "@/components/ui/toaster";
 import { Urbanist } from "next/font/google";
 import { useRouter } from "next/router";
 import MembershipPrompt from "@/components/MembershipPrompt";
-import OnboardingChecker from "@/components/OnboardingChecker";
 
 const urbanist = Urbanist({
   subsets: ["latin"],
@@ -34,7 +33,6 @@ export default function Layout({ children }: any) {
     <div lang="en" className={`${urbanist.className}`}>
       <div className={`md:pl-[250px]`}>
         <ConfigureAmplifyClientSide />
-        <OnboardingChecker />
         <div
           className={`${
             isRegistrationRoute

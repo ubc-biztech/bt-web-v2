@@ -8,7 +8,6 @@ import {
   PHONE_NUMBER_ERROR,
 } from "@/lib/profileContact";
 import { FACULTIES, YEAR_LEVELS } from "./demographics";
-import type { ResumeUpload } from "@/lib/profileResume";
 import {
   AREAS_OF_EXPERTISE,
   DIETARY_OPTIONS,
@@ -137,16 +136,10 @@ export function attendeeDefaults(
   };
 }
 
-/**
- * `resumeUpload` is the résumé staged by someone without a profile yet. The
- * registration endpoint creates their profile and saves it there.
- */
 export function buildRegistrationPayload(
   values: BlueprintAttendeeRegistrationValues,
   studentId: User["studentId"],
-  resumeUpload?: ResumeUpload,
 ): RegistrationPayload {
-  const sharesResume = !values.keepResumePrivate && !!values.resume;
   return {
     email: values.email,
     fname: values.firstName,
@@ -170,11 +163,9 @@ export function buildRegistrationPayload(
           ? `Other: ${values.otherDietaryRestrictions}`
           : (values.dietaryRestrictions ?? ""),
     },
-    ...(sharesResume && resumeUpload && { resumeUpload }),
     dynamicResponses: {
-      ...(sharesResume && {
-        [resumeQuestion.questionId]: "Saved on profile",
-      }),
+      ...(!values.keepResumePrivate &&
+        values.resume && { [resumeQuestion.questionId]: "Saved on profile" }),
       [interestsQuestion.questionId]: values.interests
         .map((interest) =>
           interest === "Other" ? values.otherInterest : interest,
