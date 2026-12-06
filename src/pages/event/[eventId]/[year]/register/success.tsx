@@ -8,13 +8,15 @@ import { isMISNightEventId } from "@/features/registrationForms/mis-2026/constan
 import { MISRegistrationSuccessPage } from "@/features/registrationForms/mis-2026/pages/RegistrationSuccessPage";
 import { isHelloHacksEventId } from "@/features/registrationForms/hello-hacks-2026/constants";
 import { HelloHacksRegistrationSuccessPage } from "@/features/registrationForms/hello-hacks-2026/pages/RegistrationSuccessPage";
-import { getAuthenticatedUser, needsOnboarding } from "@/lib/user";
+import { needsOnboarding } from "@/lib/user";
+import { useAuthenticatedUser } from "@/queries/user";
 
 const GenericSuccessPage = () => {
   const router = useRouter();
   const [linkCopied, setLinkCopied] = useState(false);
   const [companionAvailable, setCompanionAvailable] = useState(false);
-  const [showProfileCta, setShowProfileCta] = useState(false);
+  const { data: user } = useAuthenticatedUser();
+  const showProfileCta = !!user && needsOnboarding(user);
   const { eventId, year } = router.query;
   const { isApplicationBased } = router.query;
   const isApplicationBasedBoolean = isApplicationBased === "true";
@@ -28,18 +30,6 @@ const GenericSuccessPage = () => {
       setCompanionAvailable(!!companion);
     }
   }, [router.isReady, eventId, year]);
-
-  useEffect(() => {
-    let active = true;
-    getAuthenticatedUser()
-      .then((user) => {
-        if (active) setShowProfileCta(needsOnboarding(user));
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const copyLinkToClipboard = async () => {
     try {

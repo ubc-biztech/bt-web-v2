@@ -165,10 +165,6 @@ export class RegistrationStateOld extends RegistrationStrategy {
     ) {
       throw new Error("Unable to confirm attendance");
     }
-    const fname =
-      this.user?.fname ||
-      this.record?.fname ||
-      this.record?.basicInformation?.fname;
     const body = {
       eventID: this.event.id,
       year: this.event.year,
@@ -176,7 +172,7 @@ export class RegistrationStateOld extends RegistrationStrategy {
     };
 
     await fetchBackend({
-      endpoint: `/registrations/${this.userEmail}/${fname}`,
+      endpoint: `/registrations/${this.userEmail}/${this.user?.fname}`,
       method: "PUT",
       data: body,
     });
@@ -186,10 +182,6 @@ export class RegistrationStateOld extends RegistrationStrategy {
   async confirmAndPay(
     status: DBRegistrationStatus,
   ): Promise<{ paymentUrl?: string }> {
-    const fname =
-      this.user?.fname ||
-      this.record?.fname ||
-      this.record?.basicInformation?.fname;
     const paymentData = {
       paymentType: "Event",
       success_url: `${
@@ -198,7 +190,7 @@ export class RegistrationStateOld extends RegistrationStrategy {
           : CLIENT_URL
       }event/${this.event.id}/${this.event.year}/register/${status === DBRegistrationStatus.ACCEPTED || status === DBRegistrationStatus.ACCEPTED_PENDING ? "" : "success"}`,
       email: this.userEmail,
-      fname,
+      fname: this.user?.fname,
       eventID: this.event.id,
       year: this.event.year,
     };

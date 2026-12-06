@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { isNotFound } from "@/lib/user";
 import { fetchBackend } from "@/lib/db";
 import { getProfileIdFromSource, normalizeViewableMap } from "@/util/profile";
 import type { SavedProfileResume } from "@/lib/profileResume";
@@ -70,14 +71,7 @@ async function fetchUserProfile(): Promise<UserProfile> {
 }
 
 // The signed-in user hasn't created a BizTech profile yet.
-export function isProfileNotFound(error: unknown): boolean {
-  return (
-    !!error &&
-    typeof error === "object" &&
-    "status" in error &&
-    error.status === 404
-  );
-}
+export const isProfileNotFound = isNotFound;
 
 export function useUserProfile() {
   const { data: attributes, isLoading: authLoading } = useUserAttributes();

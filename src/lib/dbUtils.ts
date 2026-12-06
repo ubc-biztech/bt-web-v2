@@ -86,7 +86,6 @@ export async function updateRegistrationData(
     await fetchBackend({
       endpoint: `/registrations/${email}/${fname}`,
       method: "PUT",
-      authenticatedCall: false,
       data: body,
     });
   } catch (e) {

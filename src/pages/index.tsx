@@ -17,6 +17,7 @@ import BizImage from "@/components/Common/BizImage";
 import { useRouter } from "next/navigation";
 import { GetServerSideProps } from "next";
 import { UnauthenticatedUserError } from "@/lib/dbUtils";
+import { isNotFound } from "@/lib/user";
 import PageLoadingState from "@/components/Common/PageLoadingState";
 import { AuthError } from "@aws-amplify/auth";
 
@@ -67,16 +68,12 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
         console.error("Error fetching user data:", error);
 
         if (
-          error instanceof AuthError &&
-          error.name === "UserUnAuthenticatedException"
+          (error instanceof AuthError &&
+            error.name === "UserUnAuthenticatedException") ||
+          error.name === UnauthenticatedUserError.name ||
+          // Signing in again creates a missing user record.
+          isNotFound(error)
         ) {
-          // User is not authenticated, redirect to login
-          await router.push("/login");
-        } else if (error.name === UnauthenticatedUserError.name) {
-          // Backend says user is not authenticated, redirect to login
-          await router.push("/login");
-        } else if (error.status === 404) {
-          // Signing in again creates the missing user record.
           await router.push("/login");
         } else {
           // Other errors - just log and show loading state

@@ -17,7 +17,7 @@ export default function FinishProfileCard({ purpose }: { purpose: string }) {
       />
       <p className="font-semibold">Finish your BizTech profile</p>
       <p className="mt-2 text-sm text-bt-blue-0">
-        Set up your profile to {purpose}. It only takes a couple of minutes.
+        Set up your profile to {purpose}. It only takes a moment!
       </p>
       <Button asChild className="mt-4">
         <Link href={onboardingHref}>Set up profile</Link>
