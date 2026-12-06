@@ -8,6 +8,16 @@ export function ensureAuthenticatedUser() {
   });
 }
 
+// The backend responded 404, e.g. no users row or no profile yet.
+export function isNotFound(error: unknown): boolean {
+  return (
+    !!error &&
+    typeof error === "object" &&
+    "status" in error &&
+    error.status === 404
+  );
+}
+
 export function needsOnboarding(user: User) {
   return user.needsOnboarding !== false;
 }

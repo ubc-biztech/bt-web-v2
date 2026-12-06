@@ -1,47 +1,24 @@
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import { fetchUserAttributes } from "@aws-amplify/auth";
 import { Bell } from "lucide-react";
-import { checkMembership } from "@/lib/membership";
-import { getAuthenticatedUser, needsOnboarding } from "@/lib/user";
-
-type Prompt = "profile" | "membership" | null;
+import { useMembershipStatus } from "@/lib/membership";
+import { needsOnboarding } from "@/lib/user";
+import { useAuthenticatedUser } from "@/queries/user";
 
 export default function MembershipPrompt() {
   const router = useRouter();
-  const [prompt, setPrompt] = useState<Prompt>(null);
+  const { data: user } = useAuthenticatedUser();
+  const { data: hasMembership, isError: membershipUnknown } =
+    useMembershipStatus(user?.email ?? user?.id);
 
-  useEffect(() => {
-    let active = true;
-
-    async function loadPrompt() {
-      try {
-        const attributes = await fetchUserAttributes();
-        const email = attributes.email;
-        if (!email) return;
-        const [user, hasMembership] = await Promise.all([
-          getAuthenticatedUser(),
-          checkMembership(email).catch(() => true),
-        ]);
-        if (!active) return;
-        setPrompt(
-          needsOnboarding(user)
-            ? "profile"
-            : hasMembership
-              ? null
-              : "membership",
-        );
-      } catch {
-        if (active) setPrompt(null);
-      }
-    }
-
-    loadPrompt();
-    return () => {
-      active = false;
-    };
-  }, []);
+  // Unknown membership (still loading or failed) shows no membership offer.
+  const prompt = !user
+    ? null
+    : needsOnboarding(user)
+      ? "profile"
+      : hasMembership === false && !membershipUnknown
+        ? "membership"
+        : null;
 
   if (!prompt) return null;
 

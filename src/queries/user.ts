@@ -5,6 +5,7 @@ import {
   AuthError,
 } from "@aws-amplify/auth";
 import { useQuery } from "@tanstack/react-query";
+import { getAuthenticatedUser } from "@/lib/user";
 
 export interface UserAttributes {
   email?: string;
@@ -67,4 +68,21 @@ export function useAuthState() {
     isAdmin: data?.isAdmin ?? false,
     authLoading: isLoading,
   };
+}
+
+/**
+ * The signed-in user's BizTech record (`/users/self`). Disabled while signed
+ * out. React Query drops results for unmounted components and shares one
+ * request between the components that need it.
+ */
+export function useAuthenticatedUser() {
+  const { data: attributes, isLoading: authLoading } = useUserAttributes();
+  const email = attributes?.email;
+  const query = useQuery({
+    queryKey: ["authenticatedUser", email],
+    queryFn: getAuthenticatedUser,
+    enabled: !!email,
+    retry: 1,
+  });
+  return { ...query, isLoading: authLoading || query.isLoading };
 }

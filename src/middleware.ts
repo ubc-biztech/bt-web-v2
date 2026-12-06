@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { NextRequest } from "next/server";
 import { fetchBackendFromServer } from "./lib/db";
 import { User } from "./types";
-import { needsOnboarding } from "./lib/user";
+import { isNotFound, needsOnboarding } from "./lib/user";
 import { getSafeRedirect } from "./util/url";
 
 function redirectTo(path: string, request: NextRequest, returnTo?: string) {
@@ -75,14 +75,7 @@ export async function middleware(request: NextRequest) {
           },
         });
       } catch (error) {
-        if (
-          error &&
-          typeof error === "object" &&
-          "status" in error &&
-          error.status === 404
-        ) {
-          return NextResponse.next();
-        }
+        if (isNotFound(error)) return NextResponse.next();
         throw error;
       }
       return redirectTo(onboardingDestination, request);
@@ -95,7 +88,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   } catch (error: any) {
     if (isOnboarding) {
-      if (error.status === 404) return NextResponse.next();
+      if (isNotFound(error)) return NextResponse.next();
       return redirectTo(
         "/login",
         request,
