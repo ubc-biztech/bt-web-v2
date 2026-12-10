@@ -1,23 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { normalizePhoneNumber } from "@/lib/profileContact";
+import { fetchBackend } from "@/lib/db";
 import {
   RESUME_ACCEPT,
   RESUME_MAX_BYTES,
   saveProfileResume,
+  stageProfileResume,
+  type ResumeUpload,
 } from "@/lib/profileResume";
-import { useUserProfile } from "@/queries/userProfile";
+import { ensureAuthenticatedUser } from "@/lib/user";
+import { isProfileNotFound, useUserProfile } from "@/queries/userProfile";
 import type { User } from "@/types";
 import type { RegistrationFormProps } from "../types";
 import { FACULTIES, YEAR_LEVELS } from "./demographics";
 import {
   attendeeDefaults,
   blueprintAttendeeRegistrationSchema,
+  buildBasicProfilePayload,
   buildRegistrationPayload,
   type BlueprintAttendeeProfile,
   type BlueprintAttendeeRegistrationValues,
@@ -183,7 +187,7 @@ const ATTENDEE_QUESTIONS = [
     label: "Resume",
     required: true,
     description:
-      "Upload a PDF up to 3 MB, use your saved resume, or skip. Uploads save to your BizTech profile immediately. Your profile visibility setting controls who can view the file.",
+      "Upload a PDF up to 3 MB, use your saved resume, or skip. Uploads save to your BizTech profile. Your profile visibility setting controls who can view the file.",
   },
   {
     kind: "input",
@@ -545,13 +549,15 @@ export function BluePrintRegistrationPreview() {
 }
 
 export function BluePrintRegistrationForm({
-  event,
   user,
   submitting,
   onSubmit,
 }: RegistrationFormProps) {
   const { data: profile, isLoading, error, refetch } = useUserProfile();
   const queryClient = useQueryClient();
+  // Attendees without a profile stage their résumé; it's saved with the
+  // profile created on submit.
+  const stagedResume = useRef<ResumeUpload>();
 
   if (isLoading) {
     return (
@@ -559,34 +565,24 @@ export function BluePrintRegistrationForm({
     );
   }
 
-  if (!profile) {
-    const needsProfile = error && "status" in error && error.status === 404;
-    const registrationPath = `/event/${event.id}/${event.year}/register`;
+  const needsProfile = !profile && isProfileNotFound(error);
+
+  if (!profile && !needsProfile) {
     return (
       <div className="mx-auto max-w-xl space-y-4 p-8 text-center">
-        <p role="alert">
-          {needsProfile
-            ? "Set up your BizTech profile before registering for BluePrint."
-            : "We couldn’t load your BizTech profile."}
-        </p>
-        {needsProfile ? (
-          <Button asChild>
-            <Link
-              href={`/onboarding?redirect=${encodeURIComponent(registrationPath)}`}
-            >
-              Continue to onboarding
-            </Link>
-          </Button>
-        ) : (
-          <Button type="button" onClick={() => void refetch()}>
-            Try again
-          </Button>
-        )}
+        <p role="alert">We couldn’t load your BizTech profile.</p>
+        <Button type="button" onClick={() => void refetch()}>
+          Try again
+        </Button>
       </div>
     );
   }
 
   async function upload(file: File) {
+    if (needsProfile) {
+      stagedResume.current = await stageProfileResume(file);
+      return file.name;
+    }
     const { resume } = await saveProfileResume(file);
     void queryClient.invalidateQueries({ queryKey: ["userProfile"] });
     return resume.fileName;
@@ -595,6 +591,18 @@ export function BluePrintRegistrationForm({
   async function submit(
     values: BlueprintAttendeeRegistrationValues,
   ): Promise<"redirecting"> {
+    if (needsProfile) {
+      await ensureAuthenticatedUser();
+      await fetchBackend({
+        endpoint: "/profiles/user/basic",
+        method: "POST",
+        data: buildBasicProfilePayload(values, stagedResume.current),
+      });
+      stagedResume.current = undefined;
+      // Registration needs the new profile; refetching also keeps a retry
+      // from creating it again.
+      await refetch();
+    }
     const payload = buildRegistrationPayload(values, user.studentId);
     if (!(await onSubmit(payload))) {
       throw new Error("Unable to submit registration. Please try again.");

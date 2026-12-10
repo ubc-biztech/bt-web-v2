@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { User } from "@/types";
 import type { UserProfile } from "@/queries/userProfile";
 import type { RegistrationPayload } from "@/lib/registrationStrategy/registrationStrategy";
+import type { ResumeUpload } from "@/lib/profileResume";
 import {
   isPhoneNumber,
   normalizePhoneNumber,
@@ -136,6 +137,30 @@ export function attendeeDefaults(
   };
 }
 
+const pronounsOf = (values: BlueprintAttendeeRegistrationValues) =>
+  values.pronouns === "Other"
+    ? values.otherPronoun || values.pronouns
+    : values.pronouns;
+
+const sharesResume = (values: BlueprintAttendeeRegistrationValues) =>
+  !!values.resume && !values.keepResumePrivate;
+
+// Body for POST /profiles/user/basic, which creates a profile for attendees
+// who haven't onboarded yet.
+export function buildBasicProfilePayload(
+  values: BlueprintAttendeeRegistrationValues,
+  resumeUpload?: ResumeUpload,
+) {
+  return {
+    fname: values.firstName,
+    lname: values.lastName,
+    pronouns: pronounsOf(values),
+    major: values.major,
+    year: values.year,
+    ...(resumeUpload && sharesResume(values) && { resumeUpload }),
+  };
+}
+
 export function buildRegistrationPayload(
   values: BlueprintAttendeeRegistrationValues,
   studentId: User["studentId"],
@@ -151,10 +176,7 @@ export function buildRegistrationPayload(
     basicInformation: {
       fname: values.firstName,
       lname: values.lastName,
-      gender:
-        values.pronouns === "Other"
-          ? values.otherPronoun || values.pronouns
-          : values.pronouns,
+      gender: pronounsOf(values),
       year: values.year,
       faculty: values.faculty,
       major: values.major,
@@ -164,8 +186,9 @@ export function buildRegistrationPayload(
           : (values.dietaryRestrictions ?? ""),
     },
     dynamicResponses: {
-      ...(!values.keepResumePrivate &&
-        values.resume && { [resumeQuestion.questionId]: "Saved on profile" }),
+      ...(sharesResume(values) && {
+        [resumeQuestion.questionId]: "Saved on profile",
+      }),
       [interestsQuestion.questionId]: values.interests
         .map((interest) =>
           interest === "Other" ? values.otherInterest : interest,
