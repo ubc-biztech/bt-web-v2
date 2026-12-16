@@ -152,6 +152,17 @@ export class RegistrationStateOld extends RegistrationStrategy {
     return { paymentUrl: paymentRes?.url ?? paymentRes };
   }
 
+  private attendeeFirstName(): string {
+    for (const name of [
+      this.record?.fname,
+      this.record?.basicInformation?.fname,
+      this.user?.fname,
+    ]) {
+      if (typeof name === "string" && name.trim()) return name.trim();
+    }
+    return "Attendee";
+  }
+
   async confirmAttendance(): Promise<void> {
     const current = await RegistrationStateOld.load(
       this.event,
@@ -172,7 +183,7 @@ export class RegistrationStateOld extends RegistrationStrategy {
     };
 
     await fetchBackend({
-      endpoint: `/registrations/${this.userEmail}/${this.user?.fname}`,
+      endpoint: `/registrations/${this.userEmail}/${encodeURIComponent(current.attendeeFirstName())}`,
       method: "PUT",
       data: body,
     });
@@ -190,7 +201,7 @@ export class RegistrationStateOld extends RegistrationStrategy {
           : CLIENT_URL
       }event/${this.event.id}/${this.event.year}/register/${status === DBRegistrationStatus.ACCEPTED || status === DBRegistrationStatus.ACCEPTED_PENDING ? "" : "success"}`,
       email: this.userEmail,
-      fname: this.user?.fname,
+      fname: this.attendeeFirstName(),
       eventID: this.event.id,
       year: this.event.year,
     };
