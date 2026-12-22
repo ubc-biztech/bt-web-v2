@@ -40,14 +40,13 @@ import {
   isConfirmed,
 } from "@/lib/registrationStatus";
 import { User } from "@/types";
-import { useUserAttributes } from "@/queries/user";
 import { buildAuthHref } from "@/util/url";
 
 interface NFCProfilePageProps {
   profileData: BiztechProfile | null;
   profileID: string;
   isConnected: boolean;
-  signedIn: boolean;
+  signedIn: boolean | null;
   self: boolean;
   error?: string;
 }
@@ -61,9 +60,8 @@ const ProfilePage = ({
   error,
 }: NFCProfilePageProps) => {
   const router = useRouter();
-  const auth = useUserAttributes();
   const isScan = router.query.scan === "true";
-  const guestScan = isScan && !signedIn && !self && !auth.data;
+  const guestScan = isScan && signedIn === false && !self;
   const [isDrawerOpen, setDrawerOpen] = useState(false);
   const { toast } = useToast();
 
@@ -469,7 +467,7 @@ const ProfilePage = ({
                   : "flex gap-4 justify-center"
               }
             >
-              {guestScan && auth.isSuccess && (
+              {guestScan && (
                 <IconButton
                   icon={Users}
                   className="h-11 flex-1 !px-1"
@@ -600,12 +598,12 @@ const ProfilePage = ({
           url={fullURL}
         />
       </div>
-      {!isConnected && !self && (
+      {signedIn && !isConnected && !self && (
         <ConnectionModal
           profileData={profileData}
           signedIn={signedIn}
           profileID={profileID}
-          isVisible={isScan && signedIn}
+          isVisible={isScan}
           onClose={handleCloseModal}
         />
       )}
@@ -628,7 +626,8 @@ export const getServerSideProps: GetServerSideProps = async ({
 
   let profileData = null;
   let isConnected = false;
-  let signedIn = false;
+  // A failed journal lookup alone cannot tell us whether the viewer is signed in.
+  let signedIn: boolean | null = null;
   let self = false;
 
   try {
@@ -659,18 +658,22 @@ export const getServerSideProps: GetServerSideProps = async ({
 
     profileData = profileResult.value;
 
-    if (
-      connectionResult.status !== "fulfilled" &&
-      connectionResult.reason instanceof Error &&
-      connectionResult.reason.name === UnauthenticatedUserError.name
-    ) {
-      // unauthenticated user
-    } else if (connectionResult.status !== "fulfilled") {
-      // error 400 means you checked a connection with yourself
-      if (connectionResult.reason.status === 400) self = true;
-    } else {
+    if (connectionResult.status === "fulfilled") {
       isConnected = connectionResult.value.connected;
       signedIn = true;
+    } else {
+      const error = connectionResult.reason;
+      if (error?.status === 400) {
+        // The journal returns 400 for the viewer's own profile.
+        self = true;
+        signedIn = true;
+      } else if (
+        error?.name === UnauthenticatedUserError.name ||
+        error?.status === 401 ||
+        error?.message === "Authentication required but no valid session found"
+      ) {
+        signedIn = false;
+      }
     }
 
     if (query.scan === "true" && !signedIn && !self && profileData) {
