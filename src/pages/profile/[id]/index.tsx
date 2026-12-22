@@ -677,21 +677,6 @@ export const getServerSideProps: GetServerSideProps = async ({
       }
     }
 
-    if (query.scan === "true" && !signedIn && !self && profileData) {
-      for (const field of [
-        "profilePictureURL",
-        "linkedIn",
-        "additionalLink",
-        "resumeURL",
-      ]) {
-        const url = profileData[field];
-        const allowed =
-          field === "profilePictureURL" ? /^https:\/\//i : /^https?:\/\//i;
-        if (url && (!allowed.test(url) || !URL.canParse(url)))
-          delete profileData[field];
-      }
-    }
-
     return {
       props: {
         profileData,
