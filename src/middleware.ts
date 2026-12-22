@@ -23,7 +23,7 @@ export async function middleware(request: NextRequest) {
   if (
     url.searchParams.getAll("scan").length === 1 &&
     url.searchParams.get("scan") === "true" &&
-    /^\/profile\/[a-zA-Z0-9_-]+$/.test(pathname) &&
+    /^\/profile\/[^/]+$/.test(pathname) &&
     pathname.toLowerCase() !== "/profile/edit"
   ) {
     return NextResponse.next();

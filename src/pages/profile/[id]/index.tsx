@@ -618,6 +618,7 @@ export const getServerSideProps: GetServerSideProps = async ({
   query,
 }) => {
   const humanId = params?.id as string;
+  const encodedId = encodeURIComponent(humanId);
 
   const nextServerContext = {
     request: req,
@@ -633,12 +634,12 @@ export const getServerSideProps: GetServerSideProps = async ({
   try {
     const [profileResult, connectionResult] = await Promise.allSettled([
       fetchBackend({
-        endpoint: `/profiles/profile/${humanId}`,
+        endpoint: `/profiles/profile/${encodedId}`,
         method: "GET",
         authenticatedCall: false,
       }),
       fetchBackendFromServer({
-        endpoint: `/interactions/journal/${humanId}`,
+        endpoint: `/interactions/journal/${encodedId}`,
         method: "GET",
         nextServerContext,
       }),
@@ -702,7 +703,7 @@ export const getServerSideProps: GetServerSideProps = async ({
       redirect:
         isConnected && query && query.scan === "true"
           ? {
-              destination: `/profile/${humanId}`,
+              destination: `/profile/${encodedId}`,
               permanent: false,
               query: undefined,
             }
