@@ -88,6 +88,20 @@ const eventFormFields = z.object({
   eventPage: eventPageConfigSchema,
 
   // Arrays with defaults
+  subCheckIns: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        label: z
+          .string()
+          .trim()
+          .min(1, "Name is required")
+          .max(80, "Name must be 80 characters or fewer"),
+      }),
+    )
+    .max(50, "An event can have up to 50 sub-check-ins")
+    .default([]),
+
   customQuestions: z
     .array(
       z.object({

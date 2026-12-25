@@ -68,6 +68,7 @@ const CreateEventPage: NextPage = () => {
         isPublished: false,
         isCompleted: false,
         eventPage: data.eventPage,
+        subCheckIns: data.subCheckIns,
         registrationFormKey: data.registrationFormKey,
         partnerRegistrationFormKey: data.partnerRegistrationFormKey,
         registrationQuestions: getRegistrationQuestions(
