@@ -47,7 +47,7 @@ interface NFCProfilePageProps {
   profileID: string;
   isConnected: boolean;
   signedIn: boolean | null;
-  self: boolean;
+  isOwnProfile: boolean;
   error?: string;
 }
 
@@ -56,12 +56,12 @@ const ProfilePage = ({
   profileID,
   isConnected,
   signedIn,
-  self,
+  isOwnProfile,
   error,
 }: NFCProfilePageProps) => {
   const router = useRouter();
   const isScan = router.query.scan === "true";
-  const guestScan = isScan && signedIn === false && !self;
+  const guestScan = isScan && signedIn === false && !isOwnProfile;
   const [isDrawerOpen, setDrawerOpen] = useState(false);
   const { toast } = useToast();
 
@@ -598,7 +598,7 @@ const ProfilePage = ({
           url={fullURL}
         />
       </div>
-      {signedIn && !isConnected && !self && (
+      {signedIn && !isConnected && !isOwnProfile && (
         <ConnectionModal
           profileData={profileData}
           signedIn={signedIn}
@@ -629,7 +629,7 @@ export const getServerSideProps: GetServerSideProps = async ({
   let isConnected = false;
   // A failed journal lookup alone cannot tell us whether the viewer is signed in.
   let signedIn: boolean | null = null;
-  let self = false;
+  let isOwnProfile = false;
 
   try {
     const [profileResult, connectionResult] = await Promise.allSettled([
@@ -666,7 +666,7 @@ export const getServerSideProps: GetServerSideProps = async ({
       const error = connectionResult.reason;
       if (error?.status === 400) {
         // The journal returns 400 for the viewer's own profile.
-        self = true;
+        isOwnProfile = true;
         signedIn = true;
       } else if (
         error?.name === UnauthenticatedUserError.name ||
@@ -682,7 +682,7 @@ export const getServerSideProps: GetServerSideProps = async ({
         profileData,
         isConnected,
         profileID: humanId,
-        self,
+        isOwnProfile,
         signedIn,
       },
       redirect:
@@ -702,7 +702,7 @@ export const getServerSideProps: GetServerSideProps = async ({
         profileData: null,
         isConnected: false,
         profileID: humanId,
-        self,
+        isOwnProfile,
         signedIn: false,
       },
     };
