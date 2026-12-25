@@ -1,5 +1,6 @@
 import {
   Share,
+  Users,
   ExternalLink,
   FileText,
   Calendar,
@@ -39,13 +40,14 @@ import {
   isConfirmed,
 } from "@/lib/registrationStatus";
 import { User } from "@/types";
+import { buildAuthHref } from "@/util/url";
 
 interface NFCProfilePageProps {
   profileData: BiztechProfile | null;
   profileID: string;
   isConnected: boolean;
-  signedIn: boolean;
-  self: boolean;
+  signedIn: boolean | null;
+  isOwnProfile: boolean;
   error?: string;
 }
 
@@ -54,9 +56,12 @@ const ProfilePage = ({
   profileID,
   isConnected,
   signedIn,
-  self,
+  isOwnProfile,
   error,
 }: NFCProfilePageProps) => {
+  const router = useRouter();
+  const isScan = router.query.scan === "true";
+  const guestScan = isScan && signedIn === false && !isOwnProfile;
   const [isDrawerOpen, setDrawerOpen] = useState(false);
   const { toast } = useToast();
 
@@ -243,6 +248,8 @@ const ProfilePage = ({
   };
 
   useEffect(() => {
+    if (guestScan) return;
+
     const initializeCheckInAvailability = async () => {
       try {
         const currentUser = await fetchBackend({
@@ -313,12 +320,10 @@ const ProfilePage = ({
       }
     };
     initializeCheckInAvailability();
-  }, []);
+  }, [guestScan]);
 
-  const router = useRouter();
   const navRouter = useNavRouter();
 
-  const showScanModal = router.query.scan === "true";
   const handleCloseModal = () => {
     const { scan, ...restQuery } = router.query;
     router.replace(
@@ -402,10 +407,24 @@ const ProfilePage = ({
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-3 text-white py-4 md:p-8 md:gap-8 space-y-6 md:space-y-0">
+      <div
+        className={
+          guestScan
+            ? "grid grid-cols-1 xl:grid-cols-3 gap-6 text-white py-4 [overflow-wrap:anywhere]"
+            : "grid grid-cols-1 md:grid-cols-3 text-white py-4 md:p-8 md:gap-8 space-y-6 md:space-y-0"
+        }
+      >
         <div className="flex flex-col justify-center items-center col-span-1 gap-4">
-          <div className="lg:place-items-center flex flex-col justify-center w-fit">
-            <div className="w-32 h-32 bg-bt-blue-100 rounded-full mx-auto mb-4 flex items-center justify-center relative overflow-hidden">
+          <div
+            className={
+              guestScan
+                ? "flex flex-col items-center w-full max-w-xs"
+                : "lg:place-items-center flex flex-col justify-center w-fit"
+            }
+          >
+            <div
+              className={`${guestScan ? "size-24 md:size-32" : "size-32"} bg-bt-blue-100 rounded-full mx-auto mb-4 flex items-center justify-center relative overflow-hidden`}
+            >
               {profilePictureURL ? (
                 <Image
                   src={profilePictureURL}
@@ -415,21 +434,23 @@ const ProfilePage = ({
                 />
               ) : (
                 <span className="text-3xl font-medium text-bt-blue-500">
-                  {fname[0].toUpperCase()}
-                  {lname[0].toUpperCase()}
+                  {fname?.[0]?.toUpperCase()}
+                  {lname?.[0]?.toUpperCase()}
                 </span>
               )}
             </div>
-            <h1 className="text-center text-xl font-semibold mb-2">
-              {fname} {lname}
+            <h1
+              className={`text-center font-semibold mb-2 ${guestScan ? "text-lg leading-tight md:text-xl" : "text-xl"}`}
+            >
+              {[fname, lname].filter(Boolean).join(" ") || "BizTech profile"}
             </h1>
             <p className="text-pale-blue mb-4 text-center">
               BizTech{" "}
-              {profileType === "ATTENDEE"
-                ? "Member"
+              {profileType === "EXEC"
+                ? "Exec"
                 : profileType === "PARTNER"
                   ? "Partner"
-                  : "Exec"}
+                  : "Member"}
             </p>
 
             {isConnected && (
@@ -439,10 +460,29 @@ const ProfilePage = ({
               </ConnectedButton>
             )}
 
-            <div className="flex gap-4 justify-center">
+            <div
+              className={
+                guestScan
+                  ? "flex w-full justify-center gap-3"
+                  : "flex gap-4 justify-center"
+              }
+            >
+              {guestScan && (
+                <IconButton
+                  icon={Users}
+                  className="h-11 flex-1 !px-1"
+                  label="Login to Connect"
+                  onClick={() =>
+                    router.push(buildAuthHref("/login", router.asPath))
+                  }
+                />
+              )}
               <IconButton
                 icon={Share}
-                label="Share Profile"
+                label={guestScan ? undefined : "Share Profile"}
+                aria-label="Share Profile"
+                variant={guestScan ? "outline" : "default"}
+                className={guestScan ? "h-11 !w-11 !p-0 shrink-0" : undefined}
                 onClick={() => setDrawerOpen(true)}
               />
             </div>
@@ -461,13 +501,18 @@ const ProfilePage = ({
             )}
           </div>
 
-          <div className="hidden md:block">
+          <div className={guestScan ? "w-full max-w-xs" : "hidden md:block"}>
             <UserExternalLinks />
           </div>
         </div>
 
-        <div className="flex flex-col justify-center col-span-2 space-y-6 w-full">
-          <GenericCardNFC title={`About ${fname}`} isCollapsible={false}>
+        <div
+          className={`flex flex-col justify-center space-y-6 w-full ${guestScan ? "xl:col-span-2" : "col-span-2"}`}
+        >
+          <GenericCardNFC
+            title={fname ? `About ${fname}` : "About"}
+            isCollapsible={false}
+          >
             <div className="space-y-4">
               <p className="text-bt-blue-0 text-sm">
                 {description || "No description provided."}
@@ -486,7 +531,11 @@ const ProfilePage = ({
                 </>
               )}
 
-              <div className="space-y-3">
+              <div
+                className={
+                  guestScan ? "space-y-3 [overflow-wrap:normal]" : "space-y-3"
+                }
+              >
                 {pronouns && (
                   <DisplayUserField
                     icon={IdCardLanyard}
@@ -526,9 +575,11 @@ const ProfilePage = ({
             </div>
           </GenericCardNFC>
 
-          <div className="block md:hidden">
-            <UserExternalLinks />
-          </div>
+          {!guestScan && (
+            <div className="block md:hidden">
+              <UserExternalLinks />
+            </div>
+          )}
 
           {questions.length > 0 && (
             <GenericCardNFC isCollapsible={false}>
@@ -551,12 +602,12 @@ const ProfilePage = ({
           url={fullURL}
         />
       </div>
-      {!isConnected && !self && (
+      {signedIn && !isConnected && !isOwnProfile && (
         <ConnectionModal
           profileData={profileData}
           signedIn={signedIn}
           profileID={profileID}
-          isVisible={showScanModal}
+          isVisible={isScan}
           onClose={handleCloseModal}
         />
       )}
@@ -571,6 +622,7 @@ export const getServerSideProps: GetServerSideProps = async ({
   query,
 }) => {
   const humanId = params?.id as string;
+  const encodedId = encodeURIComponent(humanId);
 
   const nextServerContext = {
     request: req,
@@ -579,18 +631,19 @@ export const getServerSideProps: GetServerSideProps = async ({
 
   let profileData = null;
   let isConnected = false;
-  let signedIn = false;
-  let self = false;
+  // A failed journal lookup alone cannot tell us whether the viewer is signed in.
+  let signedIn: boolean | null = null;
+  let isOwnProfile = false;
 
   try {
     const [profileResult, connectionResult] = await Promise.allSettled([
       fetchBackend({
-        endpoint: `/profiles/profile/${humanId}`,
+        endpoint: `/profiles/profile/${encodedId}`,
         method: "GET",
         authenticatedCall: false,
       }),
       fetchBackendFromServer({
-        endpoint: `/interactions/journal/${humanId}`,
+        endpoint: `/interactions/journal/${encodedId}`,
         method: "GET",
         nextServerContext,
       }),
@@ -610,18 +663,22 @@ export const getServerSideProps: GetServerSideProps = async ({
 
     profileData = profileResult.value;
 
-    if (
-      connectionResult.status !== "fulfilled" &&
-      connectionResult.reason instanceof Error &&
-      connectionResult.reason.name === UnauthenticatedUserError.name
-    ) {
-      // unauthenticated user
-    } else if (connectionResult.status !== "fulfilled") {
-      // error 400 means you checked a connection with yourself
-      if (connectionResult.reason.status === 400) self = true;
-    } else {
+    if (connectionResult.status === "fulfilled") {
       isConnected = connectionResult.value.connected;
       signedIn = true;
+    } else {
+      const error = connectionResult.reason;
+      if (error?.status === 400) {
+        // The journal returns 400 for the viewer's own profile.
+        isOwnProfile = true;
+        signedIn = true;
+      } else if (
+        error?.name === UnauthenticatedUserError.name ||
+        error?.status === 401 ||
+        error?.message === "Authentication required but no valid session found"
+      ) {
+        signedIn = false;
+      }
     }
 
     return {
@@ -629,13 +686,13 @@ export const getServerSideProps: GetServerSideProps = async ({
         profileData,
         isConnected,
         profileID: humanId,
-        self,
+        isOwnProfile,
         signedIn,
       },
       redirect:
         isConnected && query && query.scan === "true"
           ? {
-              destination: `/profile/${humanId}`,
+              destination: `/profile/${encodedId}`,
               permanent: false,
               query: undefined,
             }
@@ -649,7 +706,7 @@ export const getServerSideProps: GetServerSideProps = async ({
         profileData: null,
         isConnected: false,
         profileID: humanId,
-        self,
+        isOwnProfile,
         signedIn: false,
       },
     };

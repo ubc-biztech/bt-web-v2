@@ -19,6 +19,16 @@ export async function middleware(request: NextRequest) {
 
   if (pathname === "/productplus/audience") return NextResponse.next();
 
+  // NFC and shared BizCard links use the same scan URL.
+  if (
+    url.searchParams.getAll("scan").length === 1 &&
+    url.searchParams.get("scan") === "true" &&
+    /^\/profile\/[^/]+$/.test(pathname) &&
+    pathname.toLowerCase() !== "/profile/edit"
+  ) {
+    return NextResponse.next();
+  }
+
   // Always allow these paths
   const allowedPrefixes = [
     "/admin/live-wall",
