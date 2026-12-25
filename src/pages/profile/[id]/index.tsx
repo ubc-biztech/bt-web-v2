@@ -531,7 +531,11 @@ const ProfilePage = ({
                 </>
               )}
 
-              <div className="space-y-3">
+              <div
+                className={
+                  guestScan ? "space-y-3 [overflow-wrap:normal]" : "space-y-3"
+                }
+              >
                 {pronouns && (
                   <DisplayUserField
                     icon={IdCardLanyard}
