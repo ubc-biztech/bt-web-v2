@@ -1,4 +1,5 @@
 import type { EventPageConfig } from "@/lib/eventPageConfig";
+export type SubCheckIn = { id: string; label: string };
 
 export type BiztechEvent = {
   id: string;
@@ -33,6 +34,7 @@ export type BiztechEvent = {
   isCompleted: boolean;
   hasDomainSpecificQuestions?: boolean;
   eventPage?: EventPageConfig;
+  subCheckIns?: SubCheckIn[];
   counts?: any;
   registrationQuestionsAlternate?: RegistrationQuestion[] | string;
 };

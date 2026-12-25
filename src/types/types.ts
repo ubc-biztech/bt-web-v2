@@ -1,4 +1,5 @@
 import type { EventPageConfig } from "@/lib/eventPageConfig";
+import type { SubCheckIn } from "@/types";
 
 export type BiztechEvent = {
   id: string;
@@ -34,6 +35,7 @@ export type BiztechEvent = {
   isCompleted: boolean;
   hasDomainSpecificQuestions: boolean;
   eventPage?: EventPageConfig;
+  subCheckIns?: SubCheckIn[];
   counts?: any;
 };
 
@@ -127,6 +129,8 @@ export type Registration = {
   isPartner: boolean;
   points: number;
   scannedQRs: string[];
+  /** IDs of completed sub-check-ins. Only the admin endpoint returns these. */
+  subCheckIns?: string[];
   studentId: string;
   updatedAt: number;
   createdAt?: number;
