@@ -1,10 +1,12 @@
 import { useState } from "react";
 import BluePrintLayout from "../BluePrintLayout";
 import BookedTours from "../components/BookedTours";
+import HowItWorks from "../components/HowItWorks";
 import OpenTours from "../components/OpenTours";
 import RankTours from "../components/RankTours";
 import TourDay from "../components/TourDay";
 import WaitingForResults from "../components/WaitingForResults";
+import { MAX_RANKED_TOURS } from "../constants";
 import type { Tour } from "../data/tours";
 import {
   useBookedTours,
@@ -52,7 +54,36 @@ export default function BluePrintTours2027() {
       );
     }
 
-    return <RankTours />;
+    return (
+      <>
+        <HowItWorks
+          id="tours"
+          title="How office tours work"
+          steps={[
+            {
+              title: `Browse the ${tours.length} tours`,
+              description: "All on Friday, Jan 29, at company offices.",
+            },
+            {
+              title: `Rank ${MAX_RANKED_TOURS} tours`,
+              description:
+                "Put the tour you want most at #1. We aim to give everyone one of their top 3.",
+            },
+            {
+              title: "Submit by Jan 14, 11:59 PM",
+              description: "You can change your picks until then.",
+            },
+          ]}
+          note={{
+            title: "Round 2: claim extra spots",
+            description:
+              "Results come out Jan 15, and leftover spots open right away, first come, first served.",
+          }}
+          action="Got it, start browsing"
+        />
+        <RankTours />
+      </>
+    );
   };
 
   return (

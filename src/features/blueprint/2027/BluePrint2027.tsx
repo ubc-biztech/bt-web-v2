@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useRouter } from "next/router";
 import { Calendar } from "lucide-react";
 import BluePrintLayout from "./BluePrintLayout";
 import BookedTourCard from "./components/BookedTourCard";
@@ -10,6 +12,7 @@ import NoPassHome from "./components/NoPassHome";
 import SmsNudge from "./components/SmsNudge";
 import StampCard from "./components/StampCard";
 import UpNext from "./components/UpNext";
+import { BLUEPRINT_2027_PATH } from "./constants";
 import {
   getCurrentDay,
   getDaysUntilEvent,
@@ -17,6 +20,7 @@ import {
   getUpNext,
 } from "./home";
 import { useHasPass, useHomeChats, useHomeSteps } from "./queries/home";
+import { useOnboarded } from "./queries/onboarding";
 import { useIsPartner } from "./queries/partner";
 import { useNow } from "./queries/preview";
 import { useProfile } from "./queries/profile";
@@ -27,6 +31,8 @@ import { DAYS } from "./schedule";
 import { STAMPS } from "./stamps";
 
 export default function BluePrint2027() {
+  const router = useRouter();
+  const { data: onboarded } = useOnboarded();
   const hasPass = useHasPass();
   const isPartner = useIsPartner();
   const { data: now } = useNow();
@@ -37,6 +43,14 @@ export default function BluePrint2027() {
   const steps = useHomeSteps();
   const bookedTours = useBookedTours();
   const collected = useCollectedStamps();
+
+  useEffect(() => {
+    if (onboarded === false) {
+      router.replace(`${BLUEPRINT_2027_PATH}/onboarding`);
+    }
+  }, [onboarded, router]);
+
+  if (!onboarded) return <BluePrintLayout title="Home" hideTitle immersive />;
 
   if (hasPass === false) {
     return (

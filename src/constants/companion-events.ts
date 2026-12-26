@@ -27,6 +27,7 @@ import BluePrintDiscover2026 from "@/features/blueprint/2026/pages/BluePrintDisc
 import BluePrintConnections2026 from "@/features/blueprint/2026/pages/BluePrintConnections2026";
 import { BLUEPRINT_2027_ENABLED } from "@/features/blueprint/2027/constants";
 import BluePrint2027 from "@/features/blueprint/2027/BluePrint2027";
+import BluePrintOnboarding2027 from "@/features/blueprint/2027/pages/BluePrintOnboarding2027";
 import BluePrintSchedule2027 from "@/features/blueprint/2027/pages/BluePrintSchedule2027";
 import BluePrintTours2027 from "@/features/blueprint/2027/pages/BluePrintTours2027";
 import BluePrintTourRanking2027 from "@/features/blueprint/2027/pages/BluePrintTourRanking2027";
@@ -93,6 +94,7 @@ const bluePrint2027: Event = {
   year: 2027,
   ChildComponent: BluePrint2027,
   pages: {
+    onboarding: BluePrintOnboarding2027,
     schedule: BluePrintSchedule2027,
     tours: BluePrintTours2027,
     "tours/ranking": BluePrintTourRanking2027,
