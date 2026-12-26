@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { Building2, House } from "lucide-react";
+import { Building2, Calendar, House } from "lucide-react";
 import { cn } from "@/lib/utils";
 import BluePrintToaster from "./components/BluePrintToaster";
 import Sidebar from "./components/Sidebar";
@@ -18,6 +18,7 @@ const groups = [
     label: "Plan",
     links: [
       { href: EXEC_2027_PATH, label: "Overview", icon: House },
+      { href: `${EXEC_2027_PATH}/program`, label: "Program", icon: Calendar },
       {
         href: `${EXEC_2027_PATH}/tours`,
         label: "Tour assignments",

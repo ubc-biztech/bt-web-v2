@@ -1,5 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
-import { sessions } from "../data/sessions";
+import { type Session, sessions } from "../data/sessions";
 import type { ScheduleSession, SessionStatus } from "../schedule";
 import { useSaveStored, useStored } from "./storage";
 
@@ -7,11 +6,11 @@ export type SessionStatuses = Record<string, SessionStatus | undefined>;
 
 const STATUSES_KEY = "session-statuses";
 
-export const useSessions = () =>
-  useQuery({
-    queryKey: ["blueprint-2027", "sessions"],
-    queryFn: async () => sessions,
-  });
+const SESSIONS_KEY = "sessions";
+
+export const useSessions = () => useStored<Session[]>(SESSIONS_KEY, sessions);
+
+export const useSaveSessions = () => useSaveStored<Session[]>(SESSIONS_KEY);
 
 export const useSessionStatuses = () =>
   useStored<SessionStatuses>(STATUSES_KEY, {});
