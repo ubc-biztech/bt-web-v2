@@ -60,19 +60,19 @@ export default function BluePrintLayout({
     <div
       className={cn(
         BLUEPRINT_2027_THEME,
-        "relative isolate min-h-screen bg-[#f1f4ff]",
+        "relative isolate min-h-screen bg-[#f9faff]",
       )}
     >
       <ShaderCanvas shader={daylightShader} className="fixed inset-0 -z-10" />
       <Head>
         <title>{`${title} | BluePrint 2027`}</title>
-        <meta name="theme-color" content="#f1f4ff" key="theme-color" />
+        <meta name="theme-color" content="#f9faff" key="theme-color" />
         <link
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@1,60,400&display=swap"
         />
       </Head>
-      <header className="sticky top-0 z-40 border-b border-bp-border bg-white/55 backdrop-blur-xl">
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-bp-border bg-[#f9faff]">
         <div className="mx-auto flex h-14 max-w-md items-center gap-3 pl-5 pr-4 md:max-w-2xl lg:h-16 lg:max-w-6xl 2xl:max-w-[1440px] lg:px-8">
           {hasPass && (
             <Link
@@ -103,7 +103,7 @@ export default function BluePrintLayout({
       </header>
       <main
         className={cn(
-          "mx-auto max-w-md px-5 pb-32 pt-6 md:max-w-2xl lg:px-8 lg:pb-16 lg:pt-10",
+          "mx-auto max-w-md px-5 pb-32 pt-20 md:max-w-2xl lg:px-8 lg:pb-16 lg:pt-[104px]",
           !narrow && "lg:max-w-6xl 2xl:max-w-[1440px]",
         )}
       >
@@ -133,7 +133,7 @@ export default function BluePrintLayout({
       </main>
       <nav
         aria-label="BluePrint navigation"
-        className="fixed inset-x-2.5 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md rounded-[32px] border border-white/90 bg-white/85 px-[5px] py-1.5 shadow-[0_8px_24px_rgba(13,26,51,0.1)] backdrop-blur-md lg:bottom-auto lg:top-3 lg:w-fit lg:max-w-none lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none"
+        className="fixed inset-x-2.5 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md rounded-[32px] border border-white bg-white px-[5px] py-1.5 shadow-[0_8px_24px_rgba(13,26,51,0.1)] lg:bottom-auto lg:top-3 lg:w-fit lg:max-w-none lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
       >
         {visibleTabs.map(({ slug, label, icon: Icon }) => (
           <Link

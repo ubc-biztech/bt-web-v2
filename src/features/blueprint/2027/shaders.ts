@@ -24,19 +24,19 @@ float noise(vec2 p) {
 
 export const daylightShader = `${helpers}
 void main() {
-  vec2 p = gl_FragCoord.xy / max(uResolution.x, uResolution.y) * 2.4;
-  float t = uTime * 0.07;
-  p += vec2(noise(p + t), noise(p + 40.0 - t)) * 0.9 + uPointer * 0.06;
+  vec2 uv = gl_FragCoord.xy / uResolution;
+  vec2 p = gl_FragCoord.xy / max(uResolution.x, uResolution.y) * 1.8;
+  float t = uTime * 0.03;
+  p += vec2(noise(p + t), noise(p + 40.0 - t)) * 0.7 + uPointer * 0.03;
 
-  float sky = smoothstep(0.42, 0.85, noise(p + vec2(t, -t * 0.6)));
-  float blue = smoothstep(0.5, 0.95, noise(p * 0.9 + vec2(17.0 - t, t * 0.8)));
-  float pink = smoothstep(0.42, 0.85, noise(p + vec2(53.0 + t * 0.7, 9.0 + t)));
+  float top = smoothstep(0.35, 1.1, uv.y);
+  float glow = smoothstep(0.3, 0.85, noise(p + vec2(t, -t))) * (0.25 + 0.75 * top);
+  float wave = smoothstep(0.45, 0.9, noise(p * 1.6 + vec2(9.0 - t * 2.0, t)));
 
-  vec3 color = vec3(0.955, 0.962, 1.0);
-  color = mix(color, vec3(0.69, 0.885, 1.0), sky);
-  color = mix(color, vec3(0.70, 0.755, 1.0), blue * 0.65);
-  color = mix(color, vec3(1.0, 0.80, 0.915), pink);
-  color += (hash(gl_FragCoord.xy) - 0.5) * 0.055;
+  vec3 color = mix(vec3(0.976, 0.982, 0.996), vec3(0.80, 0.875, 1.0), glow * 0.75);
+  float dots = 1.0 - smoothstep(0.06, 0.12, length(fract(gl_FragCoord.xy / 20.0) - 0.5));
+  color = mix(color, vec3(0.08, 0.28, 0.90), dots * wave * 0.2);
+  color += (hash(gl_FragCoord.xy) - 0.5) * 0.012;
   gl_FragColor = vec4(color, 1.0);
 }
 `;
