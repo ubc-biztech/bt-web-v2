@@ -14,33 +14,35 @@ const lockedFeatures = [
 
 export default function NoPassHome() {
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold leading-[1.1] tracking-[-0.03em]">
-          Your BluePrint
-          <br />
-          <em className="font-source-serif font-normal">starts here.</em>
-        </h1>
-        <p className="mt-2 text-sm leading-[1.45] text-bp-muted">
-          Dare to imagine. Three days of keynotes, office tours and networking
-          with Vancouver tech.
-        </p>
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-16">
+      <div className="flex flex-col gap-6">
+        <div>
+          <h1 className="text-xl font-semibold leading-[1.1] tracking-[-0.03em]">
+            Your BluePrint
+            <br />
+            <em className="font-source-serif font-normal">starts here.</em>
+          </h1>
+          <p className="mt-2 text-sm leading-[1.45] text-bp-muted">
+            Dare to imagine. Three days of keynotes, office tours and networking
+            with Vancouver tech.
+          </p>
+        </div>
+        <section className="flex flex-col rounded-[20px] bg-bp-accent-wash p-5">
+          <p className="text-[12px] font-medium text-bp-accent">Start here</p>
+          <h2 className="mt-3 text-md font-semibold leading-tight tracking-[-0.02em]">
+            Get your BluePrint pass
+          </h2>
+          <p className="mb-3 mt-2 text-xs leading-[1.45] text-bp-muted">
+            Register with your BizTech account to unlock everything below.
+          </p>
+          <BluePrintButton asChild>
+            <Link href="/event/blueprint/2027/register">
+              Get your pass
+              <ArrowUpRight size={16} />
+            </Link>
+          </BluePrintButton>
+        </section>
       </div>
-      <section className="flex flex-col rounded-[20px] bg-bp-accent-wash p-5">
-        <p className="text-[12px] font-medium text-bp-accent">Start here</p>
-        <h2 className="mt-3 text-md font-semibold leading-tight tracking-[-0.02em]">
-          Get your BluePrint pass
-        </h2>
-        <p className="mb-3 mt-2 text-xs leading-[1.45] text-bp-muted">
-          Register with your BizTech account to unlock everything below.
-        </p>
-        <BluePrintButton asChild>
-          <Link href="/event/blueprint/2027/register">
-            Get your pass
-            <ArrowUpRight size={16} />
-          </Link>
-        </BluePrintButton>
-      </section>
       <HomeSection title="Unlock with your pass">
         <ul className="flex flex-col gap-3">
           {lockedFeatures.map(({ title, description }) => (

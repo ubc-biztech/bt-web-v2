@@ -23,6 +23,7 @@ export default function HomeRecap({
         description={`${summary}.`}
       >
         <BluePrintButton
+          className="lg:self-start"
           onClick={async () => {
             await navigator.clipboard.writeText(
               `My BluePrint Tech Week 2027: ${summary}.`,

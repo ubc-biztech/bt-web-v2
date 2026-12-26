@@ -1,6 +1,6 @@
 import { useRouter } from "next/router";
 import { Check } from "lucide-react";
-import { BLUEPRINT_2027_PATH } from "../constants";
+import { BLUEPRINT_2027_PATH, DESKTOP_GRID } from "../constants";
 import type { Tour } from "../data/tours";
 import { useSaveTourBookings, useTours } from "../queries/tours";
 import { getTourConflict } from "../tourConflicts";
@@ -57,7 +57,7 @@ export default function OpenTours({ bookedTours }: { bookedTours: Tour[] }) {
           {openCount} of {otherTours.length} tours have room
         </p>
       </div>
-      <ul>
+      <ul className={DESKTOP_GRID}>
         {otherTours.map((tour) => (
           <BookTourCard
             key={tour.id}

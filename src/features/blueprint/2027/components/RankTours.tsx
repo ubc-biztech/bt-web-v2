@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { BLUEPRINT_2027_PATH, MAX_RANKED_TOURS } from "../constants";
+import {
+  BLUEPRINT_2027_PATH,
+  DESKTOP_GRID,
+  MAX_RANKED_TOURS,
+} from "../constants";
 import { useSaveTourRanking, useTourRanking, useTours } from "../queries/tours";
 import BluePrintButton from "./BluePrintButton";
 import RankTourCard from "./RankTourCard";
@@ -38,7 +42,7 @@ export default function RankTours() {
           My ranking ({ranking.length})
         </Link>
       </div>
-      <section className="mb-16 mt-5">
+      <section className="mb-16 mt-5 lg:mb-20">
         <div className="mb-1.5 flex items-center justify-between">
           <h2 className="text-xs font-semibold tracking-[-0.01em]">
             FRI, JAN 29
@@ -47,7 +51,7 @@ export default function RankTours() {
             {tours.length} tours, sorted by time
           </p>
         </div>
-        <ul className="flex flex-col gap-1.5">
+        <ul className={cn("flex flex-col gap-1.5", DESKTOP_GRID)}>
           {tours.map((tour) => (
             <RankTourCard
               key={tour.id}
@@ -59,7 +63,7 @@ export default function RankTours() {
           ))}
         </ul>
       </section>
-      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-md items-center justify-between border-t border-bp-border bg-white px-5 pb-[calc(96px+env(safe-area-inset-bottom))] pt-3.5">
+      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-md items-center justify-between border-t border-bp-border bg-white px-5 pb-[calc(96px+env(safe-area-inset-bottom))] pt-3.5 md:max-w-2xl lg:bottom-6 lg:max-w-xl lg:rounded-2xl lg:border lg:pb-3.5 lg:shadow-[0_8px_24px_rgba(13,26,51,0.1)]">
         <div>
           <p className="text-sm font-semibold leading-[1.35] tracking-[-0.01em]">
             {ranking.length} of {MAX_RANKED_TOURS} ranked

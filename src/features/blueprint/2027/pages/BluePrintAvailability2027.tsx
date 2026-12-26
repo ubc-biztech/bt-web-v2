@@ -96,6 +96,7 @@ export default function BluePrintAvailability2027() {
 
   return (
     <BluePrintLayout
+      narrow
       title="Edit availability"
       description="Saturday, Jan 30"
       backLink={{ href: chatsPath, label: "Coffee chats" }}

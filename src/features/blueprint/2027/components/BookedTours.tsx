@@ -7,7 +7,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { BLUEPRINT_2027_PATH } from "../constants";
+import { BLUEPRINT_2027_PATH, DESKTOP_GRID } from "../constants";
 import type { Tour } from "../data/tours";
 import { useSaveTourBookings } from "../queries/tours";
 import BluePrintButton from "./BluePrintButton";
@@ -27,7 +27,7 @@ export default function BookedTours({ bookedTours }: { bookedTours: Tour[] }) {
     saveBookings(bookedTours.map(({ id }) => id).filter((id) => id !== tourId));
 
   return (
-    <>
+    <div className={DESKTOP_GRID}>
       <ul className="mt-5 flex flex-col gap-5">
         {bookedTours.map((tour) => (
           <li key={tour.id}>
@@ -58,22 +58,28 @@ export default function BookedTours({ bookedTours }: { bookedTours: Tour[] }) {
           </li>
         ))}
       </ul>
-      <h2 className="mt-5 text-sm font-semibold leading-[1.35] tracking-[-0.01em]">
-        Good to know
-      </h2>
-      <ul className="mt-2.5 flex flex-col gap-2.5 text-xs leading-[1.45] text-bp-muted">
-        {tips.map((tip) => (
-          <li key={tip} className="flex gap-2">
-            <Check size={16} className="mt-0.5 shrink-0 text-bp-success" />
-            {tip}
-          </li>
-        ))}
-      </ul>
-      <BluePrintButton asChild variant="secondary" className="mt-5 w-full">
-        <Link href={`${BLUEPRINT_2027_PATH}/tours/open`}>
-          See tours with spots left
-        </Link>
-      </BluePrintButton>
-    </>
+      <div>
+        <h2 className="mt-5 text-sm font-semibold leading-[1.35] tracking-[-0.01em]">
+          Good to know
+        </h2>
+        <ul className="mt-2.5 flex flex-col gap-2.5 text-xs leading-[1.45] text-bp-muted">
+          {tips.map((tip) => (
+            <li key={tip} className="flex gap-2">
+              <Check size={16} className="mt-0.5 shrink-0 text-bp-success" />
+              {tip}
+            </li>
+          ))}
+        </ul>
+        <BluePrintButton
+          asChild
+          variant="secondary"
+          className="mt-5 w-full lg:w-fit"
+        >
+          <Link href={`${BLUEPRINT_2027_PATH}/tours/open`}>
+            See tours with spots left
+          </Link>
+        </BluePrintButton>
+      </div>
+    </div>
   );
 }

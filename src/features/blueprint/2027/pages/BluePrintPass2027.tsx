@@ -38,7 +38,7 @@ export default function BluePrintPass2027() {
 
   return (
     <BluePrintLayout title="My pass">
-      <div className="mt-4 flex flex-col gap-4">
+      <div className="mt-4 flex flex-col gap-4 lg:mx-auto lg:max-w-md">
         {showStamps && !isPartner ? (
           <>
             <StampCard

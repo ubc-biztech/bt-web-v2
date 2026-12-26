@@ -32,6 +32,7 @@ export default function BluePrintLayout({
   description,
   backLink,
   hideTitle,
+  narrow,
   action,
   children,
 }: {
@@ -39,6 +40,7 @@ export default function BluePrintLayout({
   description?: string;
   backLink?: { href: string; label: string };
   hideTitle?: boolean;
+  narrow?: boolean;
   action?: ReactNode;
   children?: ReactNode;
 }) {
@@ -62,8 +64,8 @@ export default function BluePrintLayout({
           href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@1,60,400&display=swap"
         />
       </Head>
-      <div className="mx-auto max-w-md">
-        <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-bp-border bg-white pl-5 pr-4">
+      <header className="sticky top-0 z-40 border-b border-bp-border bg-white">
+        <div className="mx-auto flex h-14 max-w-md items-center gap-3 pl-5 pr-4 md:max-w-2xl lg:h-16 lg:max-w-6xl lg:px-8">
           {hasPass && (
             <Link
               href={`${BLUEPRINT_2027_PATH}/pass`}
@@ -89,50 +91,55 @@ export default function BluePrintLayout({
               className="size-8 bg-bp-accent-soft text-bp-accent"
             />
           </Link>
-        </header>
-        <main className="px-5 pb-32 pt-6">
-          {backLink && (
-            <Link
-              href={backLink.href}
-              className="mb-5 flex w-fit items-center gap-1.5 text-xs font-semibold leading-[1.35] tracking-[-0.01em] text-bp-accent"
-            >
-              <ArrowLeft size={16} />
-              {backLink.label}
-            </Link>
-          )}
-          {!hideTitle && (
-            <div className="flex items-center justify-between gap-3">
-              <h1 className="text-xl font-semibold leading-[1.1] tracking-[-0.03em]">
-                {title}
-              </h1>
-              {action}
-            </div>
-          )}
-          {description && (
-            <p className="mt-1 text-xs leading-[1.45] text-bp-muted">
-              {description}
-            </p>
-          )}
-          {children}
-        </main>
-        <nav
-          aria-label="BluePrint navigation"
-          className="fixed inset-x-2.5 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md rounded-[32px] border border-white/90 bg-white/85 px-[5px] py-1.5 shadow-[0_8px_24px_rgba(13,26,51,0.1)] backdrop-blur-md"
-        >
-          {visibleTabs.map(({ slug, label, icon: Icon }) => (
-            <Link
-              key={slug}
-              href={`${BLUEPRINT_2027_PATH}/${slug}`}
-              aria-current={slug === activeSlug ? "page" : undefined}
-              className="flex flex-1 flex-col items-center gap-[3px] whitespace-nowrap pb-[7px] pt-2 text-[12px] font-medium leading-[1.3] text-bp-muted aria-[current=page]:text-bp-accent"
-            >
-              <Icon size={22} strokeWidth={1.75} absoluteStrokeWidth />
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <BluePrintToaster />
-      </div>
+        </div>
+      </header>
+      <main
+        className={cn(
+          "mx-auto max-w-md px-5 pb-32 pt-6 md:max-w-2xl lg:px-8 lg:pb-16 lg:pt-10",
+          !narrow && "lg:max-w-6xl",
+        )}
+      >
+        {backLink && (
+          <Link
+            href={backLink.href}
+            className="mb-5 flex w-fit items-center gap-1.5 text-xs font-semibold leading-[1.35] tracking-[-0.01em] text-bp-accent"
+          >
+            <ArrowLeft size={16} />
+            {backLink.label}
+          </Link>
+        )}
+        {!hideTitle && (
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="text-xl font-semibold leading-[1.1] tracking-[-0.03em] lg:text-[44px]">
+              {title}
+            </h1>
+            {action}
+          </div>
+        )}
+        {description && (
+          <p className="mt-1 text-xs leading-[1.45] text-bp-muted">
+            {description}
+          </p>
+        )}
+        {children}
+      </main>
+      <nav
+        aria-label="BluePrint navigation"
+        className="fixed inset-x-2.5 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md rounded-[32px] border border-white/90 bg-white/85 px-[5px] py-1.5 shadow-[0_8px_24px_rgba(13,26,51,0.1)] backdrop-blur-md lg:bottom-auto lg:top-3 lg:w-fit lg:max-w-none lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none"
+      >
+        {visibleTabs.map(({ slug, label, icon: Icon }) => (
+          <Link
+            key={slug}
+            href={`${BLUEPRINT_2027_PATH}/${slug}`}
+            aria-current={slug === activeSlug ? "page" : undefined}
+            className="flex flex-1 flex-col items-center gap-[3px] whitespace-nowrap pb-[7px] pt-2 text-[12px] font-medium leading-[1.3] text-bp-muted aria-[current=page]:text-bp-accent lg:flex-none lg:flex-row lg:gap-2 lg:rounded-lg lg:px-3.5 lg:py-2 lg:text-xs lg:hover:bg-bp-sunken lg:aria-[current=page]:bg-bp-accent-soft lg:aria-[current=page]:font-semibold"
+          >
+            <Icon size={22} strokeWidth={1.75} absoluteStrokeWidth />
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <BluePrintToaster />
     </div>
   );
 }

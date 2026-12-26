@@ -26,7 +26,7 @@ export default function NextStep({ steps }: { steps: HomeStep[] }) {
           title={next.title}
           description={next.description}
         >
-          <BluePrintButton asChild>
+          <BluePrintButton asChild className="lg:self-start">
             <Link href={`${BLUEPRINT_2027_PATH}/${next.page}`}>
               {next.action}
               <ArrowUpRight size={16} />

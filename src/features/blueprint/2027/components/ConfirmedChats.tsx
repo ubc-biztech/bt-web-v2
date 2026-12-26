@@ -3,6 +3,7 @@ import { type ChatRequest, getSharedSlots } from "../chats";
 import type { Partner } from "../data/partners";
 import { useSaveChatRequests } from "../queries/chats";
 import ConfirmedChat from "./ConfirmedChat";
+import { DESKTOP_GRID } from "../constants";
 
 export default function ConfirmedChats({
   partners,
@@ -31,7 +32,7 @@ export default function ConfirmedChats({
   }
 
   return (
-    <ul>
+    <ul className={DESKTOP_GRID}>
       {chats.map((request) => {
         const partner = partners.find(({ id }) => id === request.partnerId);
         return (
