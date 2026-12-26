@@ -3,6 +3,7 @@ import { Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import BluePrintLayout from "../BluePrintLayout";
 import DayPicker from "../components/DayPicker";
+import ExportScheduleButton from "../components/ExportScheduleButton";
 import ScheduleAgenda from "../components/ScheduleAgenda";
 import ScheduleCalendar from "../components/ScheduleCalendar";
 import { showUndoToast } from "../components/showUndoToast";
@@ -66,7 +67,14 @@ export default function BluePrintSchedule2027() {
   };
 
   return (
-    <BluePrintLayout title="Schedule">
+    <BluePrintLayout
+      title="Schedule"
+      action={
+        <ExportScheduleButton
+          sessions={mySchedule.filter(({ status }) => status === "added")}
+        />
+      }
+    >
       <UnderlineTabs
         label="Schedule"
         options={TABS}
