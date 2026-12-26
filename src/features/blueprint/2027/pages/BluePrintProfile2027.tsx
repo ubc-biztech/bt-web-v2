@@ -28,7 +28,10 @@ export default function BluePrintProfile2027() {
     <BluePrintLayout title="Profile" hideTitle backLink={backLink}>
       <div className="flex flex-col gap-4">
         <div className="flex flex-col items-center gap-2 text-center">
-          <PersonAvatar name={profile.name} className="size-[72px] bg-bp-accent-soft text-lg text-bp-accent" />
+          <PersonAvatar
+            name={profile.name}
+            className="size-[72px] bg-bp-accent-soft text-lg text-bp-accent"
+          />
           <h1 className="text-md font-semibold leading-tight tracking-[-0.02em]">
             {profile.name}
           </h1>
