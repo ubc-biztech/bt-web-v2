@@ -75,7 +75,7 @@ export default function BluePrintNotifications2027() {
               </button>
             )}
           </div>
-          <ul>
+          <ul className="lg:mt-2 lg:overflow-hidden lg:rounded-2xl lg:border lg:border-bp-border lg:bg-white lg:px-5 lg:[&>li]:-mb-px">
             {items.map(({ read, ...notification }) => (
               <NotificationRow
                 key={notification.id}

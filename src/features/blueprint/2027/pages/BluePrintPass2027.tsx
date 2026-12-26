@@ -36,7 +36,7 @@ export default function BluePrintPass2027() {
   return (
     <BluePrintLayout title="My pass">
       <div className="mt-4 lg:grid lg:grid-cols-2 lg:gap-10">
-        <div className="lg:order-last lg:-mt-24">
+        <div className="lg:order-last lg:-mt-14">
           <Ticket3D
             {...pass}
             collected={isPartner ? undefined : collected}

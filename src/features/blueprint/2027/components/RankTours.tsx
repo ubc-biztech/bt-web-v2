@@ -35,10 +35,13 @@ export default function RankTours() {
         activeStep={0}
       />
       <div className="mt-5 flex border-b border-bp-border text-center text-xs font-medium leading-[1.35]">
-        <span className="flex-1 border-b-2 border-bp-accent py-2.5 font-semibold tracking-[-0.01em]">
+        <span className="flex-1 border-b-2 border-bp-accent py-2.5 lg:flex-none lg:px-5 font-semibold tracking-[-0.01em]">
           All tours
         </span>
-        <Link href={rankingPath} className="flex-1 py-2.5 text-bp-muted">
+        <Link
+          href={rankingPath}
+          className="flex-1 py-2.5 text-bp-muted lg:flex-none lg:px-5"
+        >
           My ranking ({ranking.length})
         </Link>
       </div>
@@ -63,7 +66,7 @@ export default function RankTours() {
           ))}
         </ul>
       </section>
-      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-md items-center justify-between border-t border-bp-border bg-white px-5 pb-[calc(96px+env(safe-area-inset-bottom))] pt-3.5 md:max-w-2xl lg:bottom-6 lg:max-w-xl lg:rounded-2xl lg:border lg:pb-3.5 lg:shadow-[0_8px_24px_rgba(13,26,51,0.1)]">
+      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-md items-center justify-between border-t border-bp-border bg-white px-5 pb-[calc(96px+env(safe-area-inset-bottom))] pt-3.5 md:max-w-2xl lg:bottom-6 lg:left-[248px] lg:max-w-xl lg:rounded-2xl lg:border lg:pb-3.5 lg:shadow-[0_8px_24px_rgba(13,26,51,0.1)]">
         <div>
           <p className="text-sm font-semibold leading-[1.35] tracking-[-0.01em]">
             {ranking.length} of {MAX_RANKED_TOURS} ranked
