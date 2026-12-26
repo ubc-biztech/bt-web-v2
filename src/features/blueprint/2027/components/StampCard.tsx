@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { type StampId, STAMPS } from "../stamps";
 import PassCard from "./PassCard";
 import StampMap from "./StampMap";
@@ -7,12 +6,10 @@ export default function StampCard({
   name,
   collected,
   boothCount,
-  action,
 }: {
   name: string;
   collected: StampId[];
   boothCount: number;
-  action?: ReactNode;
 }) {
   const complete = collected.length === STAMPS.length;
 
@@ -21,7 +18,7 @@ export default function StampCard({
       subtitle={`Stamp card for ${name}`}
       footer={
         <>
-          {action ?? (complete ? "Card complete" : "Stamps")}
+          {complete ? "Card complete" : "Stamps"}
           <span>
             {collected.length}/{STAMPS.length}
           </span>

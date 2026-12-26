@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import QRCode from "qrcode";
@@ -8,12 +7,10 @@ export default function QrPass({
   name,
   code,
   type,
-  action,
 }: {
   name: string;
   code: string;
   type: "Attendee" | "Partner";
-  action?: ReactNode;
 }) {
   const { data: qrCode } = useQuery({
     queryKey: ["blueprint-2027", "qr", code],
@@ -30,7 +27,7 @@ export default function QrPass({
       subtitle="January 28–30, 2027"
       footer={
         <>
-          {action ?? "Active pass"}
+          Active pass
           <span>{type}</span>
         </>
       }
