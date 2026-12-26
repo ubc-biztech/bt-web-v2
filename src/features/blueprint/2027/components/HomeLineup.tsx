@@ -6,6 +6,7 @@ import type { ScheduleSession } from "../schedule";
 import { formatTime } from "../time";
 import DayPicker from "./DayPicker";
 import HomeSection from "./HomeSection";
+import { SURFACE } from "../constants";
 
 const MAX_SESSIONS = 3;
 
@@ -34,7 +35,7 @@ export default function HomeLineup({
       title="Your BluePrint lineup"
       link={{ page: "schedule", label: "Full schedule" }}
     >
-      <div className="overflow-hidden rounded-[20px] border border-bp-border px-4 pb-2">
+      <div className={cn("overflow-hidden rounded-[20px] px-4 pb-2", SURFACE)}>
         <DayPicker value={date} onChange={setSelectedDate} />
         <ul className="mt-3 divide-y divide-bp-border">
           {visible.map(({ id, title, location, startDate, endDate }) => {

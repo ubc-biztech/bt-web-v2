@@ -1,4 +1,6 @@
+import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
+import { SURFACE } from "../constants";
 
 export default function ProfileCard({
   title,
@@ -10,7 +12,7 @@ export default function ProfileCard({
   children?: ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-bp-border px-4 py-3.5">
+    <section className={cn("rounded-2xl px-4 py-3.5", SURFACE)}>
       <h2 className="text-[12px] font-medium text-bp-muted">{title}</h2>
       {rows && (
         <dl className="divide-y divide-bp-border text-xs leading-[1.45]">

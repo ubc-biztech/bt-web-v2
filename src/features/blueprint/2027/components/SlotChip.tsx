@@ -22,7 +22,7 @@ export default function SlotChip({
       disabled={locked}
       onClick={onClick}
       className={cn(
-        "flex h-[52px] min-w-0 flex-col items-center justify-center rounded-[10px] border border-bp-border px-2 text-xs font-medium leading-[1.35] text-bp-ink",
+        "flex h-[52px] min-w-0 flex-col items-center justify-center rounded-[10px] border border-bp-border bg-white/70 px-2 text-xs font-medium leading-[1.35] text-bp-ink",
         note && "border-dashed border-bp-border-strong",
         selected &&
           "border-2 border-solid border-bp-accent bg-bp-accent-soft text-bp-accent",

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export const fieldClassName =
-  "w-full border-b border-bp-border-strong bg-bp-sunken px-3.5 py-3 text-sm font-normal text-bp-ink placeholder:text-bp-subtle focus:outline-none focus:ring-1 focus:ring-bp-accent";
+  "w-full border-b border-bp-border-strong bg-white/70 px-3.5 py-3 text-sm font-normal text-bp-ink placeholder:text-bp-subtle focus:outline-none focus:ring-1 focus:ring-bp-accent";
 
 export default function ProfileField({
   label,

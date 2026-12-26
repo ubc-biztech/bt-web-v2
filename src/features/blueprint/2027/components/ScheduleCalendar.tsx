@@ -103,7 +103,7 @@ export default function ScheduleCalendar({
                 <DialogTrigger
                   className={cn(
                     "relative flex size-full flex-col justify-center overflow-hidden rounded-md border-l-[3px] border-bp-border-strong bg-bp-sunken pl-[7px] pr-2 text-left text-[12px] leading-[1.3] text-bp-ink",
-                    status === "added" && "border-bp-accent bg-bp-accent-soft",
+                    status === "added" && "border-bp-accent bg-white/80",
                     status === "interested" &&
                       "border-[1.5px] border-dashed border-bp-accent bg-white",
                     (type === "tour" || type === "chat") &&
