@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import BluePrintToaster from "./components/BluePrintToaster";
 import { BLUEPRINT_2027_PATH, BLUEPRINT_2027_THEME } from "./constants";
+import { useNotifications } from "./queries/notifications";
 import { useIsPartner } from "./queries/partner";
 
 const tabs = [
@@ -42,6 +43,7 @@ export default function BluePrintLayout({
   const { slug } = useRouter().query;
   const activeSlug = slug?.[0] ?? "";
   const isPartner = useIsPartner();
+  const hasUnread = useNotifications()?.some(({ read }) => !read);
   const visibleTabs = isPartner
     ? tabs.filter(({ slug }) => slug !== "tours")
     : tabs;
@@ -67,10 +69,13 @@ export default function BluePrintLayout({
           </Link>
           <Link
             href={`${BLUEPRINT_2027_PATH}/notifications`}
-            aria-label="Notifications"
-            className="flex size-9 items-center justify-center text-bp-muted"
+            aria-label={hasUnread ? "Unread notifications" : "Notifications"}
+            className="relative flex size-9 items-center justify-center text-bp-muted"
           >
             <Bell size={20} strokeWidth={1.75} absoluteStrokeWidth />
+            {hasUnread && (
+              <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-bp-error" />
+            )}
           </Link>
           <Link
             href={`${BLUEPRINT_2027_PATH}/profile`}
