@@ -4,7 +4,7 @@ import { BLUEPRINT_2027_PATH } from "../constants";
 import type { Tour } from "../data/tours";
 import { useSaveTourBookings, useTours } from "../queries/tours";
 import { getTourConflict } from "../tourConflicts";
-import { formatTourTime } from "../tourTime";
+import { formatTimeRange } from "../time";
 import BookTourCard from "./BookTourCard";
 import RoundBanner from "./RoundBanner";
 
@@ -40,7 +40,7 @@ export default function OpenTours({ bookedTours }: { bookedTours: Tour[] }) {
           {bookedTours.map((tour) => (
             <li key={tour.id} className="flex items-center gap-2">
               <Check size={16} className="shrink-0" />
-              Your tour: {tour.company}, {formatTourTime(tour)}
+              Your tour: {tour.company}, {formatTimeRange(tour)}
             </li>
           ))}
         </ul>

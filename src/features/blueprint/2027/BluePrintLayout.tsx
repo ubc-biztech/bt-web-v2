@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import BluePrintToaster from "./components/BluePrintToaster";
 import { BLUEPRINT_2027_PATH, BLUEPRINT_2027_THEME } from "./constants";
 
 const tabs = [
@@ -106,6 +107,7 @@ export default function BluePrintLayout({
             </Link>
           ))}
         </nav>
+        <BluePrintToaster />
       </div>
     </div>
   );

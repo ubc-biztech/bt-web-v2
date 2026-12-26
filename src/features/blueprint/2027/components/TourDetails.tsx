@@ -1,7 +1,7 @@
 import { Clock, MapPin, Users } from "lucide-react";
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { Tour } from "../data/tours";
-import { formatTourTime } from "../tourTime";
+import { formatTimeRange } from "../time";
 import CompanyLogo from "./CompanyLogo";
 
 export default function TourDetails({
@@ -12,7 +12,7 @@ export default function TourDetails({
   spots: string;
 }) {
   const details = [
-    { icon: Clock, text: `Fri, Jan 29, ${formatTourTime(tour)}` },
+    { icon: Clock, text: `Fri, Jan 29, ${formatTimeRange(tour)}` },
     { icon: MapPin, text: tour.elocation },
     { icon: Users, text: spots },
   ];

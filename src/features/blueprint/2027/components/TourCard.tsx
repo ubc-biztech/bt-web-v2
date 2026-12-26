@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { Dialog, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import type { Tour } from "../data/tours";
-import { formatTourTime } from "../tourTime";
+import { formatTimeRange } from "../time";
 import BluePrintButton from "./BluePrintButton";
 import CompanyLogo from "./CompanyLogo";
 import SheetContent from "./SheetContent";
@@ -41,7 +41,7 @@ export default function TourCard({
           </h3>
           <p className="text-xs leading-[1.45]">{tour.ename}</p>
           <p className="mt-0.5 text-[12px] font-medium text-bp-muted">
-            {[formatTourTime(tour), spots].filter(Boolean).join(", ")}
+            {[formatTimeRange(tour), spots].filter(Boolean).join(", ")}
           </p>
           <Dialog>
             <DialogTrigger className="mt-1.5 flex items-center gap-0.5 text-[12px] font-medium text-bp-accent">

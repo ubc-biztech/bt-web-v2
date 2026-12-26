@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Tour } from "../data/tours";
-import { formatTourTime } from "../tourTime";
+import { formatTimeRange } from "../time";
 import CompanyLogo from "./CompanyLogo";
 
 export default function RankingRow({
@@ -27,7 +27,7 @@ export default function RankingRow({
           {tour.company}
         </h3>
         <p className="mt-[3px] text-xs leading-[1.45] text-bp-muted">
-          {formatTourTime(tour)}, {tour.ename}
+          {formatTimeRange(tour)}, {tour.ename}
         </p>
       </div>
       {children}

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Clock, MapPin } from "lucide-react";
 import type { Tour } from "../data/tours";
-import { formatTourTime } from "../tourTime";
+import { formatTimeRange } from "../time";
 import CompanyLogo from "./CompanyLogo";
 
 export default function BookedTourCard({
@@ -39,7 +39,7 @@ export default function BookedTourCard({
       <ul className="flex flex-col gap-2 text-xs leading-[1.45]">
         <li className="flex items-center gap-2">
           <Clock size={16} />
-          Fri, Jan 29, {formatTourTime(tour)}
+          Fri, Jan 29, {formatTimeRange(tour)}
         </li>
         <li className="flex items-center gap-2">
           <MapPin size={16} />
