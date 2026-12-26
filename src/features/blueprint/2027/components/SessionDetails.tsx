@@ -1,4 +1,5 @@
-import { Check, MapPin } from "lucide-react";
+import { CalendarPlus, Check, MapPin } from "lucide-react";
+import { getGoogleCalendarUrl } from "../calendar";
 import type { ScheduleSession } from "../schedule";
 import PersonAvatar from "./PersonAvatar";
 
@@ -48,6 +49,17 @@ export default function SessionDetails({
           </div>
         </div>
       ))}
+      {session.status === "added" && (
+        <a
+          href={getGoogleCalendarUrl(session)}
+          target="_blank"
+          rel="noreferrer"
+          className="flex w-fit items-center gap-1.5 text-xs font-semibold text-bp-accent"
+        >
+          <CalendarPlus size={16} />
+          Add to Google Calendar
+        </a>
+      )}
     </>
   );
 }
