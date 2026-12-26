@@ -91,7 +91,9 @@ export default function ConfirmedChat({
             Chat logged. Coffee chat stamp unlocked!
           </h3>
           <BluePrintButton asChild>
-            <Link href={`${BLUEPRINT_2027_PATH}/pass`}>See your stamp</Link>
+            <Link href={`${BLUEPRINT_2027_PATH}/pass?side=stamps`}>
+              See your stamp
+            </Link>
           </BluePrintButton>
           <BluePrintButton variant="secondary" onClick={onFindPartner}>
             Find another partner

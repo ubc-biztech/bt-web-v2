@@ -51,6 +51,10 @@ export default function BluePrintLayout({
       <Head>
         <title>{`${title} | BluePrint 2027`}</title>
         <meta name="theme-color" content="#ffffff" key="theme-color" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@1,60,400&display=swap"
+        />
       </Head>
       <div className="mx-auto max-w-md">
         <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-bp-border bg-white pl-5 pr-4">

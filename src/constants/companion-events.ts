@@ -35,6 +35,7 @@ import BluePrintChats2027 from "@/features/blueprint/2027/pages/BluePrintChats20
 import BluePrintAvailability2027 from "@/features/blueprint/2027/pages/BluePrintAvailability2027";
 import BluePrintPartner2027 from "@/features/blueprint/2027/pages/BluePrintPartner2027";
 import BluePrintPass2027 from "@/features/blueprint/2027/pages/BluePrintPass2027";
+import BluePrintScanBooth2027 from "@/features/blueprint/2027/pages/BluePrintScanBooth2027";
 import BluePrintNotifications2027 from "@/features/blueprint/2027/pages/BluePrintNotifications2027";
 import BluePrintProfile2027 from "@/features/blueprint/2027/pages/BluePrintProfile2027";
 import ProductX2025 from "@/features/productX/2025/ProductX2025";
@@ -99,6 +100,7 @@ const bluePrint2027: Event = {
     "chats/availability": BluePrintAvailability2027,
     "chats/partners/[partnerId]": BluePrintPartner2027,
     pass: BluePrintPass2027,
+    "pass/scan": BluePrintScanBooth2027,
     notifications: BluePrintNotifications2027,
     profile: BluePrintProfile2027,
   },

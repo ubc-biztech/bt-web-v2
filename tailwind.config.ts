@@ -23,6 +23,7 @@ const config: Config = {
       redhat: ["Red Hat Mono", "monospace"],
       bricolage: ["var(--font-bricolage)", ...fontFamily.sans],
       schibsted: ["var(--font-schibsted)", ...fontFamily.sans],
+      "source-serif": ['"Source Serif 4"', ...fontFamily.serif],
       instrument: ["var(--font-instrument)", ...fontFamily.serif],
       // Matches the stack the HelloHacks step stylesheets declare, so the
       // Tailwind-only steps render in SF Pro alongside them.
