@@ -72,7 +72,7 @@ export default function BluePrintLayout({
           href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@1,60,400&display=swap"
         />
       </Head>
-      <header className="sticky top-0 z-40 border-b border-bp-border bg-white/55 backdrop-blur-xl">
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-bp-border bg-white/55 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-md items-center gap-3 pl-5 pr-4 md:max-w-2xl lg:h-16 lg:max-w-6xl 2xl:max-w-[1440px] lg:px-8">
           {hasPass && (
             <Link
@@ -103,7 +103,7 @@ export default function BluePrintLayout({
       </header>
       <main
         className={cn(
-          "mx-auto max-w-md px-5 pb-32 pt-6 md:max-w-2xl lg:px-8 lg:pb-16 lg:pt-10",
+          "mx-auto max-w-md px-5 pb-32 pt-20 md:max-w-2xl lg:px-8 lg:pb-16 lg:pt-[104px]",
           !narrow && "lg:max-w-6xl 2xl:max-w-[1440px]",
         )}
       >
