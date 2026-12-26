@@ -24,6 +24,21 @@ const KEY_DATES = [
   { date: "Sat, Jan 30", title: "Day 3, Touchdown", detail: "Coffee chats" },
 ];
 
+const QUICK_ACTIONS = [
+  {
+    page: "tours",
+    title: "Tour assignments",
+    detail: "Assign seats and release results",
+    icon: Building2,
+  },
+  {
+    page: "program",
+    title: "Edit the program",
+    detail: "Sessions, times and rooms",
+    icon: Calendar,
+  },
+];
+
 const header = {
   title: "Event overview",
   description: "Plan the program and run BluePrint 2027 from one place.",
@@ -133,21 +148,26 @@ export default function ExecOverview2027() {
           <h2 className="mb-3 text-md font-semibold leading-tight">
             Quick actions
           </h2>
-          <Link
-            href={`${EXEC_2027_PATH}/tours`}
-            className="flex items-center gap-4 rounded-2xl border border-bp-border bg-white px-5 py-[18px] hover:border-bp-border-strong"
-          >
-            <span className="rounded-xl bg-bp-accent-wash p-2.5 text-bp-accent">
-              <Building2 size={20} />
-            </span>
-            <span className="mr-auto text-sm font-semibold leading-tight">
-              Tour assignments
-              <span className="mt-0.5 block text-[13px] font-normal text-bp-subtle">
-                Assign seats and release results
-              </span>
-            </span>
-            <ArrowRight size={18} />
-          </Link>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {QUICK_ACTIONS.map(({ page, title, detail, icon: Icon }) => (
+              <Link
+                key={page}
+                href={`${EXEC_2027_PATH}/${page}`}
+                className="flex items-center gap-4 rounded-2xl border border-bp-border bg-white px-5 py-[18px] hover:border-bp-border-strong"
+              >
+                <span className="rounded-xl bg-bp-accent-wash p-2.5 text-bp-accent">
+                  <Icon size={20} />
+                </span>
+                <span className="mr-auto text-sm font-semibold leading-tight">
+                  {title}
+                  <span className="mt-0.5 block text-[13px] font-normal text-bp-subtle">
+                    {detail}
+                  </span>
+                </span>
+                <ArrowRight size={18} />
+              </Link>
+            ))}
+          </div>
         </section>
         <section className="rounded-2xl border border-bp-border bg-white px-6 pb-2 pt-5">
           <h2 className="text-md font-semibold leading-tight">Key dates</h2>

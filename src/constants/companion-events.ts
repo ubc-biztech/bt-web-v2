@@ -41,6 +41,7 @@ import BluePrintNotifications2027 from "@/features/blueprint/2027/pages/BluePrin
 import BluePrintEditProfile2027 from "@/features/blueprint/2027/pages/BluePrintEditProfile2027";
 import BluePrintProfile2027 from "@/features/blueprint/2027/pages/BluePrintProfile2027";
 import ExecOverview2027 from "@/features/blueprint/2027/pages/ExecOverview2027";
+import ExecProgram2027 from "@/features/blueprint/2027/pages/ExecProgram2027";
 import ExecTourAssignments2027 from "@/features/blueprint/2027/pages/ExecTourAssignments2027";
 import ProductX2025 from "@/features/productX/2025/ProductX2025";
 import CreateTeam from "@/features/kickstart/2025/team/create";
@@ -110,6 +111,7 @@ const bluePrint2027: Event = {
     profile: BluePrintProfile2027,
     "profile/edit": BluePrintEditProfile2027,
     exec: ExecOverview2027,
+    "exec/program": ExecProgram2027,
     "exec/tours": ExecTourAssignments2027,
   },
   options: {
