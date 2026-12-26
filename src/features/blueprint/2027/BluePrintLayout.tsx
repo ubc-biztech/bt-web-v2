@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import BluePrintToaster from "./components/BluePrintToaster";
 import PersonAvatar from "./components/PersonAvatar";
 import { BLUEPRINT_2027_PATH, BLUEPRINT_2027_THEME } from "./constants";
+import { useHasPass } from "./queries/home";
 import { useNotifications } from "./queries/notifications";
 import { useIsPartner } from "./queries/partner";
 import { useProfile } from "./queries/profile";
@@ -43,6 +44,7 @@ export default function BluePrintLayout({
 }) {
   const { slug } = useRouter().query;
   const activeSlug = slug?.[0] ?? "";
+  const hasPass = useHasPass();
   const isPartner = useIsPartner();
   const { data: profile } = useProfile();
   const hasUnread = useNotifications()?.some(({ read }) => !read);
@@ -62,17 +64,19 @@ export default function BluePrintLayout({
       </Head>
       <div className="mx-auto max-w-md">
         <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-bp-border bg-white pl-5 pr-4">
-          <Link
-            href={`${BLUEPRINT_2027_PATH}/pass`}
-            className="mr-auto flex items-center gap-2 rounded-lg border border-bp-border-strong px-3 py-2 text-xs font-semibold leading-[1.35] tracking-[-0.01em] text-bp-accent"
-          >
-            <QrCode size={16} strokeWidth={1.75} absoluteStrokeWidth />
-            My pass
-          </Link>
+          {hasPass && (
+            <Link
+              href={`${BLUEPRINT_2027_PATH}/pass`}
+              className="flex items-center gap-2 rounded-lg border border-bp-border-strong px-3 py-2 text-xs font-semibold leading-[1.35] tracking-[-0.01em] text-bp-accent"
+            >
+              <QrCode size={16} strokeWidth={1.75} absoluteStrokeWidth />
+              My pass
+            </Link>
+          )}
           <Link
             href={`${BLUEPRINT_2027_PATH}/notifications`}
             aria-label={hasUnread ? "Unread notifications" : "Notifications"}
-            className="relative flex size-9 items-center justify-center text-bp-muted"
+            className="relative ml-auto flex size-9 items-center justify-center text-bp-muted"
           >
             <Bell size={20} strokeWidth={1.75} absoluteStrokeWidth />
             {hasUnread && (

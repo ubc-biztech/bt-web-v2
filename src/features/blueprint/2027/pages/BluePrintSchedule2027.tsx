@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { formatInTimeZone } from "date-fns-tz";
 import { Building2 } from "lucide-react";
 import BluePrintLayout from "../BluePrintLayout";
 import DayPicker from "../components/DayPicker";
@@ -7,6 +6,7 @@ import ScheduleAgenda from "../components/ScheduleAgenda";
 import ScheduleCalendar from "../components/ScheduleCalendar";
 import { showUndoToast } from "../components/showUndoToast";
 import UnderlineTabs from "../components/UnderlineTabs";
+import { getCurrentDay } from "../home";
 import { useNow } from "../queries/preview";
 import { useMySchedule } from "../queries/schedule";
 import {
@@ -23,11 +23,6 @@ import { formatTime } from "../time";
 
 const TABS = ["My schedule", "Full program"] as const;
 const VIEWS = ["Calendar", "Agenda"] as const;
-
-const getCurrentDay = (now: number) => {
-  const today = formatInTimeZone(now, "-07:00", "yyyy-MM-dd");
-  return DAYS.find(({ date }) => date >= today) ?? DAYS[DAYS.length - 1];
-};
 
 export default function BluePrintSchedule2027() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("My schedule");
