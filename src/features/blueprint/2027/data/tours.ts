@@ -8,6 +8,7 @@ export interface Tour {
   endDate?: string;
   elocation: string;
   capac: number;
+  spotsLeft: number;
 }
 
 export const tours: Tour[] = [
@@ -21,6 +22,7 @@ export const tours: Tour[] = [
     endDate: "2027-01-29T11:00:00-07:00",
     elocation: "Address to be announced",
     capac: 30,
+    spotsLeft: 2,
   },
   {
     id: "salesforce",
@@ -32,6 +34,7 @@ export const tours: Tour[] = [
     endDate: "2027-01-29T12:00:00-07:00",
     elocation: "Address to be announced",
     capac: 30,
+    spotsLeft: 4,
   },
   {
     id: "admare",
@@ -43,6 +46,7 @@ export const tours: Tour[] = [
     endDate: "2027-01-29T13:00:00-07:00",
     elocation: "Address to be announced",
     capac: 30,
+    spotsLeft: 3,
   },
   {
     id: "gumloop",
@@ -54,6 +58,7 @@ export const tours: Tour[] = [
     endDate: "2027-01-29T14:00:00-07:00",
     elocation: "Address to be announced",
     capac: 30,
+    spotsLeft: 0,
   },
   {
     id: "ibm",
@@ -65,6 +70,7 @@ export const tours: Tour[] = [
     endDate: "2027-01-29T15:00:00-07:00",
     elocation: "Address to be announced",
     capac: 30,
+    spotsLeft: 6,
   },
   {
     id: "ilm",
@@ -76,6 +82,7 @@ export const tours: Tour[] = [
     endDate: "2027-01-29T16:00:00-07:00",
     elocation: "Address to be announced",
     capac: 30,
+    spotsLeft: 1,
   },
   {
     id: "nutanix",
@@ -83,10 +90,11 @@ export const tours: Tour[] = [
     logo: "/assets/2027/blueprint/companies/nutanix.png",
     ename: "Inside Nutanix",
     description: "Details to be announced.",
-    startDate: "2027-01-29T16:00:00-07:00",
-    endDate: "2027-01-29T17:00:00-07:00",
+    startDate: "2027-01-29T15:30:00-07:00",
+    endDate: "2027-01-29T16:30:00-07:00",
     elocation: "Address to be announced",
     capac: 30,
+    spotsLeft: 11,
   },
   {
     id: "sap",
@@ -96,6 +104,7 @@ export const tours: Tour[] = [
     description: "Details to be announced.",
     elocation: "Address to be announced",
     capac: 30,
+    spotsLeft: 6,
   },
   {
     id: "geocomply",
@@ -104,6 +113,7 @@ export const tours: Tour[] = [
     description: "Details to be announced.",
     elocation: "Address to be announced",
     capac: 30,
+    spotsLeft: 8,
   },
   {
     id: "ccl",
@@ -112,5 +122,6 @@ export const tours: Tour[] = [
     description: "Details to be announced.",
     elocation: "Address to be announced",
     capac: 30,
+    spotsLeft: 0,
   },
 ];
