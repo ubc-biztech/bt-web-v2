@@ -7,13 +7,12 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { RANK_ORDINALS } from "../constants";
 import type { Tour } from "../data/tours";
 import { formatTourTime } from "../tourTime";
 import BluePrintButton from "./BluePrintButton";
 import CompanyLogo from "./CompanyLogo";
 import SheetContent from "./SheetContent";
-
-const ordinals = ["1st", "2nd", "3rd"];
 
 export default function TourCard({
   tour,
@@ -99,7 +98,7 @@ export default function TourCard({
       >
         {ranked ? (
           <>
-            {ordinals[rankIndex]}
+            {RANK_ORDINALS[rankIndex]}
             <X size={12} />
           </>
         ) : (

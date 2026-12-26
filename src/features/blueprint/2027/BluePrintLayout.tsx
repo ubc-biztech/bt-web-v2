@@ -3,6 +3,7 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import {
+  ArrowLeft,
   Bell,
   Building2,
   Calendar,
@@ -24,10 +25,14 @@ const tabs = [
 export default function BluePrintLayout({
   title,
   description,
+  backLink,
+  hideTitle,
   children,
 }: {
   title: string;
   description?: string;
+  backLink?: { href: string; label: string };
+  hideTitle?: boolean;
   children?: ReactNode;
 }) {
   const { slug } = useRouter().query;
@@ -64,9 +69,20 @@ export default function BluePrintLayout({
           </Link>
         </header>
         <main className="px-5 pb-32 pt-6">
-          <h1 className="text-xl font-semibold leading-[1.1] tracking-[-0.03em]">
-            {title}
-          </h1>
+          {backLink && (
+            <Link
+              href={backLink.href}
+              className="mb-5 flex w-fit items-center gap-1.5 text-xs font-semibold leading-[1.35] tracking-[-0.01em] text-bp-accent"
+            >
+              <ArrowLeft size={16} />
+              {backLink.label}
+            </Link>
+          )}
+          {!hideTitle && (
+            <h1 className="text-xl font-semibold leading-[1.1] tracking-[-0.03em]">
+              {title}
+            </h1>
+          )}
           {description && (
             <p className="mt-1 text-xs leading-[1.45] text-bp-muted">
               {description}
