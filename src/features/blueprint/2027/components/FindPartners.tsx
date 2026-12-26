@@ -100,7 +100,7 @@ export default function FindPartners({
               placeholder="Search partners & speakers"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              className="h-11 rounded-md border-0 border-b border-bp-border-strong bg-bp-sunken pl-10 text-bp-ink placeholder:text-bp-subtle"
+              className="h-11 rounded-md border-0 border-b border-bp-border-strong bg-white/70 pl-10 text-bp-ink placeholder:text-bp-subtle"
             />
           </div>
           {!query && recommended.length > 0 && (

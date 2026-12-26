@@ -14,11 +14,13 @@ import {
 import { cn } from "@/lib/utils";
 import BluePrintToaster from "./components/BluePrintToaster";
 import PersonAvatar from "./components/PersonAvatar";
+import ShaderCanvas from "./components/ShaderCanvas";
 import { BLUEPRINT_2027_PATH, BLUEPRINT_2027_THEME } from "./constants";
 import { useHasPass } from "./queries/home";
 import { useNotifications } from "./queries/notifications";
 import { useIsPartner } from "./queries/partner";
 import { useProfile } from "./queries/profile";
+import { daylightShader } from "./shaders";
 
 const tabs = [
   { slug: "", label: "Home", icon: House },
@@ -55,21 +57,27 @@ export default function BluePrintLayout({
     : tabs;
 
   return (
-    <div className={cn(BLUEPRINT_2027_THEME, "min-h-screen")}>
+    <div
+      className={cn(
+        BLUEPRINT_2027_THEME,
+        "relative isolate min-h-screen bg-[#f1f4ff]",
+      )}
+    >
+      <ShaderCanvas shader={daylightShader} className="fixed inset-0 -z-10" />
       <Head>
         <title>{`${title} | BluePrint 2027`}</title>
-        <meta name="theme-color" content="#ffffff" key="theme-color" />
+        <meta name="theme-color" content="#f1f4ff" key="theme-color" />
         <link
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@1,60,400&display=swap"
         />
       </Head>
-      <header className="sticky top-0 z-40 border-b border-bp-border bg-white">
+      <header className="sticky top-0 z-40 border-b border-bp-border bg-white/55 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-md items-center gap-3 pl-5 pr-4 md:max-w-2xl lg:h-16 lg:max-w-6xl lg:px-8">
           {hasPass && (
             <Link
               href={`${BLUEPRINT_2027_PATH}/pass`}
-              className="flex items-center gap-2 rounded-lg border border-bp-border-strong px-3 py-2 text-xs font-semibold leading-[1.35] tracking-[-0.01em] text-bp-accent"
+              className="flex items-center gap-2 rounded-lg border border-bp-border-strong bg-white/60 px-3 py-2 text-xs font-semibold leading-[1.35] tracking-[-0.01em] text-bp-accent"
             >
               <QrCode size={16} strokeWidth={1.75} absoluteStrokeWidth />
               My pass
@@ -132,7 +140,7 @@ export default function BluePrintLayout({
             key={slug}
             href={`${BLUEPRINT_2027_PATH}/${slug}`}
             aria-current={slug === activeSlug ? "page" : undefined}
-            className="flex flex-1 flex-col items-center gap-[3px] whitespace-nowrap pb-[7px] pt-2 text-[12px] font-medium leading-[1.3] text-bp-muted aria-[current=page]:text-bp-accent lg:flex-none lg:flex-row lg:gap-2 lg:rounded-lg lg:px-3.5 lg:py-2 lg:text-xs lg:hover:bg-bp-sunken lg:aria-[current=page]:bg-bp-accent-soft lg:aria-[current=page]:font-semibold"
+            className="flex flex-1 flex-col items-center gap-[3px] whitespace-nowrap pb-[7px] pt-2 text-[12px] font-medium leading-[1.3] text-bp-muted aria-[current=page]:text-bp-accent lg:flex-none lg:flex-row lg:gap-2 lg:rounded-lg lg:px-3.5 lg:py-2 lg:text-xs lg:hover:bg-white/60 lg:aria-[current=page]:bg-bp-accent-soft lg:aria-[current=page]:font-semibold"
           >
             <Icon size={22} strokeWidth={1.75} absoluteStrokeWidth />
             {label}

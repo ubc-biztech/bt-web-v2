@@ -3,7 +3,7 @@ import { QrReader } from "react-qr-reader";
 import { toast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
 import BluePrintLayout from "../BluePrintLayout";
-import { BLUEPRINT_2027_PATH } from "../constants";
+import { BLUEPRINT_2027_PATH, SURFACE } from "../constants";
 import { booths } from "../data/stamps";
 import { useBoothVisits, useSaveBoothVisits } from "../queries/stamps";
 import { BOOTH_GOAL } from "../stamps";
@@ -67,7 +67,12 @@ export default function BluePrintScanBooth2027() {
         )}
       </div>
       {visits && (
-        <section className="mt-4 flex flex-col gap-2 rounded-2xl border border-bp-border p-4 text-xs text-bp-muted">
+        <section
+          className={cn(
+            "mt-4 flex flex-col gap-2 rounded-2xl p-4 text-xs text-bp-muted",
+            SURFACE,
+          )}
+        >
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-bp-ink">
               {visits.length} of {BOOTH_GOAL} booths

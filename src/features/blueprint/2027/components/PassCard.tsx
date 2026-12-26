@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
+import { nightShader } from "../shaders";
+import ShaderCanvas from "./ShaderCanvas";
 
 export default function PassCard({
   subtitle,
@@ -13,13 +15,7 @@ export default function PassCard({
   return (
     <article className="overflow-hidden rounded-[20px] border border-bp-border bg-white shadow-[0_8px_24px_rgba(13,26,51,0.1)]">
       <header className="relative isolate bg-[#03040a] px-5 pb-[18px] pt-8 text-white">
-        <Image
-          src="/assets/2027/blueprint/tour-card-background.jpg"
-          alt=""
-          fill
-          sizes="448px"
-          className="-z-10 object-cover"
-        />
+        <ShaderCanvas shader={nightShader} className="absolute inset-0 -z-10" />
         <span className="absolute left-1/2 top-2.5 h-[9px] w-12 -translate-x-1/2 rounded-[5px] bg-bp-sunken" />
         <Image
           src="/assets/2027/blueprint/biztech-logo.svg"

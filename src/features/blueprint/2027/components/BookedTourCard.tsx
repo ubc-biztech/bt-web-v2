@@ -1,8 +1,9 @@
-import Image from "next/image";
 import { Clock, MapPin } from "lucide-react";
 import type { Tour } from "../data/tours";
 import { formatTimeRange } from "../time";
 import CompanyLogo from "./CompanyLogo";
+import { nightShader } from "../shaders";
+import ShaderCanvas from "./ShaderCanvas";
 
 export default function BookedTourCard({
   tour,
@@ -13,13 +14,7 @@ export default function BookedTourCard({
 }) {
   return (
     <article className="relative isolate flex flex-col gap-3.5 overflow-hidden rounded-[20px] bg-[#03040a] p-5 text-white">
-      <Image
-        src="/assets/2027/blueprint/tour-card-background.jpg"
-        alt=""
-        fill
-        sizes="448px"
-        className="-z-10 object-cover"
-      />
+      <ShaderCanvas shader={nightShader} className="absolute inset-0 -z-10" />
       <div className="flex items-center gap-3">
         <CompanyLogo
           company={tour.company}

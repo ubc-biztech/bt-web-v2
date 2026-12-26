@@ -1,8 +1,10 @@
+import { cn } from "@/lib/utils";
 import { MessageSquare } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import { useSmsNudgeDismissed, useDismissSmsNudge } from "../queries/home";
 import { useProfile, useSaveProfile } from "../queries/profile";
 import BluePrintButton from "./BluePrintButton";
+import { SURFACE } from "../constants";
 
 export default function SmsNudge() {
   const { data: profile } = useProfile();
@@ -13,7 +15,7 @@ export default function SmsNudge() {
   if (!profile?.phone || profile.smsUpdates || dismissed !== false) return null;
 
   return (
-    <section className="flex gap-3.5 border-y border-bp-border py-4">
+    <section className={cn("flex gap-3.5 rounded-[20px] p-5", SURFACE)}>
       <MessageSquare size={22} className="mt-0.5 shrink-0 text-bp-accent" />
       <div>
         <h2 className="text-sm font-semibold leading-[1.35] tracking-[-0.01em]">

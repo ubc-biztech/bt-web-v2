@@ -1,7 +1,9 @@
+import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { ArrowUpRight, Lock } from "lucide-react";
 import BluePrintButton from "./BluePrintButton";
 import HomeSection from "./HomeSection";
+import { SURFACE } from "../constants";
 
 const lockedFeatures = [
   { title: "Office tours", description: "Rank and book Friday tours." },
@@ -27,7 +29,7 @@ export default function NoPassHome() {
             with Vancouver tech.
           </p>
         </div>
-        <section className="flex flex-col rounded-[20px] bg-bp-accent-wash p-5">
+        <section className="flex flex-col rounded-[20px] bg-white/75 p-5">
           <p className="text-[12px] font-medium text-bp-accent">Start here</p>
           <h2 className="mt-3 text-md font-semibold leading-tight tracking-[-0.02em]">
             Get your BluePrint pass
@@ -48,7 +50,10 @@ export default function NoPassHome() {
           {lockedFeatures.map(({ title, description }) => (
             <li
               key={title}
-              className="flex items-center gap-3.5 rounded-xl bg-bp-sunken/50 p-4"
+              className={cn(
+                "flex items-center gap-3.5 rounded-xl p-4",
+                SURFACE,
+              )}
             >
               <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-bp-sunken text-bp-muted">
                 <Lock size={16} />
