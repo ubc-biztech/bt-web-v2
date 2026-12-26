@@ -9,14 +9,15 @@ import {
   Calendar,
   House,
   QrCode,
-  User,
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import BluePrintToaster from "./components/BluePrintToaster";
+import PersonAvatar from "./components/PersonAvatar";
 import { BLUEPRINT_2027_PATH, BLUEPRINT_2027_THEME } from "./constants";
 import { useNotifications } from "./queries/notifications";
 import { useIsPartner } from "./queries/partner";
+import { useProfile } from "./queries/profile";
 
 const tabs = [
   { slug: "", label: "Home", icon: House },
@@ -43,6 +44,7 @@ export default function BluePrintLayout({
   const { slug } = useRouter().query;
   const activeSlug = slug?.[0] ?? "";
   const isPartner = useIsPartner();
+  const { data: profile } = useProfile();
   const hasUnread = useNotifications()?.some(({ read }) => !read);
   const visibleTabs = isPartner
     ? tabs.filter(({ slug }) => slug !== "tours")
@@ -77,12 +79,11 @@ export default function BluePrintLayout({
               <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-bp-error" />
             )}
           </Link>
-          <Link
-            href={`${BLUEPRINT_2027_PATH}/profile`}
-            aria-label="Profile"
-            className="flex size-8 items-center justify-center rounded-full bg-bp-accent-soft text-bp-accent"
-          >
-            <User size={16} strokeWidth={1.75} absoluteStrokeWidth />
+          <Link href={`${BLUEPRINT_2027_PATH}/profile`} aria-label="Profile">
+            <PersonAvatar
+              name={profile?.name ?? ""}
+              className="size-8 bg-bp-accent-soft text-bp-accent"
+            />
           </Link>
         </header>
         <main className="px-5 pb-32 pt-6">
