@@ -40,6 +40,7 @@ import BluePrintScanBooth2027 from "@/features/blueprint/2027/pages/BluePrintSca
 import BluePrintNotifications2027 from "@/features/blueprint/2027/pages/BluePrintNotifications2027";
 import BluePrintEditProfile2027 from "@/features/blueprint/2027/pages/BluePrintEditProfile2027";
 import BluePrintProfile2027 from "@/features/blueprint/2027/pages/BluePrintProfile2027";
+import ExecTourAssignments2027 from "@/features/blueprint/2027/pages/ExecTourAssignments2027";
 import ProductX2025 from "@/features/productX/2025/ProductX2025";
 import CreateTeam from "@/features/kickstart/2025/team/create";
 import JoinTeam from "@/features/kickstart/2025/team/join";
@@ -107,6 +108,7 @@ const bluePrint2027: Event = {
     notifications: BluePrintNotifications2027,
     profile: BluePrintProfile2027,
     "profile/edit": BluePrintEditProfile2027,
+    "exec/tours": ExecTourAssignments2027,
   },
   options: {
     disableWelcomeHeader: true,
