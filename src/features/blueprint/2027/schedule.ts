@@ -30,7 +30,9 @@ export const DAYS = [
 export const minutesBetween = (start: string, end: string) =>
   (Date.parse(end) - Date.parse(start)) / 60_000;
 
-export const sessionsOverlap = (a: Session, b: Session) =>
+type TimeRange = Pick<Session, "startDate" | "endDate">;
+
+export const sessionsOverlap = (a: TimeRange, b: TimeRange) =>
   minutesBetween(a.startDate, b.endDate) > 0 &&
   minutesBetween(b.startDate, a.endDate) > 0;
 

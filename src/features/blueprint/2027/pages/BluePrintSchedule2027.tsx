@@ -9,9 +9,9 @@ import ScheduleAgenda from "../components/ScheduleAgenda";
 import ScheduleCalendar from "../components/ScheduleCalendar";
 import UnderlineTabs from "../components/UnderlineTabs";
 import {
+  useProgram,
   useSaveSessionStatuses,
   useSessionStatuses,
-  useSessions,
 } from "../queries/sessions";
 import { useBookedTours, useTourPhase } from "../queries/tours";
 import {
@@ -34,23 +34,17 @@ export default function BluePrintSchedule2027() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("My schedule");
   const [view, setView] = useState<(typeof VIEWS)[number]>("Calendar");
   const [day, setDay] = useState(getCurrentDay);
-  const { data: sessions } = useSessions();
+  const program = useProgram();
   const { data: statuses } = useSessionStatuses();
   const { data: phase } = useTourPhase();
   const { mutate: saveStatuses } = useSaveSessionStatuses();
   const bookedTours = useBookedTours();
   const waitingForTours = phase === "PHASE_1";
 
-  if (!sessions || !statuses || !phase || !bookedTours) {
+  if (!program || !statuses || !phase || !bookedTours) {
     return <BluePrintLayout title="Schedule" />;
   }
 
-  const program = sessions.map(
-    (session): ScheduleSession => ({
-      ...session,
-      status: session.type === "core" ? "added" : statuses[session.id],
-    }),
-  );
   const tours = bookedTours.flatMap(
     ({ id, company, description, startDate, endDate, elocation }) =>
       startDate && endDate && !waitingForTours
