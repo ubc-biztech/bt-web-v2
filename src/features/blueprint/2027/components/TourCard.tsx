@@ -41,7 +41,7 @@ export default function TourCard({
         ranked ? "rounded-xl bg-bp-accent-wash" : "border-b border-bp-border",
       )}
     >
-      <CompanyLogo company={tour.company} />
+      <CompanyLogo company={tour.company} logo={tour.logo} />
       <div className="min-w-0 flex-1">
         <h3 className="text-sm font-semibold leading-[1.35] tracking-[-0.01em]">
           {tour.company}
@@ -55,7 +55,7 @@ export default function TourCard({
           </DialogTrigger>
           <SheetContent>
             <div className="flex items-center gap-3">
-              <CompanyLogo company={tour.company} />
+              <CompanyLogo company={tour.company} logo={tour.logo} />
               <div>
                 <p className="text-xs font-semibold text-bp-muted">
                   {tour.company}
