@@ -155,6 +155,10 @@ export default function App({ Component, pageProps }: AppProps) {
     </>
   );
 
+  if (isBluePrint2027Path) {
+    return <QueryProvider>{content}</QueryProvider>;
+  }
+
   if (isCompanionPath) {
     return content;
   }

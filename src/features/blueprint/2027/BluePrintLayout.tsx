@@ -12,8 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { schibstedGrotesk } from "@/styles/fonts";
-import { BLUEPRINT_2027_PATH } from "./constants";
+import { BLUEPRINT_2027_PATH, BLUEPRINT_2027_THEME } from "./constants";
 
 const tabs = [
   { slug: "", label: "Home", icon: House },
@@ -24,22 +23,18 @@ const tabs = [
 
 export default function BluePrintLayout({
   title,
+  description,
   children,
 }: {
   title: string;
+  description?: string;
   children?: ReactNode;
 }) {
   const { slug } = useRouter().query;
   const activeSlug = slug?.[0] ?? "";
 
   return (
-    <div
-      className={cn(
-        schibstedGrotesk.variable,
-        "min-h-screen bg-white font-schibsted text-bp-ink",
-        "[:where(&)_:is(h1,h2,h3,h4,p)]:text-inherit",
-      )}
-    >
+    <div className={cn(BLUEPRINT_2027_THEME, "min-h-screen")}>
       <Head>
         <title>{`${title} | BluePrint 2027`}</title>
         <meta name="theme-color" content="#ffffff" key="theme-color" />
@@ -69,9 +64,14 @@ export default function BluePrintLayout({
           </Link>
         </header>
         <main className="px-5 pb-32 pt-6">
-          <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.02em]">
+          <h1 className="text-xl font-semibold leading-[1.1] tracking-[-0.03em]">
             {title}
           </h1>
+          {description && (
+            <p className="mt-1 text-xs leading-[1.45] text-bp-muted">
+              {description}
+            </p>
+          )}
           {children}
         </main>
         <nav
