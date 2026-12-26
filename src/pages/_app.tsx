@@ -52,6 +52,10 @@ export default function App({ Component, pageProps }: AppProps) {
     (isCompanionPath &&
       router.query.event === "product+" &&
       router.query.year === "2026");
+  const isBluePrint2027Path =
+    isCompanionPath &&
+    router.query.event === "blueprint" &&
+    router.query.year === "2027";
   // Only apply Kickstart fonts for Kickstart companion paths
   const isKickstartPath = isCompanionPath && router.query.event === "kickstart";
 
@@ -139,7 +143,7 @@ export default function App({ Component, pageProps }: AppProps) {
       ) : null}
 
       <main
-        className={`${isCompanionPath && !isProductPlusPath ? "dark" : ""} ${isKickstartPath ? `${bricolageGrotesque.variable} ${instrument.variable}` : ""} ${urbanist.className}`}
+        className={`${isCompanionPath && !isProductPlusPath && !isBluePrint2027Path ? "dark" : ""} ${isKickstartPath ? `${bricolageGrotesque.variable} ${instrument.variable}` : ""} ${urbanist.className}`}
       >
         <div className={isCompanionPath ? "min-h-screen" : ""}>
           <Component {...pageProps} />

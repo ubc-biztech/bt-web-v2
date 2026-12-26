@@ -25,6 +25,14 @@ import BluePrintCompanies2026 from "@/features/blueprint/2026/pages/BluePrintCom
 import BluePrintMBTI2026 from "@/features/blueprint/2026/pages/BluePrintMBTI2026";
 import BluePrintDiscover2026 from "@/features/blueprint/2026/pages/BluePrintDiscover2026";
 import BluePrintConnections2026 from "@/features/blueprint/2026/pages/BluePrintConnections2026";
+import { BLUEPRINT_2027_ENABLED } from "@/features/blueprint/2027/constants";
+import BluePrint2027 from "@/features/blueprint/2027/BluePrint2027";
+import BluePrintSchedule2027 from "@/features/blueprint/2027/pages/BluePrintSchedule2027";
+import BluePrintTours2027 from "@/features/blueprint/2027/pages/BluePrintTours2027";
+import BluePrintChats2027 from "@/features/blueprint/2027/pages/BluePrintChats2027";
+import BluePrintPass2027 from "@/features/blueprint/2027/pages/BluePrintPass2027";
+import BluePrintNotifications2027 from "@/features/blueprint/2027/pages/BluePrintNotifications2027";
+import BluePrintProfile2027 from "@/features/blueprint/2027/pages/BluePrintProfile2027";
 import ProductX2025 from "@/features/productX/2025/ProductX2025";
 import CreateTeam from "@/features/kickstart/2025/team/create";
 import JoinTeam from "@/features/kickstart/2025/team/join";
@@ -73,11 +81,39 @@ function createProductPlusPage(
   };
 }
 
+const bluePrint2027: Event = {
+  activeUntil: new Date("2027-01-31T08:00:00Z"),
+  eventID: "blueprint",
+  year: 2027,
+  ChildComponent: BluePrint2027,
+  pages: {
+    schedule: BluePrintSchedule2027,
+    tours: BluePrintTours2027,
+    chats: BluePrintChats2027,
+    pass: BluePrintPass2027,
+    notifications: BluePrintNotifications2027,
+    profile: BluePrintProfile2027,
+  },
+  options: {
+    disableWelcomeHeader: true,
+    BiztechLogo: BlueprintLogo.src,
+    Logo: BlueprintLogo.src,
+    title: "BluePrint 2027",
+    date: "January 28–30, 2027",
+    location: "",
+    colors: { primary: "#1447e6", background: "#ffffff" },
+    getScheduleData: () => [],
+    welcomeData: [],
+    headers: [],
+  },
+};
+
 // Companion convention:
 // - Event-specific UI lives in `src/components/companion/<event>/<year>/...`
 // - Canonical runtime routes live in `src/pages/companion/[event]/[year]`
 // - Keep shared cross-event UI in neutral folders (e.g. navigation, badges, connections).
 const Events: Event[] = [
+  ...(BLUEPRINT_2027_ENABLED ? [bluePrint2027] : []),
   {
     eventID: "kickstart",
     year: 2026,

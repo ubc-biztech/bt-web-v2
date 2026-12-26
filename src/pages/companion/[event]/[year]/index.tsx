@@ -6,6 +6,8 @@ import { useRouter } from "next/router";
 import Link from "next/link";
 import CompanionHome from "@/components/Companion/CompanionHome";
 import Kickstart2026 from "@/features/btx/Kickstart2026";
+import BluePrint2027 from "@/features/blueprint/2027/BluePrint2027";
+import { BLUEPRINT_2027_ENABLED } from "@/features/blueprint/2027/constants";
 import ProductPlus2026 from "@/features/product+/2026/ProductPlus2026";
 import type { Event } from "@/constants/companion-events";
 import { COMPANION_EMAIL_KEY } from "@/constants/companion";
@@ -240,6 +242,8 @@ const DynamicCompanion = () => {
 
   if (event === "product+" && year === "2026") return <ProductPlus2026 />;
   if (event === "kickstart" && year === "2026") return <Kickstart2026 />;
+  if (BLUEPRINT_2027_ENABLED && event === "blueprint" && year === "2027")
+    return <BluePrint2027 />;
 
   return <LegacyDynamicCompanion />;
 };
