@@ -9,12 +9,14 @@ import SlotChip from "./SlotChip";
 
 export default function AvailabilityForm({
   initialSlots,
+  lockedSlots = [],
   program,
   submitLabel,
   hint,
   onSave,
 }: {
   initialSlots: string[];
+  lockedSlots?: string[];
   program: ScheduleSession[];
   submitLabel: ReactNode;
   hint: string;
@@ -54,6 +56,7 @@ export default function AvailabilityForm({
                 key={slot}
                 slot={slot}
                 note={getOverlap(slot)?.title}
+                locked={lockedSlots.includes(slot)}
                 selected={selectedSlots.includes(slot)}
                 onClick={() => toggleSlot(slot)}
               />

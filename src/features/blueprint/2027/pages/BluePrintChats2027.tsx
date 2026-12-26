@@ -1,24 +1,25 @@
 import { useState } from "react";
-import Link from "next/link";
-import { ArrowUpRight, Clock } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import BluePrintLayout from "../BluePrintLayout";
 import AvailabilityForm from "../components/AvailabilityForm";
 import ChatRequests from "../components/ChatRequests";
 import ChatSteps from "../components/ChatSteps";
 import ConfirmedChats from "../components/ConfirmedChats";
+import EditAvailabilityLink from "../components/EditAvailabilityLink";
 import FindPartners from "../components/FindPartners";
 import UnderlineTabs from "../components/UnderlineTabs";
-import { BLUEPRINT_2027_PATH } from "../constants";
 import {
   useChatAvailability,
   useChatRequests,
   usePartners,
   useSaveChatAvailability,
 } from "../queries/chats";
+import { useIsPartner } from "../queries/partner";
 import { useNow } from "../queries/preview";
 import { useProgram } from "../queries/sessions";
+import BluePrintPartnerChats2027 from "./BluePrintPartnerChats2027";
 
-export default function BluePrintChats2027() {
+function AttendeeChats() {
   const [tab, setTab] = useState(0);
   const { data: partners } = usePartners();
   const { data: availability } = useChatAvailability();
@@ -83,18 +84,7 @@ export default function BluePrintChats2027() {
   ];
 
   return (
-    <BluePrintLayout
-      title="Coffee chats"
-      action={
-        <Link
-          href={`${BLUEPRINT_2027_PATH}/chats/availability`}
-          className="flex items-center gap-1.5 text-xs font-semibold leading-[1.35] tracking-[-0.01em] text-bp-accent"
-        >
-          <Clock size={16} />
-          Edit availability
-        </Link>
-      }
-    >
+    <BluePrintLayout title="Coffee chats" action={<EditAvailabilityLink />}>
       <UnderlineTabs
         label="Coffee chats"
         options={tabs}
@@ -125,4 +115,12 @@ export default function BluePrintChats2027() {
       )}
     </BluePrintLayout>
   );
+}
+
+export default function BluePrintChats2027() {
+  const isPartner = useIsPartner();
+
+  if (isPartner === undefined) return <BluePrintLayout title="Coffee chats" />;
+
+  return isPartner ? <BluePrintPartnerChats2027 /> : <AttendeeChats />;
 }
