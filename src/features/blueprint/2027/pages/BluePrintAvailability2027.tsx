@@ -23,7 +23,11 @@ export default function BluePrintAvailability2027() {
 
   const saveChanges = (slots: string[]) => {
     saveAvailability(slots);
-    saveRequests((requests ?? []).filter(({ slot }) => slots.includes(slot)));
+    saveRequests(
+      (requests ?? []).filter(
+        ({ slot, status }) => status !== "pending" || slots.includes(slot),
+      ),
+    );
     toast({
       title: "Availability updated",
       description: "Partners now see your new times.",

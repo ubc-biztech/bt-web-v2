@@ -6,6 +6,7 @@ export function SessionLabel({ session }: { session: ScheduleSession }) {
   const labels = {
     core: "Included for everyone",
     tour: "Office tour, booked",
+    chat: "Coffee chat, confirmed",
     optional: session.status === "added" && "In your schedule",
   };
   const label = labels[session.type];

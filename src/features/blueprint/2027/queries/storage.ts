@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+export const readStored = <T>(key: string, fallback: T): T =>
+  JSON.parse(localStorage.getItem(`blueprint-2027-${key}`) ?? "null") ??
+  fallback;
+
 export function useStored<T>(key: string, fallback: T) {
   return useQuery({
     queryKey: ["blueprint-2027", key],
-    queryFn: async (): Promise<T> =>
-      JSON.parse(localStorage.getItem(`blueprint-2027-${key}`) ?? "null") ??
-      fallback,
+    queryFn: async () => readStored(key, fallback),
   });
 }
 

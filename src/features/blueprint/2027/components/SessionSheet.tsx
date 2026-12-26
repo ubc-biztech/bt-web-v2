@@ -48,7 +48,7 @@ export default function SessionSheet({
           {replacedSessions.length > 0 && (
             <div className="flex gap-2 rounded-xl border border-bp-error/30 bg-bp-error/10 px-3 py-2.5 text-xs leading-[1.45] text-bp-error">
               <CircleAlert size={16} className="mt-0.5 shrink-0" />
-              <p>
+              <p className="text-xs leading-[1.45]">
                 <strong className="font-semibold">Time conflict.</strong>{" "}
                 Overlaps{" "}
                 {replacedSessions

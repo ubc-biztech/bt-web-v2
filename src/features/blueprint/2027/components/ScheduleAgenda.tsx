@@ -24,7 +24,10 @@ function AgendaSession({
       className={cn(
         "flex flex-col gap-1.5",
         status ? "rounded-xl p-3.5" : "py-2",
-        added && (type === "tour" ? "bg-bp-accent-soft" : "bg-bp-accent-wash"),
+        added &&
+          (type === "core" || type === "optional"
+            ? "bg-bp-accent-wash"
+            : "bg-bp-accent-soft"),
         interested && "border-[1.5px] border-dashed border-bp-accent",
       )}
     >

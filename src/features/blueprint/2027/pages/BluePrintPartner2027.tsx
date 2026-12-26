@@ -1,7 +1,12 @@
 import type { DynamicPageProps } from "@/constants/companion-events";
 import { cn } from "@/lib/utils";
 import BluePrintLayout from "../BluePrintLayout";
-import { formatSlots, getSharedSlots, MAX_CHAT_REQUESTS } from "../chats";
+import {
+  formatSlots,
+  getActiveRequests,
+  getSharedSlots,
+  MAX_CHAT_REQUESTS,
+} from "../chats";
 import BluePrintButton from "../components/BluePrintButton";
 import PersonAvatar from "../components/PersonAvatar";
 import RequestChatDialog from "../components/RequestChatDialog";
@@ -37,12 +42,15 @@ export default function BluePrintPartner2027({ params }: DynamicPageProps) {
     );
   }
 
-  const request = requests.find(({ partnerId }) => partnerId === partner.id);
+  const activeRequests = getActiveRequests(requests);
+  const request = activeRequests.find(
+    ({ partnerId }) => partnerId === partner.id,
+  );
   const slots = getSharedSlots(partner, availability ?? [], requests);
   const sharedInterests = partner.interests.filter((interest) =>
     attendeeInterests.includes(interest),
   );
-  const left = MAX_CHAT_REQUESTS - requests.length;
+  const left = MAX_CHAT_REQUESTS - activeRequests.length;
 
   return (
     <BluePrintLayout title={partner.name} backLink={backLink} hideTitle>
@@ -84,7 +92,7 @@ export default function BluePrintPartner2027({ params }: DynamicPageProps) {
       <h2 className={headingClassName}>You’re both free on Saturday</h2>
       <p className="text-xs text-bp-muted">
         {request
-          ? `You requested ${formatSlots([request.slot])}.`
+          ? `Your chat is ${request.status === "confirmed" || request.status === "met" ? "booked" : "requested"} for ${formatSlots([request.slot])}.`
           : slots.length > 0
             ? formatSlots(slots)
             : "No shared times yet."}
@@ -94,11 +102,11 @@ export default function BluePrintPartner2027({ params }: DynamicPageProps) {
           disabled={Boolean(request) || slots.length === 0 || left === 0}
           className="mt-5 w-full"
         >
-          {request ? "Chat requested" : "Request a chat"}
+          {request ? "Chat already requested" : "Request a chat"}
         </BluePrintButton>
       </RequestChatDialog>
       <p className="mt-2 flex items-center gap-2 rounded-[10px] bg-bp-sunken/50 px-3 py-2.5 text-xs font-medium text-bp-muted">
-        <RequestQuota used={requests.length} />
+        <RequestQuota used={activeRequests.length} />
         {left} of {MAX_CHAT_REQUESTS} requests left
       </p>
     </BluePrintLayout>

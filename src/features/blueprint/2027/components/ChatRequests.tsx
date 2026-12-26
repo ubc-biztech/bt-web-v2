@@ -1,89 +1,186 @@
-import { Clock } from "lucide-react";
-import { ToastAction } from "@/components/ui/toast";
 import { toast } from "@/components/ui/use-toast";
-import { type ChatRequest, getSlotRange } from "../chats";
+import { type ChatRequest, formatSlots, getSharedSlots } from "../chats";
 import type { Partner } from "../data/partners";
-import { useSaveChatRequests } from "../queries/chats";
-import { formatTimeRange } from "../time";
-import PersonAvatar from "./PersonAvatar";
+import { useSaveChatRequests, useUpdateChatRequest } from "../queries/chats";
+import { formatTime } from "../time";
+import BluePrintButton from "./BluePrintButton";
+import PersonIdentity from "./PersonIdentity";
+import RequestChatDialog from "./RequestChatDialog";
+import { showUndoToast } from "./showUndoToast";
+
+const sections = [
+  { status: "proposed", label: "Needs your answer" },
+  { status: "declined", label: "Needs a new time" },
+  { status: "pending", label: "Waiting for a reply" },
+] as const;
+
+const linkClassName = "text-xs font-semibold text-bp-muted";
 
 export default function ChatRequests({
   partners,
+  availability,
   requests,
 }: {
   partners: Partner[];
+  availability: string[];
   requests: ChatRequest[];
 }) {
   const { mutate: saveRequests } = useSaveChatRequests();
+  const updateRequest = useUpdateChatRequest();
 
-  const withdraw = (request: ChatRequest, name: string) => {
+  const removeRequest = (
+    request: ChatRequest,
+    title: string,
+    description: string,
+  ) => {
     saveRequests(requests.filter((other) => other !== request));
-    toast({
-      title: "Request withdrawn",
-      description: `Your chat request to ${name} was withdrawn.`,
-      action: (
-        <ToastAction
-          altText="Undo"
-          onClick={() => saveRequests(requests)}
-          className="border-0 px-0 text-xs font-semibold text-bp-accent hover:bg-transparent"
-        >
-          Undo
-        </ToastAction>
-      ),
+    showUndoToast({
+      title,
+      description,
+      onUndo: () => saveRequests(requests),
     });
   };
 
-  if (requests.length === 0) {
+  const visibleSections = sections.flatMap(({ status, label }) => {
+    const items = requests.filter((request) => request.status === status);
+    return items.length > 0 ? [{ label, status, items }] : [];
+  });
+
+  if (visibleSections.length === 0) {
     return (
       <p className="mt-5 text-xs leading-[1.45] text-bp-muted">
-        No pending requests. Find a partner to send your first one.
+        No open requests. Find a partner to send one.
       </p>
     );
   }
 
-  return (
-    <ul>
-      {requests.map((request) => {
-        const partner = partners.find(({ id }) => id === request.partnerId);
-        if (!partner) return null;
+  return visibleSections.map(({ label, status, items }) => (
+    <section key={status} className="mt-5">
+      <h2
+        className={
+          status === "pending"
+            ? "text-[12px] font-medium uppercase text-bp-muted"
+            : "text-[12px] font-medium uppercase text-bp-error"
+        }
+      >
+        {label}
+      </h2>
+      <ul>
+        {items.map((request) => {
+          const partner = partners.find(({ id }) => id === request.partnerId);
+          if (!partner) return null;
+          const { proposedSlot, slot } = request;
+          const slots = getSharedSlots(partner, availability, requests);
 
-        return (
-          <li
-            key={partner.id}
-            className="flex flex-col gap-3 border-b border-bp-border py-4"
-          >
-            <div className="flex items-center gap-3">
-              <PersonAvatar name={partner.name} />
-              <div>
-                <h2 className="text-sm font-semibold leading-[1.35] tracking-[-0.01em]">
-                  {partner.name}
-                </h2>
-                <p className="text-xs leading-[1.45] text-bp-muted">
-                  {partner.role} at {partner.company}
-                </p>
-              </div>
-            </div>
-            <p className="flex items-center gap-2 text-xs font-medium">
-              <Clock size={16} />
-              Sat, Jan 30, {formatTimeRange(getSlotRange(request.slot))}
-            </p>
-            <p className="break-words border-l-2 border-bp-accent-soft pl-3 text-xs leading-[1.45] text-bp-muted">
-              “{request.note}”
-            </p>
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-bp-subtle">Waiting for a reply</span>
-              <button
-                type="button"
-                aria-label={`Withdraw request to ${partner.name}`}
-                onClick={() => withdraw(request, partner.name)}
-                className="text-xs font-semibold text-bp-accent"
-              >
-                Withdraw
-              </button>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
-  );
+          return (
+            <li
+              key={partner.id}
+              className="flex flex-col gap-3 border-b border-bp-border py-4"
+            >
+              <PersonIdentity
+                name={partner.name}
+                subtitle={`${partner.role} at ${partner.company}`}
+              />
+              {status === "proposed" && proposedSlot && (
+                <>
+                  <p className="text-xs leading-[1.45]">
+                    Can’t make {formatTime(slot)}. Proposed{" "}
+                    {formatTime(proposedSlot)} instead.
+                  </p>
+                  <div className="flex items-center gap-4">
+                    <BluePrintButton
+                      variant="outline"
+                      onClick={() => {
+                        updateRequest(partner.id, {
+                          status: "confirmed",
+                          slot: proposedSlot,
+                          proposedSlot: undefined,
+                        });
+                        toast({
+                          title: "Chat confirmed",
+                          description: `You’re meeting ${partner.name} at ${formatTime(proposedSlot)}.`,
+                        });
+                      }}
+                    >
+                      Accept {formatTime(proposedSlot)}
+                    </BluePrintButton>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        removeRequest(
+                          request,
+                          "New time declined",
+                          "You get your request back.",
+                        )
+                      }
+                      className={linkClassName}
+                    >
+                      Decline
+                    </button>
+                  </div>
+                </>
+              )}
+              {status === "declined" && (
+                <>
+                  <p className="text-xs leading-[1.45]">
+                    Can’t do {formatTime(slot)} anymore. Your request is back
+                    {slots.length > 0
+                      ? `, and you’re both free: ${formatSlots(slots)}.`
+                      : "."}
+                  </p>
+                  <div className="flex items-center gap-4">
+                    {slots.length > 0 && (
+                      <RequestChatDialog
+                        partner={partner}
+                        slots={slots}
+                        requests={requests}
+                      >
+                        <BluePrintButton variant="outline">
+                          Pick a time
+                        </BluePrintButton>
+                      </RequestChatDialog>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        removeRequest(
+                          request,
+                          "Request dismissed",
+                          `You can still request ${partner.name} again.`,
+                        )
+                      }
+                      className={linkClassName}
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                </>
+              )}
+              {status === "pending" && (
+                <>
+                  <p className="text-xs leading-[1.45]">
+                    Requested {formatTime(slot)}
+                  </p>
+                  <button
+                    type="button"
+                    aria-label={`Withdraw request to ${partner.name}`}
+                    onClick={() =>
+                      removeRequest(
+                        request,
+                        "Request withdrawn",
+                        "You get your request back.",
+                      )
+                    }
+                    className={`self-start ${linkClassName}`}
+                  >
+                    Withdraw
+                  </button>
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ));
 }
