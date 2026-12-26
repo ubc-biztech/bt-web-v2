@@ -1,9 +1,15 @@
 import { formatInTimeZone } from "date-fns-tz";
-import type { Tour } from "./data/tours";
 
-const formatTime = (date: string) => formatInTimeZone(date, "-07:00", "h:mm a");
+export const formatTime = (date: string) =>
+  formatInTimeZone(date, "-07:00", "h:mm a");
 
-export function formatTourTime({ startDate, endDate }: Tour) {
+export function formatTimeRange({
+  startDate,
+  endDate,
+}: {
+  startDate?: string;
+  endDate?: string;
+}) {
   if (!startDate || !endDate) return "Time TBC";
 
   const start = formatTime(startDate);

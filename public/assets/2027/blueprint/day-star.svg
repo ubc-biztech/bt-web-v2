@@ -1,0 +1,38 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Star / Ignite">
+<g id="Haze" opacity="0.35" filter="url(#filter0_n_0_88)">
+<circle cx="26" cy="26" r="11" fill="url(#paint0_radial_0_88)"/>
+</g>
+<circle id="Star" cx="26" cy="26" r="6" fill="url(#paint1_radial_0_88)"/>
+</g>
+<defs>
+<filter id="filter0_n_0_88" x="15" y="15" width="22" height="22" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="2 2" stitchTiles="stitch" numOctaves="3" result="noise" seed="0" />
+<feColorMatrix in="noise" type="luminanceToAlpha" result="alphaNoise" />
+<feComponentTransfer in="alphaNoise" result="coloredNoise1">
+<feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 "/>
+</feComponentTransfer>
+<feComposite operator="in" in2="shape" in="coloredNoise1" result="noise1Clipped" />
+<feFlood flood-color="rgba(43, 38, 107, 0.25)" result="color1Flood" />
+<feComposite operator="in" in2="noise1Clipped" in="color1Flood" result="color1" />
+<feMerge result="effect1_noise_0_88">
+<feMergeNode in="shape" />
+<feMergeNode in="color1" />
+</feMerge>
+</filter>
+<radialGradient id="paint0_radial_0_88" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(26 26) scale(11)">
+<stop stop-color="#8B8FC4" stop-opacity="0.28"/>
+<stop offset="0.6" stop-color="#A09BD0" stop-opacity="0.1"/>
+<stop offset="1" stop-color="#A09BD0" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="paint1_radial_0_88" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(26 26) scale(6)">
+<stop stop-color="white"/>
+<stop offset="0.25" stop-color="#DFE3EE"/>
+<stop offset="0.5" stop-color="#9BA4BA" stop-opacity="0.85"/>
+<stop offset="0.78" stop-color="#8B8FC4" stop-opacity="0.3"/>
+<stop offset="1" stop-color="#8B8FC4" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>
