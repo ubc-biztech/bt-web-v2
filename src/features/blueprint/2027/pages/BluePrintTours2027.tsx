@@ -1,9 +1,14 @@
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import BluePrintLayout from "../BluePrintLayout";
+import BluePrintButton from "../components/BluePrintButton";
 import TourCard from "../components/TourCard";
-import { MAX_RANKED_TOURS } from "../constants";
+import { BLUEPRINT_2027_PATH, MAX_RANKED_TOURS } from "../constants";
 import { useSaveTourRanking, useTourRanking, useTours } from "../queries/tours";
+
+const rankingPath = `${BLUEPRINT_2027_PATH}/tours/ranking`;
 
 export default function BluePrintTours2027() {
   const { data: tours = [] } = useTours();
@@ -49,7 +54,15 @@ export default function BluePrintTours2027() {
           <span className="text-bp-muted">Results and Round 2, Jan 15</span>
         </div>
       </section>
-      <section className="mb-16 mt-6">
+      <div className="mt-5 flex border-b border-bp-border text-center text-xs font-medium leading-[1.35]">
+        <span className="flex-1 border-b-2 border-bp-accent py-2.5 font-semibold tracking-[-0.01em]">
+          All tours
+        </span>
+        <Link href={rankingPath} className="flex-1 py-2.5 text-bp-muted">
+          My ranking ({ranking.length})
+        </Link>
+      </div>
+      <section className="mb-16 mt-5">
         <div className="mb-1.5 flex items-center justify-between">
           <h2 className="text-xs font-semibold tracking-[-0.01em]">
             FRI, JAN 29
@@ -70,21 +83,29 @@ export default function BluePrintTours2027() {
           ))}
         </ul>
       </section>
-      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md border-t border-bp-border bg-white px-5 pb-[calc(96px+env(safe-area-inset-bottom))] pt-3.5">
-        <p className="text-sm font-semibold leading-[1.35] tracking-[-0.01em]">
-          {ranking.length} of {MAX_RANKED_TOURS} ranked
-        </p>
-        <div className="mt-1 flex gap-1">
-          {Array.from({ length: MAX_RANKED_TOURS }, (_, index) => (
-            <span
-              key={index}
-              className={cn(
-                "h-1 w-6 rounded-[1px]",
-                index < ranking.length ? "bg-bp-accent" : "bg-bp-border",
-              )}
-            />
-          ))}
+      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-md items-center justify-between border-t border-bp-border bg-white px-5 pb-[calc(96px+env(safe-area-inset-bottom))] pt-3.5">
+        <div>
+          <p className="text-sm font-semibold leading-[1.35] tracking-[-0.01em]">
+            {ranking.length} of {MAX_RANKED_TOURS} ranked
+          </p>
+          <div className="mt-1 flex gap-1">
+            {Array.from({ length: MAX_RANKED_TOURS }, (_, index) => (
+              <span
+                key={index}
+                className={cn(
+                  "h-1 w-6 rounded-[1px]",
+                  index < ranking.length ? "bg-bp-accent" : "bg-bp-border",
+                )}
+              />
+            ))}
+          </div>
         </div>
+        <BluePrintButton asChild>
+          <Link href={rankingPath}>
+            Review & submit
+            <ArrowUpRight size={16} />
+          </Link>
+        </BluePrintButton>
       </div>
     </BluePrintLayout>
   );

@@ -72,6 +72,7 @@ const config: Config = {
           "accent-wash": "#eff6ff",
           subtle: "#4e5873",
           sunken: "#eef1f6",
+          success: "#0b8a63",
           border: "#e1e6ef",
           "border-strong": "#c8cfdd",
         },
