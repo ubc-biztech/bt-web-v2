@@ -1,36 +1,33 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { sessions } from "../data/sessions";
-import type { SessionStatus } from "../schedule";
+import type { ScheduleSession, SessionStatus } from "../schedule";
+import { useSaveStored, useStored } from "./storage";
 
 export type SessionStatuses = Record<string, SessionStatus | undefined>;
 
-const STATUSES_STORAGE_KEY = "blueprint-2027-session-statuses";
-const statusesQueryKey = ["blueprint-2027", "session-statuses"];
+const STATUSES_KEY = "session-statuses";
 
-export function useSessions() {
-  return useQuery({
+export const useSessions = () =>
+  useQuery({
     queryKey: ["blueprint-2027", "sessions"],
     queryFn: async () => sessions,
   });
-}
 
-export function useSessionStatuses() {
-  return useQuery({
-    queryKey: statusesQueryKey,
-    queryFn: async (): Promise<SessionStatuses> =>
-      JSON.parse(localStorage.getItem(STATUSES_STORAGE_KEY) ?? "{}"),
-  });
-}
+export const useSessionStatuses = () =>
+  useStored<SessionStatuses>(STATUSES_KEY, {});
 
-export function useSaveSessionStatuses() {
-  const queryClient = useQueryClient();
+export const useSaveSessionStatuses = () =>
+  useSaveStored<SessionStatuses>(STATUSES_KEY);
 
-  return useMutation({
-    mutationFn: async (statuses: SessionStatuses) => {
-      localStorage.setItem(STATUSES_STORAGE_KEY, JSON.stringify(statuses));
-      return statuses;
-    },
-    onSuccess: (statuses) =>
-      queryClient.setQueryData(statusesQueryKey, statuses),
-  });
+export function useProgram(): ScheduleSession[] | undefined {
+  const { data: sessions } = useSessions();
+  const { data: statuses } = useSessionStatuses();
+
+  return (
+    statuses &&
+    sessions?.map((session) => ({
+      ...session,
+      status: session.type === "core" ? "added" : statuses[session.id],
+    }))
+  );
 }

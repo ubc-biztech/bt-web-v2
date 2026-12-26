@@ -1,5 +1,6 @@
 import { Check, MapPin } from "lucide-react";
 import type { ScheduleSession } from "../schedule";
+import PersonAvatar from "./PersonAvatar";
 
 export function SessionLabel({ session }: { session: ScheduleSession }) {
   const labels = {
@@ -39,9 +40,7 @@ export default function SessionDetails({
       )}
       {session.speakers?.map(({ name, role }) => (
         <div key={name} className="flex items-center gap-2">
-          <span className="flex size-7 items-center justify-center rounded-full bg-[#e0e3ff] text-[11px] font-semibold uppercase text-[#4338ca]">
-            {name.slice(0, 2)}
-          </span>
+          <PersonAvatar name={name} className="size-7 text-[11px]" />
           <div className="leading-[1.35]">
             <p className="text-xs font-semibold tracking-[-0.01em]">{name}</p>
             {role && <p className="text-[12px] text-bp-muted">{role}</p>}

@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Coffee mug &#226;&#128;&#148; outlined">
+<path id="handle" d="M6.03 1.8H7.39C8.818 1.8 9.77 2.92 9.77 4.8C9.77 6.68 8.818 7.8 7.39 7.8H6.03V1.8ZM6.71 3.4V6.2H7.39C8.07 6.2 8.41 5.72 8.41 4.8C8.41 3.88 8.07 3.4 7.39 3.4H6.71Z" fill-rule="evenodd" clip-rule="evenodd" fill="#1447E6"/>
+<g id="body">
+<path d="M0.25 1H7.05V7C7.05 8.32 6.472 9 5.35 9H1.95C0.828 9 0.25 8.32 0.25 7V1Z" fill="white"/>
+<mask id="stroke0_0_135" fill="white">
+<path d="M0.25 1H7.05V7C7.05 8.32 6.472 9 5.35 9H1.95C0.828 9 0.25 8.32 0.25 7V1Z"/>
+</mask>
+<path d="M0.25 1H7.05V7C7.05 8.32 6.472 9 5.35 9H1.95C0.828 9 0.25 8.32 0.25 7V1Z" stroke-width="2.3" stroke-linejoin="round" stroke="#1447E6" mask="url(#stroke0_0_135)"/>
+</g>
+</g>
+</svg>

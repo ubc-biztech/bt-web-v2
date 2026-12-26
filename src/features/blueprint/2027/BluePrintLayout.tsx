@@ -28,12 +28,14 @@ export default function BluePrintLayout({
   description,
   backLink,
   hideTitle,
+  action,
   children,
 }: {
   title: string;
   description?: string;
   backLink?: { href: string; label: string };
   hideTitle?: boolean;
+  action?: ReactNode;
   children?: ReactNode;
 }) {
   const { slug } = useRouter().query;
@@ -80,9 +82,12 @@ export default function BluePrintLayout({
             </Link>
           )}
           {!hideTitle && (
-            <h1 className="text-xl font-semibold leading-[1.1] tracking-[-0.03em]">
-              {title}
-            </h1>
+            <div className="flex items-center justify-between gap-3">
+              <h1 className="text-xl font-semibold leading-[1.1] tracking-[-0.03em]">
+                {title}
+              </h1>
+              {action}
+            </div>
           )}
           {description && (
             <p className="mt-1 text-xs leading-[1.45] text-bp-muted">

@@ -1,13 +1,11 @@
+import { forwardRef } from "react";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export default function BluePrintButton({
-  variant = "default",
-  className,
-  ...props
-}: ButtonProps) {
-  return (
+const BluePrintButton = forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ variant = "default", className, ...props }, ref) => (
     <Button
+      ref={ref}
       variant="ghost"
       className={cn(
         "h-auto gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold leading-[1.35] tracking-[-0.01em]",
@@ -21,5 +19,8 @@ export default function BluePrintButton({
       )}
       {...props}
     />
-  );
-}
+  ),
+);
+BluePrintButton.displayName = "BluePrintButton";
+
+export default BluePrintButton;

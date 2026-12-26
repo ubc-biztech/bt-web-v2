@@ -32,6 +32,8 @@ import BluePrintTours2027 from "@/features/blueprint/2027/pages/BluePrintTours20
 import BluePrintTourRanking2027 from "@/features/blueprint/2027/pages/BluePrintTourRanking2027";
 import BluePrintOpenTours2027 from "@/features/blueprint/2027/pages/BluePrintOpenTours2027";
 import BluePrintChats2027 from "@/features/blueprint/2027/pages/BluePrintChats2027";
+import BluePrintAvailability2027 from "@/features/blueprint/2027/pages/BluePrintAvailability2027";
+import BluePrintPartner2027 from "@/features/blueprint/2027/pages/BluePrintPartner2027";
 import BluePrintPass2027 from "@/features/blueprint/2027/pages/BluePrintPass2027";
 import BluePrintNotifications2027 from "@/features/blueprint/2027/pages/BluePrintNotifications2027";
 import BluePrintProfile2027 from "@/features/blueprint/2027/pages/BluePrintProfile2027";
@@ -94,6 +96,8 @@ const bluePrint2027: Event = {
     "tours/ranking": BluePrintTourRanking2027,
     "tours/open": BluePrintOpenTours2027,
     chats: BluePrintChats2027,
+    "chats/availability": BluePrintAvailability2027,
+    "chats/partners/[partnerId]": BluePrintPartner2027,
     pass: BluePrintPass2027,
     notifications: BluePrintNotifications2027,
     profile: BluePrintProfile2027,
