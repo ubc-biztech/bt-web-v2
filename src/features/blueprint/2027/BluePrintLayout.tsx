@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import BluePrintToaster from "./components/BluePrintToaster";
 import { BLUEPRINT_2027_PATH, BLUEPRINT_2027_THEME } from "./constants";
+import { useIsPartner } from "./queries/partner";
 
 const tabs = [
   { slug: "", label: "Home", icon: House },
@@ -40,6 +41,10 @@ export default function BluePrintLayout({
 }) {
   const { slug } = useRouter().query;
   const activeSlug = slug?.[0] ?? "";
+  const isPartner = useIsPartner();
+  const visibleTabs = isPartner
+    ? tabs.filter(({ slug }) => slug !== "tours")
+    : tabs;
 
   return (
     <div className={cn(BLUEPRINT_2027_THEME, "min-h-screen")}>
@@ -100,7 +105,7 @@ export default function BluePrintLayout({
           aria-label="BluePrint navigation"
           className="fixed inset-x-2.5 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md rounded-[32px] border border-white/90 bg-white/85 px-[5px] py-1.5 shadow-[0_8px_24px_rgba(13,26,51,0.1)] backdrop-blur-md"
         >
-          {tabs.map(({ slug, label, icon: Icon }) => (
+          {visibleTabs.map(({ slug, label, icon: Icon }) => (
             <Link
               key={slug}
               href={`${BLUEPRINT_2027_PATH}/${slug}`}

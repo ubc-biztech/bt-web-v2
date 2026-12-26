@@ -2,20 +2,17 @@ import { useState } from "react";
 import { formatInTimeZone } from "date-fns-tz";
 import { Building2 } from "lucide-react";
 import BluePrintLayout from "../BluePrintLayout";
-import { getSlotRange } from "../chats";
 import DayPicker from "../components/DayPicker";
 import ScheduleAgenda from "../components/ScheduleAgenda";
 import ScheduleCalendar from "../components/ScheduleCalendar";
 import { showUndoToast } from "../components/showUndoToast";
 import UnderlineTabs from "../components/UnderlineTabs";
-import { useChatRequests, usePartners } from "../queries/chats";
 import { useNow } from "../queries/preview";
+import { useMySchedule } from "../queries/schedule";
 import {
-  useProgram,
   useSaveSessionStatuses,
   useSessionStatuses,
 } from "../queries/sessions";
-import { useBookedTours, useTourPhase } from "../queries/tours";
 import {
   DAYS,
   getReplacedSessions,
@@ -37,65 +34,17 @@ export default function BluePrintSchedule2027() {
   const [view, setView] = useState<(typeof VIEWS)[number]>("Calendar");
   const [selectedDay, setSelectedDay] = useState<(typeof DAYS)[number]>();
   const { data: now } = useNow();
-  const { data: partners } = usePartners();
-  const { data: requests } = useChatRequests();
-  const program = useProgram();
+  const schedule = useMySchedule();
   const { data: statuses } = useSessionStatuses();
-  const { data: phase } = useTourPhase();
   const { mutate: saveStatuses } = useSaveSessionStatuses();
-  const bookedTours = useBookedTours();
-  const waitingForTours = phase === "PHASE_1";
 
-  if (
-    !program ||
-    !statuses ||
-    !phase ||
-    !bookedTours ||
-    !now ||
-    !partners ||
-    !requests
-  ) {
+  if (!schedule || !statuses || !now) {
     return <BluePrintLayout title="Schedule" />;
   }
 
+  const { program, mySchedule, waitingForTours } = schedule;
+
   const day = selectedDay ?? getCurrentDay(now);
-  const tours = bookedTours.flatMap(
-    ({ id, company, description, startDate, endDate, elocation }) =>
-      startDate && endDate && !waitingForTours
-        ? [
-            {
-              id,
-              type: "tour",
-              title: `${company} office tour`,
-              description,
-              startDate,
-              endDate,
-              location: elocation,
-              status: "added",
-            } satisfies ScheduleSession,
-          ]
-        : [],
-  );
-  const chats = requests.flatMap(({ partnerId, slot, status, location }) => {
-    const partner = partners.find(({ id }) => id === partnerId);
-    return partner && location && (status === "confirmed" || status === "met")
-      ? [
-          {
-            id: partnerId,
-            type: "chat",
-            title: `Chat with ${partner.name}`,
-            ...getSlotRange(slot),
-            location,
-            status: "added",
-          } satisfies ScheduleSession,
-        ]
-      : [];
-  });
-  const mySchedule = [
-    ...program.filter(({ status }) => status),
-    ...tours,
-    ...chats,
-  ];
   const visibleSessions = (tab === "My schedule" ? mySchedule : program).filter(
     ({ startDate }) => startDate.startsWith(day.date),
   );
