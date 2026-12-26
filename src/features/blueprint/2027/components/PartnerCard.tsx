@@ -4,13 +4,14 @@ import { cn } from "@/lib/utils";
 import {
   type ChatRequest,
   formatSlots,
+  getActiveRequests,
   getSharedSlots,
   MAX_CHAT_REQUESTS,
 } from "../chats";
 import { BLUEPRINT_2027_PATH } from "../constants";
 import type { Partner } from "../data/partners";
 import BluePrintButton from "./BluePrintButton";
-import PersonAvatar from "./PersonAvatar";
+import PersonIdentity from "./PersonIdentity";
 import RequestChatDialog from "./RequestChatDialog";
 
 export default function PartnerCard({
@@ -22,11 +23,14 @@ export default function PartnerCard({
   availability: string[];
   requests: ChatRequest[];
 }) {
-  const request = requests.find(({ partnerId }) => partnerId === partner.id);
+  const activeRequests = getActiveRequests(requests);
+  const request = activeRequests.find(
+    ({ partnerId }) => partnerId === partner.id,
+  );
   const slots = getSharedSlots(partner, availability, requests);
   const unavailable = !request && slots.length === 0;
   const status = request
-    ? `Requested for ${formatSlots([request.slot])}`
+    ? `${request.status === "pending" || request.status === "proposed" ? "Requested" : "Chat"} for ${formatSlots([request.slot])}`
     : slots.length > 0
       ? `You’re both free: ${formatSlots(slots)}`
       : partner.slots.length > 0
@@ -40,19 +44,11 @@ export default function PartnerCard({
         unavailable && "opacity-55",
       )}
     >
-      <Link
-        href={`${BLUEPRINT_2027_PATH}/chats/partners/${partner.id}`}
-        className="flex items-center gap-3"
-      >
-        <PersonAvatar name={partner.name} />
-        <div>
-          <h3 className="text-sm font-semibold leading-[1.35] tracking-[-0.01em]">
-            {partner.name}
-          </h3>
-          <p className="text-xs leading-[1.45] text-bp-muted">
-            {partner.role} at {partner.company}
-          </p>
-        </div>
+      <Link href={`${BLUEPRINT_2027_PATH}/chats/partners/${partner.id}`}>
+        <PersonIdentity
+          name={partner.name}
+          subtitle={`${partner.role} at ${partner.company}`}
+        />
       </Link>
       <p className="flex items-center gap-2 text-xs font-medium leading-[1.35] text-bp-success">
         <Image
@@ -79,11 +75,15 @@ export default function PartnerCard({
             disabled={
               Boolean(request) ||
               unavailable ||
-              requests.length >= MAX_CHAT_REQUESTS
+              activeRequests.length >= MAX_CHAT_REQUESTS
             }
             className="ml-auto px-3.5"
           >
-            {request ? "Requested" : "Request chat"}
+            {request
+              ? request.status === "pending" || request.status === "proposed"
+                ? "Requested"
+                : "Booked"
+              : "Request chat"}
           </BluePrintButton>
         </RequestChatDialog>
       </div>

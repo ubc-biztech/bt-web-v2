@@ -3,21 +3,25 @@ import { ArrowUpRight, Info } from "lucide-react";
 import {
   Dialog,
   DialogClose,
-  DialogDescription,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/use-toast";
-import { CHAT_MINUTES, type ChatRequest, MAX_CHAT_REQUESTS } from "../chats";
+import {
+  CHAT_MINUTES,
+  type ChatRequest,
+  getActiveRequests,
+  MAX_CHAT_REQUESTS,
+} from "../chats";
 import type { Partner } from "../data/partners";
 import { useSaveChatRequests } from "../queries/chats";
 import { formatTime } from "../time";
 import BluePrintButton from "./BluePrintButton";
-import PersonAvatar from "./PersonAvatar";
+import PersonIdentity from "./PersonIdentity";
 import RequestQuota from "./RequestQuota";
 import SheetContent from "./SheetContent";
-import SlotChip from "./SlotChip";
+import SlotPicker from "./SlotPicker";
 
 const MAX_NOTE_LENGTH = 300;
 
@@ -33,13 +37,13 @@ function RequestChatForm({ partner, slots, requests }: RequestChatProps) {
   const noteId = useId();
   const { mutate: saveRequests } = useSaveChatRequests();
   const firstName = partner.name.split(" ")[0];
-  const used = requests.length + 1;
+  const used = getActiveRequests(requests).length + 1;
 
   const sendRequest = () => {
     if (!slot) return;
     saveRequests([
-      ...requests,
-      { partnerId: partner.id, slot, note: note.trim() },
+      ...requests.filter(({ partnerId }) => partnerId !== partner.id),
+      { partnerId: partner.id, slot, note: note.trim(), status: "pending" },
     ]);
     toast({
       title: "Request sent",
@@ -49,30 +53,18 @@ function RequestChatForm({ partner, slots, requests }: RequestChatProps) {
 
   return (
     <>
-      <div className="flex items-center gap-3">
-        <PersonAvatar name={partner.name} className="size-12" />
-        <div>
-          <DialogTitle className="text-md font-semibold leading-tight tracking-[-0.02em]">
-            Request a chat with {firstName}
-          </DialogTitle>
-          <DialogDescription className="text-xs leading-[1.45] text-bp-muted">
-            {partner.role} at {partner.company}
-          </DialogDescription>
-        </div>
-      </div>
+      <PersonIdentity
+        name={partner.name}
+        subtitle={`${partner.role} at ${partner.company}`}
+      >
+        <DialogTitle className="text-md font-semibold leading-tight tracking-[-0.02em]">
+          Request a chat with {firstName}
+        </DialogTitle>
+      </PersonIdentity>
       <h3 className="mt-1.5 text-sm font-semibold leading-[1.35] tracking-[-0.01em]">
         Pick a time you’re both free
       </h3>
-      <div className="grid auto-cols-fr grid-flow-col gap-2">
-        {slots.map((option) => (
-          <SlotChip
-            key={option}
-            slot={option}
-            selected={option === slot}
-            onClick={() => setSlot(option)}
-          />
-        ))}
-      </div>
+      <SlotPicker slots={slots} value={slot} onChange={setSlot} />
       <p className="-mt-1 flex items-center gap-1.5 text-[12px] text-bp-subtle">
         <Info size={14} />
         Only overlapping times are shown. Each chat is {CHAT_MINUTES} min.
@@ -124,7 +116,7 @@ export default function RequestChatDialog({
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <SheetContent>
+      <SheetContent aria-describedby={undefined}>
         <RequestChatForm {...props} />
       </SheetContent>
     </Dialog>

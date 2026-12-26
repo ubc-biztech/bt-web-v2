@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { formatInTimeZone } from "date-fns-tz";
 import { Building2 } from "lucide-react";
-import { ToastAction } from "@/components/ui/toast";
-import { toast } from "@/components/ui/use-toast";
 import BluePrintLayout from "../BluePrintLayout";
+import { getSlotRange } from "../chats";
 import DayPicker from "../components/DayPicker";
 import ScheduleAgenda from "../components/ScheduleAgenda";
 import ScheduleCalendar from "../components/ScheduleCalendar";
+import { showUndoToast } from "../components/showUndoToast";
 import UnderlineTabs from "../components/UnderlineTabs";
+import { useChatRequests, usePartners } from "../queries/chats";
+import { useNow } from "../queries/preview";
 import {
   useProgram,
   useSaveSessionStatuses,
@@ -25,15 +27,18 @@ import { formatTime } from "../time";
 const TABS = ["My schedule", "Full program"] as const;
 const VIEWS = ["Calendar", "Agenda"] as const;
 
-const getCurrentDay = () => {
-  const today = formatInTimeZone(new Date(), "-07:00", "yyyy-MM-dd");
+const getCurrentDay = (now: number) => {
+  const today = formatInTimeZone(now, "-07:00", "yyyy-MM-dd");
   return DAYS.find(({ date }) => date >= today) ?? DAYS[DAYS.length - 1];
 };
 
 export default function BluePrintSchedule2027() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("My schedule");
   const [view, setView] = useState<(typeof VIEWS)[number]>("Calendar");
-  const [day, setDay] = useState(getCurrentDay);
+  const [selectedDay, setSelectedDay] = useState<(typeof DAYS)[number]>();
+  const { data: now } = useNow();
+  const { data: partners } = usePartners();
+  const { data: requests } = useChatRequests();
   const program = useProgram();
   const { data: statuses } = useSessionStatuses();
   const { data: phase } = useTourPhase();
@@ -41,10 +46,19 @@ export default function BluePrintSchedule2027() {
   const bookedTours = useBookedTours();
   const waitingForTours = phase === "PHASE_1";
 
-  if (!program || !statuses || !phase || !bookedTours) {
+  if (
+    !program ||
+    !statuses ||
+    !phase ||
+    !bookedTours ||
+    !now ||
+    !partners ||
+    !requests
+  ) {
     return <BluePrintLayout title="Schedule" />;
   }
 
+  const day = selectedDay ?? getCurrentDay(now);
   const tours = bookedTours.flatMap(
     ({ id, company, description, startDate, endDate, elocation }) =>
       startDate && endDate && !waitingForTours
@@ -62,7 +76,26 @@ export default function BluePrintSchedule2027() {
           ]
         : [],
   );
-  const mySchedule = [...program.filter(({ status }) => status), ...tours];
+  const chats = requests.flatMap(({ partnerId, slot, status, location }) => {
+    const partner = partners.find(({ id }) => id === partnerId);
+    return partner && location && (status === "confirmed" || status === "met")
+      ? [
+          {
+            id: partnerId,
+            type: "chat",
+            title: `Chat with ${partner.name}`,
+            ...getSlotRange(slot),
+            location,
+            status: "added",
+          } satisfies ScheduleSession,
+        ]
+      : [];
+  });
+  const mySchedule = [
+    ...program.filter(({ status }) => status),
+    ...tours,
+    ...chats,
+  ];
   const visibleSessions = (tab === "My schedule" ? mySchedule : program).filter(
     ({ startDate }) => startDate.startsWith(day.date),
   );
@@ -77,7 +110,7 @@ export default function BluePrintSchedule2027() {
       ...Object.fromEntries(replaced.map(({ id }) => [id, undefined])),
       [session.id]: status,
     });
-    toast({
+    showUndoToast({
       title:
         status === "added"
           ? "Added to My schedule"
@@ -85,15 +118,7 @@ export default function BluePrintSchedule2027() {
             ? "Marked as interested"
             : "Removed from My schedule",
       description: `${session.title} at ${formatTime(session.startDate)}.${titles && ` Removed ${titles}.`}`,
-      action: (
-        <ToastAction
-          altText="Undo"
-          onClick={() => saveStatuses(statuses)}
-          className="border-0 px-0 text-xs font-semibold text-bp-accent hover:bg-transparent"
-        >
-          Undo
-        </ToastAction>
-      ),
+      onUndo: () => saveStatuses(statuses),
     });
   };
 
@@ -109,7 +134,7 @@ export default function BluePrintSchedule2027() {
       <DayPicker
         value={day.date}
         onChange={(date) =>
-          setDay(DAYS.find((option) => option.date === date) ?? day)
+          setSelectedDay(DAYS.find((option) => option.date === date))
         }
       />
       <h2 className="mt-5 text-md font-semibold leading-tight tracking-[-0.02em]">

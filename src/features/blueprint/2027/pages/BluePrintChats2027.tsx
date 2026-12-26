@@ -5,6 +5,7 @@ import BluePrintLayout from "../BluePrintLayout";
 import AvailabilityForm from "../components/AvailabilityForm";
 import ChatRequests from "../components/ChatRequests";
 import ChatSteps from "../components/ChatSteps";
+import ConfirmedChats from "../components/ConfirmedChats";
 import FindPartners from "../components/FindPartners";
 import UnderlineTabs from "../components/UnderlineTabs";
 import { BLUEPRINT_2027_PATH } from "../constants";
@@ -14,6 +15,7 @@ import {
   usePartners,
   useSaveChatAvailability,
 } from "../queries/chats";
+import { useNow } from "../queries/preview";
 import { useProgram } from "../queries/sessions";
 
 export default function BluePrintChats2027() {
@@ -22,9 +24,16 @@ export default function BluePrintChats2027() {
   const { data: availability } = useChatAvailability();
   const { data: requests } = useChatRequests();
   const { mutate: saveAvailability } = useSaveChatAvailability();
+  const { data: now } = useNow();
   const program = useProgram();
 
-  if (!partners || availability === undefined || !requests || !program) {
+  if (
+    !partners ||
+    availability === undefined ||
+    !requests ||
+    !program ||
+    !now
+  ) {
     return <BluePrintLayout title="Coffee chats" />;
   }
 
@@ -61,7 +70,17 @@ export default function BluePrintChats2027() {
     );
   }
 
-  const tabs = ["Find partners", `Requests (${requests.length})`];
+  const openRequests = requests.filter(({ status }) =>
+    ["pending", "proposed", "declined"].includes(status),
+  );
+  const confirmedChats = requests.filter(
+    ({ status }) => status === "confirmed" || status === "met",
+  );
+  const tabs = [
+    "Find partners",
+    `Requests (${openRequests.length})`,
+    `Confirmed (${confirmedChats.length})`,
+  ];
 
   return (
     <BluePrintLayout
@@ -89,8 +108,20 @@ export default function BluePrintChats2027() {
           availability={availability}
           requests={requests}
         />
+      ) : tab === 1 ? (
+        <ChatRequests
+          partners={partners}
+          availability={availability}
+          requests={requests}
+        />
       ) : (
-        <ChatRequests partners={partners} requests={requests} />
+        <ConfirmedChats
+          partners={partners}
+          availability={availability}
+          requests={requests}
+          now={now}
+          onFindPartner={() => setTab(0)}
+        />
       )}
     </BluePrintLayout>
   );

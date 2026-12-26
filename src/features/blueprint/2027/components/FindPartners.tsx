@@ -2,7 +2,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { Clock, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { type ChatRequest, getSharedSlots, MAX_CHAT_REQUESTS } from "../chats";
+import {
+  type ChatRequest,
+  getActiveRequests,
+  getSharedSlots,
+  MAX_CHAT_REQUESTS,
+} from "../chats";
 import { BLUEPRINT_2027_PATH } from "../constants";
 import { attendeeInterests, type Partner } from "../data/partners";
 import BluePrintButton from "./BluePrintButton";
@@ -24,10 +29,11 @@ export default function FindPartners({
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState(FILTERS[0]);
 
+  const activeRequests = getActiveRequests(requests);
   const query = search.trim().toLowerCase();
   const availablePartners = partners.filter(
     (partner) =>
-      requests.some(({ partnerId }) => partnerId === partner.id) ||
+      activeRequests.some(({ partnerId }) => partnerId === partner.id) ||
       getSharedSlots(partner, availability, requests).length > 0,
   );
   const recommended = availablePartners
@@ -56,10 +62,10 @@ export default function FindPartners({
       <div className="border-b border-bp-border py-4">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold leading-[1.35] tracking-[-0.01em]">
-            {MAX_CHAT_REQUESTS - requests.length} of {MAX_CHAT_REQUESTS}{" "}
+            {MAX_CHAT_REQUESTS - activeRequests.length} of {MAX_CHAT_REQUESTS}{" "}
             requests left
           </h2>
-          <RequestQuota used={requests.length} />
+          <RequestQuota used={activeRequests.length} />
         </div>
         <p className="mt-1.5 text-xs leading-[1.45] text-bp-muted">
           Chats are first come, first served.

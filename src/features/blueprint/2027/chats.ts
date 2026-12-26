@@ -1,10 +1,14 @@
 import type { Partner } from "./data/partners";
-import { formatTime } from "./time";
+import { addMinutes, formatTime } from "./time";
 
 export interface ChatRequest {
   partnerId: string;
   slot: string;
   note: string;
+  status: "pending" | "proposed" | "declined" | "confirmed" | "met" | "missed";
+  proposedSlot?: string;
+  newSlot?: string;
+  location?: string;
 }
 
 export const CHAT_MINUTES = 15;
@@ -12,7 +16,7 @@ export const MAX_CHAT_REQUESTS = 5;
 
 const createSlots = (start: string, count: number) =>
   Array.from({ length: count }, (_, index) =>
-    new Date(Date.parse(start) + index * CHAT_MINUTES * 60_000).toISOString(),
+    addMinutes(start, index * CHAT_MINUTES),
   );
 
 export const CHAT_SLOTS = {
@@ -22,19 +26,24 @@ export const CHAT_SLOTS = {
 
 export const getSlotRange = (slot: string) => ({
   startDate: slot,
-  endDate: new Date(Date.parse(slot) + CHAT_MINUTES * 60_000).toISOString(),
+  endDate: addMinutes(slot, CHAT_MINUTES),
 });
+
+export const getActiveRequests = (requests: ChatRequest[]) =>
+  requests.filter(({ status }) => status !== "declined" && status !== "missed");
 
 export const getSharedSlots = (
   partner: Partner,
   availability: string[],
   requests: ChatRequest[],
-) =>
-  partner.slots.filter(
-    (slot) =>
-      availability.includes(slot) &&
-      !requests.some((request) => request.slot === slot),
+) => {
+  const usedSlots = getActiveRequests(requests).flatMap(
+    ({ slot, newSlot, proposedSlot }) => [slot, newSlot, proposedSlot],
   );
+  return partner.slots.filter(
+    (slot) => availability.includes(slot) && !usedSlots.includes(slot),
+  );
+};
 
 export const formatSlots = (slots: string[]) =>
   slots.map(formatTime).join(", ");

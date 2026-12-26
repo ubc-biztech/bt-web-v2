@@ -1,15 +1,10 @@
 import { type ReactNode, useState } from "react";
-import {
-  Dialog,
-  DialogClose,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog } from "@/components/ui/dialog";
 import { CHAT_SLOTS, getSlotRange } from "../chats";
 import { type ScheduleSession, sessionsOverlap } from "../schedule";
 import { formatTime, formatTimeRange } from "../time";
 import BluePrintButton from "./BluePrintButton";
-import SheetContent from "./SheetContent";
+import ConfirmSheet from "./ConfirmSheet";
 import SlotChip from "./SlotChip";
 
 export default function AvailabilityForm({
@@ -79,26 +74,13 @@ export default function AvailabilityForm({
         onOpenChange={() => setSlotToConfirm(undefined)}
       >
         {slotToConfirm && overlap && (
-          <SheetContent>
-            <DialogTitle className="text-md font-semibold leading-tight tracking-[-0.02em]">
-              {formatTime(slotToConfirm)} overlaps a session
-            </DialogTitle>
-            <DialogDescription className="text-xs leading-[1.45] text-bp-muted">
-              {overlap.title} ({formatTimeRange(overlap)}) is in your schedule.
-              It’s optional, so you can still open this time. If a chat gets
-              booked, we’ll take the session off your schedule.
-            </DialogDescription>
-            <DialogClose asChild>
-              <BluePrintButton onClick={() => addSlot(slotToConfirm)}>
-                Open it for chats
-              </BluePrintButton>
-            </DialogClose>
-            <DialogClose asChild>
-              <BluePrintButton variant="secondary">
-                Keep the session
-              </BluePrintButton>
-            </DialogClose>
-          </SheetContent>
+          <ConfirmSheet
+            title={`${formatTime(slotToConfirm)} overlaps a session`}
+            description={`${overlap.title} (${formatTimeRange(overlap)}) is in your schedule. It’s optional, so you can still open this time. If a chat gets booked, we’ll take the session off your schedule.`}
+            confirmLabel="Open it for chats"
+            cancelLabel="Keep the session"
+            onConfirm={() => addSlot(slotToConfirm)}
+          />
         )}
       </Dialog>
     </>

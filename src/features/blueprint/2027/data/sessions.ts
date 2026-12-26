@@ -5,7 +5,7 @@ export interface Speaker {
 
 export interface Session {
   id: string;
-  type: "core" | "optional" | "tour";
+  type: "core" | "optional" | "tour" | "chat";
   title: string;
   description?: string;
   startDate: string;

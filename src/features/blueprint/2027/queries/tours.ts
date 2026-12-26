@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type Tour, tours } from "../data/tours";
+import { usePreview } from "./preview";
 
 export type TourPhase = "PHASE_1" | "PHASE_2" | "CLOSED";
 
@@ -9,7 +10,6 @@ const rankingQueryKey = ["blueprint-2027", "tour-ranking"];
 const submittedQueryKey = ["blueprint-2027", "tour-ranking-submitted"];
 const BOOKINGS_STORAGE_KEY = "blueprint-2027-tour-bookings";
 const bookingsQueryKey = ["blueprint-2027", "tour-bookings"];
-const PHASE_STORAGE_KEY = "blueprint-2027-tour-phase";
 
 const readTourIds = (key: string): string[] =>
   JSON.parse(localStorage.getItem(key) ?? "[]");
@@ -63,17 +63,13 @@ export function useSubmitTourRanking() {
 }
 
 export function useTourPhase() {
-  return useQuery({
-    queryKey: ["blueprint-2027", "tour-phase"],
-    queryFn: async () => {
-      const phase =
-        new URLSearchParams(window.location.search).get("phase") ??
-        sessionStorage.getItem(PHASE_STORAGE_KEY) ??
-        "PHASE_1";
-      sessionStorage.setItem(PHASE_STORAGE_KEY, phase);
-      return phase as TourPhase;
-    },
-  });
+  const query = usePreview("phase");
+  return {
+    ...query,
+    data: query.isSuccess
+      ? ((query.data ?? "PHASE_1") as TourPhase)
+      : undefined,
+  };
 }
 
 export function useBookedTours(): Tour[] | undefined {

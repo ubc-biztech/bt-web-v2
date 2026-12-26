@@ -106,7 +106,7 @@ export default function ScheduleCalendar({
                     status === "added" && "border-bp-accent bg-bp-accent-soft",
                     status === "interested" &&
                       "border-[1.5px] border-dashed border-bp-accent bg-white",
-                    type === "tour" &&
+                    (type === "tour" || type === "chat") &&
                       "border-bp-accent bg-bp-accent text-white",
                     showStatus && "pr-[26px]",
                   )}

@@ -18,3 +18,10 @@ export function formatTimeRange({
 
   return `${samePeriod ? start.slice(0, -3) : start} – ${end}`;
 }
+
+export const addMinutes = (date: string, minutes: number) =>
+  formatInTimeZone(
+    Date.parse(date) + minutes * 60_000,
+    "-07:00",
+    "yyyy-MM-dd'T'HH:mm:ssxxx",
+  );
