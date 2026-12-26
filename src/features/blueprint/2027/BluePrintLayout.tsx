@@ -73,7 +73,7 @@ export default function BluePrintLayout({
         />
       </Head>
       <header className="sticky top-0 z-40 border-b border-bp-border bg-white/55 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-md items-center gap-3 pl-5 pr-4 md:max-w-2xl lg:h-16 lg:max-w-6xl lg:px-8">
+        <div className="mx-auto flex h-14 max-w-md items-center gap-3 pl-5 pr-4 md:max-w-2xl lg:h-16 lg:max-w-6xl 2xl:max-w-[1440px] lg:px-8">
           {hasPass && (
             <Link
               href={`${BLUEPRINT_2027_PATH}/pass`}
@@ -104,7 +104,7 @@ export default function BluePrintLayout({
       <main
         className={cn(
           "mx-auto max-w-md px-5 pb-32 pt-6 md:max-w-2xl lg:px-8 lg:pb-16 lg:pt-10",
-          !narrow && "lg:max-w-6xl",
+          !narrow && "lg:max-w-6xl 2xl:max-w-[1440px]",
         )}
       >
         {backLink && (

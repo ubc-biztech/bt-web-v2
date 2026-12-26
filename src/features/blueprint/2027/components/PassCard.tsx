@@ -13,7 +13,7 @@ export default function PassCard({
   children: ReactNode;
 }) {
   return (
-    <article className="overflow-hidden rounded-[20px] border border-bp-border bg-white shadow-[0_8px_24px_rgba(13,26,51,0.1)]">
+    <article className="mx-auto max-w-md select-none overflow-hidden rounded-[20px] border border-bp-border bg-white shadow-[0_8px_24px_rgba(13,26,51,0.1)]">
       <header className="relative isolate bg-[#03040a] px-5 pb-[18px] pt-8 text-white">
         <ShaderCanvas shader={nightShader} className="absolute inset-0 -z-10" />
         <span className="absolute left-1/2 top-2.5 h-[9px] w-12 -translate-x-1/2 rounded-[5px] bg-bp-sunken" />
