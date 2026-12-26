@@ -73,6 +73,8 @@ const config: Config = {
           subtle: "#4e5873",
           sunken: "#eef1f6",
           success: "#0b8a63",
+          warning: "#8c6600",
+          error: "#c2334d",
           border: "#e1e6ef",
           "border-strong": "#c8cfdd",
         },
