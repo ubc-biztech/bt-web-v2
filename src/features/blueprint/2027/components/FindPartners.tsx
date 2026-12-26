@@ -80,7 +80,7 @@ export default function FindPartners({
             No partners share your open times. Add more times, or check back
             since slots open up when people cancel.
           </p>
-          <BluePrintButton asChild className="w-full">
+          <BluePrintButton asChild className="w-full lg:w-fit">
             <Link href={`${BLUEPRINT_2027_PATH}/chats/availability`}>
               <Clock size={16} />
               Edit availability

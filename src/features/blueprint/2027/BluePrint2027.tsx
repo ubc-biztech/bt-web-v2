@@ -91,7 +91,7 @@ export default function BluePrint2027() {
   return (
     <BluePrintLayout title="Home" hideTitle>
       <div>
-        <h1 className="text-xl font-semibold leading-[1.1] tracking-[-0.03em] lg:text-[44px]">
+        <h1 className="text-xl font-semibold leading-[1.1] tracking-[-0.03em] lg:text-[36px]">
           Welcome,{" "}
           <em className="font-source-serif font-normal">
             {profile.name.split(" ")[0]}.
@@ -102,7 +102,7 @@ export default function BluePrint2027() {
           {status}
         </p>
       </div>
-      <div className="mt-6 flex flex-col gap-6 lg:mt-8 lg:grid lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-10">
+      <div className="mt-6 flex flex-col gap-6 lg:mt-8 lg:gap-8 xl:grid xl:grid-cols-[3fr_2fr] xl:items-start xl:gap-10">
         <div className="flex flex-col gap-6 lg:gap-8">
           {stage === "before" && (
             <>

@@ -72,6 +72,7 @@ const config: Config = {
           "accent-soft": "#dbeafe",
           "accent-wash": "#eff6ff",
           subtle: "#4e5873",
+          canvas: "#f6f8fb",
           sunken: "#eef1f6",
           success: "#0b8a63",
           warning: "#8c6600",

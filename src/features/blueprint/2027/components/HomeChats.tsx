@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ChevronRight, Clock } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { getSlotRange } from "../chats";
-import { BLUEPRINT_2027_PATH } from "../constants";
+import { BLUEPRINT_2027_PATH, DESKTOP_PANEL } from "../constants";
 import type { HomeChat } from "../queries/home";
 import { formatTimeRange } from "../time";
 import HomeSection from "./HomeSection";
@@ -22,7 +23,7 @@ export default function HomeChats({
       {waitingCount > 0 && (
         <Link
           href={`${BLUEPRINT_2027_PATH}/chats`}
-          className="mb-1 flex items-center justify-between rounded-xl bg-bp-accent-wash p-3.5 text-xs font-semibold text-bp-accent"
+          className="mb-1 flex items-center lg:mb-3 justify-between rounded-xl bg-bp-accent-wash p-3.5 text-xs font-semibold text-bp-accent"
         >
           {waitingCount} {waitingCount === 1 ? "chat needs" : "chats need"} your
           answer
@@ -30,11 +31,21 @@ export default function HomeChats({
         </Link>
       )}
       {chats.length === 0 && (
-        <p className="text-xs leading-[1.45] text-bp-muted">
+        <p
+          className={cn(
+            "text-xs leading-[1.45] text-bp-muted lg:py-5",
+            DESKTOP_PANEL,
+          )}
+        >
           Confirmed chats show up here.
         </p>
       )}
-      <ul className="divide-y divide-bp-border">
+      <ul
+        className={cn(
+          "divide-y divide-bp-border",
+          chats.length > 0 && DESKTOP_PANEL,
+        )}
+      >
         {chats.map(({ id, name, subtitle, slot, location }) => (
           <li key={id}>
             <Link

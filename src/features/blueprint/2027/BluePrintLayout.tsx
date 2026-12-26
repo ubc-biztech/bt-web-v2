@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import BluePrintToaster from "./components/BluePrintToaster";
 import PersonAvatar from "./components/PersonAvatar";
 import ShaderCanvas from "./components/ShaderCanvas";
+import Sidebar from "./components/Sidebar";
 import { BLUEPRINT_2027_PATH, BLUEPRINT_2027_THEME } from "./constants";
 import { useHasPass } from "./queries/home";
 import { useNotifications } from "./queries/notifications";
@@ -57,15 +58,48 @@ export default function BluePrintLayout({
   const visibleTabs = isPartner
     ? tabs.filter(({ slug }) => slug !== "tours")
     : tabs;
+  const sidebarGroups = [
+    {
+      label: "BluePrint",
+      links: visibleTabs.map(({ slug, ...tab }) => ({
+        ...tab,
+        href: `${BLUEPRINT_2027_PATH}/${slug}`,
+      })),
+    },
+    {
+      label: "You",
+      links: [
+        ...(hasPass
+          ? [
+              {
+                href: `${BLUEPRINT_2027_PATH}/pass`,
+                label: "My pass",
+                icon: QrCode,
+              },
+            ]
+          : []),
+        {
+          href: `${BLUEPRINT_2027_PATH}/notifications`,
+          label: "Notifications",
+          icon: Bell,
+          hasBadge: hasUnread,
+        },
+      ],
+    },
+  ];
 
   return (
     <div
       className={cn(
         BLUEPRINT_2027_THEME,
         "relative isolate min-h-screen bg-[#f9faff]",
+        !immersive && "lg:bg-bp-canvas lg:pl-[248px]",
       )}
     >
-      <ShaderCanvas shader={daylightShader} className="fixed inset-0 -z-10" />
+      <ShaderCanvas
+        shader={daylightShader}
+        className={cn("fixed inset-0 -z-10", !immersive && "lg:hidden")}
+      />
       <Head>
         <title>{`${title} | BluePrint 2027`}</title>
         <meta name="theme-color" content="#f9faff" key="theme-color" />
@@ -75,8 +109,19 @@ export default function BluePrintLayout({
         />
       </Head>
       {!immersive && (
-        <header className="fixed inset-x-0 top-0 z-40 border-b border-bp-border bg-[#f9faff]">
-          <div className="mx-auto flex h-14 max-w-md items-center gap-3 pl-5 pr-4 md:max-w-2xl lg:h-16 lg:max-w-6xl 2xl:max-w-[1440px] lg:px-8">
+        <Sidebar
+          tag={isPartner ? "Partner" : "Attendee"}
+          groups={sidebarGroups}
+          activeHref={`${BLUEPRINT_2027_PATH}/${activeSlug}`}
+          person={{
+            name: profile?.name ?? "",
+            href: `${BLUEPRINT_2027_PATH}/profile`,
+          }}
+        />
+      )}
+      {!immersive && (
+        <header className="fixed inset-x-0 top-0 z-40 border-b border-bp-border bg-[#f9faff] lg:hidden">
+          <div className="mx-auto flex h-14 max-w-md items-center gap-3 pl-5 pr-4 md:max-w-2xl">
             {hasPass && (
               <Link
                 href={`${BLUEPRINT_2027_PATH}/pass`}
@@ -107,9 +152,11 @@ export default function BluePrintLayout({
       )}
       <main
         className={cn(
-          "mx-auto max-w-md px-5 pb-32 pt-20 md:max-w-2xl lg:px-8 lg:pb-16 lg:pt-[104px]",
-          !narrow && "lg:max-w-6xl 2xl:max-w-[1440px]",
-          immersive && "pt-10 lg:pt-14",
+          "mx-auto max-w-md px-5 pb-32 pt-20 md:max-w-2xl lg:pb-16",
+          immersive
+            ? "pt-10 lg:max-w-6xl lg:px-8 lg:pt-14"
+            : "lg:mx-0 lg:px-12 lg:pt-10",
+          !immersive && (narrow ? "lg:max-w-3xl" : "lg:max-w-[1440px]"),
         )}
       >
         {backLink && (
@@ -123,7 +170,7 @@ export default function BluePrintLayout({
         )}
         {!hideTitle && (
           <div className="flex items-center justify-between gap-3">
-            <h1 className="text-xl font-semibold leading-[1.1] tracking-[-0.03em] lg:text-[44px]">
+            <h1 className="text-xl font-semibold leading-[1.1] tracking-[-0.03em] lg:text-[36px]">
               {title}
             </h1>
             {action}
@@ -139,14 +186,14 @@ export default function BluePrintLayout({
       {!immersive && (
         <nav
           aria-label="BluePrint navigation"
-          className="fixed inset-x-2.5 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md rounded-[32px] border border-white bg-white px-[5px] py-1.5 shadow-[0_8px_24px_rgba(13,26,51,0.1)] lg:bottom-auto lg:top-3 lg:w-fit lg:max-w-none lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+          className="fixed inset-x-2.5 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md rounded-[32px] border border-white bg-white px-[5px] py-1.5 shadow-[0_8px_24px_rgba(13,26,51,0.1)] lg:hidden"
         >
           {visibleTabs.map(({ slug, label, icon: Icon }) => (
             <Link
               key={slug}
               href={`${BLUEPRINT_2027_PATH}/${slug}`}
               aria-current={slug === activeSlug ? "page" : undefined}
-              className="flex flex-1 flex-col items-center gap-[3px] whitespace-nowrap pb-[7px] pt-2 text-[12px] font-medium leading-[1.3] text-bp-muted aria-[current=page]:text-bp-accent lg:flex-none lg:flex-row lg:gap-2 lg:rounded-lg lg:px-3.5 lg:py-2 lg:text-xs lg:hover:bg-white/60 lg:aria-[current=page]:bg-bp-accent-soft lg:aria-[current=page]:font-semibold"
+              className="flex flex-1 flex-col items-center gap-[3px] whitespace-nowrap pb-[7px] pt-2 text-[12px] font-medium leading-[1.3] text-bp-muted aria-[current=page]:text-bp-accent"
             >
               <Icon size={22} strokeWidth={1.75} absoluteStrokeWidth />
               {label}

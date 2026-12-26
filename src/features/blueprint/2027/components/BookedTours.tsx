@@ -7,7 +7,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { BLUEPRINT_2027_PATH, DESKTOP_GRID } from "../constants";
+import { BLUEPRINT_2027_PATH } from "../constants";
 import type { Tour } from "../data/tours";
 import { useSaveTourBookings } from "../queries/tours";
 import BluePrintButton from "./BluePrintButton";
@@ -27,7 +27,7 @@ export default function BookedTours({ bookedTours }: { bookedTours: Tour[] }) {
     saveBookings(bookedTours.map(({ id }) => id).filter((id) => id !== tourId));
 
   return (
-    <div className={DESKTOP_GRID}>
+    <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10">
       <ul className="mt-5 flex flex-col gap-5">
         {bookedTours.map((tour) => (
           <li key={tour.id}>
