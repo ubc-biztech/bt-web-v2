@@ -1,6 +1,7 @@
 import { CalendarPlus } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import { createCalendarFile } from "../calendar";
+import { downloadFile } from "../downloadFile";
 import type { ScheduleSession } from "../schedule";
 
 export default function ExportScheduleButton({
@@ -9,16 +10,11 @@ export default function ExportScheduleButton({
   sessions: ScheduleSession[];
 }) {
   const download = () => {
-    const url = URL.createObjectURL(
-      new Blob([createCalendarFile(sessions, new Date())], {
-        type: "text/calendar",
-      }),
+    downloadFile(
+      "blueprint-2027.ics",
+      createCalendarFile(sessions, new Date()),
+      "text/calendar",
     );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "blueprint-2027.ics";
-    link.click();
-    URL.revokeObjectURL(url);
     toast({
       title: "Schedule downloaded",
       description:

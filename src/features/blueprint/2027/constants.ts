@@ -5,6 +5,8 @@ export const BLUEPRINT_2027_ENABLED =
 
 export const BLUEPRINT_2027_PATH = "/companion/blueprint/2027";
 
+export const EXEC_2027_PATH = `${BLUEPRINT_2027_PATH}/exec`;
+
 export const BLUEPRINT_2027_THEME = `${schibstedGrotesk.variable} bg-white font-schibsted text-bp-ink [:where(&)_:is(h1,h2,h3,h4,p)]:text-inherit`;
 
 export const DESKTOP_PANEL =
