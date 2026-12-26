@@ -1,4 +1,4 @@
-import { RANK_ORDINALS } from "../constants";
+import { DESKTOP_GRID, RANK_ORDINALS } from "../constants";
 import type { Tour } from "../data/tours";
 import BluePrintButton from "./BluePrintButton";
 import RoundBanner from "./RoundBanner";
@@ -23,7 +23,7 @@ export default function WaitingForResults({
       <h2 className="mt-6 text-xs font-semibold tracking-[-0.01em]">
         YOUR TOP 3
       </h2>
-      <ol>
+      <ol className={DESKTOP_GRID}>
         {rankedTours.map((tour, index) => (
           <TourCard
             key={tour.id}
@@ -39,7 +39,7 @@ export default function WaitingForResults({
       <BluePrintButton
         variant="secondary"
         onClick={onEdit}
-        className="mt-5 w-full"
+        className="mt-5 w-full lg:w-fit"
       >
         Edit ranking
       </BluePrintButton>

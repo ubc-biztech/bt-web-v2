@@ -34,6 +34,7 @@ export default function BluePrintScanBooth2027() {
 
   return (
     <BluePrintLayout
+      narrow
       title="Scan a booth code"
       description="Point your camera at the QR code on the booth’s sign."
       backLink={{

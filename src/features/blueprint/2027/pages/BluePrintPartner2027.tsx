@@ -35,6 +35,7 @@ export default function BluePrintPartner2027({ params }: DynamicPageProps) {
   if (!partner || availability === undefined || !requests) {
     return (
       <BluePrintLayout
+        narrow
         title={partners && !partner ? "Partner not found" : "Partner"}
         backLink={backLink}
         hideTitle={!partners || Boolean(partner)}
@@ -53,7 +54,7 @@ export default function BluePrintPartner2027({ params }: DynamicPageProps) {
   const left = MAX_CHAT_REQUESTS - activeRequests.length;
 
   return (
-    <BluePrintLayout title={partner.name} backLink={backLink} hideTitle>
+    <BluePrintLayout narrow title={partner.name} backLink={backLink} hideTitle>
       <div className="flex flex-col items-center gap-2 text-center">
         <PersonAvatar name={partner.name} className="size-[88px] text-lg" />
         <h1 className="text-md font-semibold leading-tight tracking-[-0.02em]">

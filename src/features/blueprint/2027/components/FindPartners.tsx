@@ -8,7 +8,7 @@ import {
   getSharedSlots,
   MAX_CHAT_REQUESTS,
 } from "../chats";
-import { BLUEPRINT_2027_PATH } from "../constants";
+import { BLUEPRINT_2027_PATH, DESKTOP_GRID } from "../constants";
 import { attendeeInterests, type Partner } from "../data/partners";
 import BluePrintButton from "./BluePrintButton";
 import PartnerCard from "./PartnerCard";
@@ -108,7 +108,7 @@ export default function FindPartners({
               <h2 className="text-[12px] font-medium uppercase text-bp-accent">
                 Recommended for you: {attendeeInterests.join(", ")}
               </h2>
-              <ul>{recommended.map(renderPartner)}</ul>
+              <ul className={DESKTOP_GRID}>{recommended.map(renderPartner)}</ul>
             </section>
           )}
           <section className="mt-5">
@@ -133,7 +133,7 @@ export default function FindPartners({
               ))}
             </div>
             {results.length > 0 ? (
-              <ul>{results.map(renderPartner)}</ul>
+              <ul className={DESKTOP_GRID}>{results.map(renderPartner)}</ul>
             ) : (
               <p className="mt-4 text-xs text-bp-muted">No matches found.</p>
             )}

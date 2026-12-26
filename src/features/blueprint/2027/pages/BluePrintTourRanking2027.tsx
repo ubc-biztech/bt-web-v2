@@ -53,6 +53,7 @@ export default function BluePrintTourRanking2027() {
   if (isSuccess) {
     return (
       <BluePrintLayout
+        narrow
         title="Tour rankings submitted!"
         backLink={backLink}
         hideTitle
@@ -97,6 +98,7 @@ export default function BluePrintTourRanking2027() {
 
   return (
     <BluePrintLayout
+      narrow
       title="Your ranking"
       description="Drag to reorder. #1 is the tour you want most."
       backLink={backLink}

@@ -29,6 +29,11 @@ export default function HomeChats({
           <ChevronRight size={16} />
         </Link>
       )}
+      {chats.length === 0 && (
+        <p className="text-xs leading-[1.45] text-bp-muted">
+          Confirmed chats show up here.
+        </p>
+      )}
       <ul className="divide-y divide-bp-border">
         {chats.map(({ id, name, subtitle, slot, location }) => (
           <li key={id}>

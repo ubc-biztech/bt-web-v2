@@ -9,6 +9,7 @@ import { showUndoToast } from "./showUndoToast";
 import StudentMoveRequest from "./StudentMoveRequest";
 import StudentRequest from "./StudentRequest";
 import UnderlineTabs from "./UnderlineTabs";
+import { DESKTOP_GRID } from "../constants";
 
 export default function PartnerChats({
   chats,
@@ -70,7 +71,7 @@ export default function PartnerChats({
               <h2 className="text-[12px] font-medium uppercase text-bp-error">
                 Needs your answer
               </h2>
-              <ul>
+              <ul className={DESKTOP_GRID}>
                 {moveRequests.map(
                   (chat) =>
                     chat.requestedSlot && (
@@ -109,7 +110,7 @@ export default function PartnerChats({
               <h2 className="text-md font-semibold leading-tight tracking-[-0.02em]">
                 {formatTime(slot)}
               </h2>
-              <ul>
+              <ul className={DESKTOP_GRID}>
                 {requests
                   .filter((chat) => chat.slot === slot)
                   .map((chat) => (
@@ -154,7 +155,7 @@ export default function PartnerChats({
           )}
         </>
       ) : visibleChats.length > 0 ? (
-        <ul>
+        <ul className={DESKTOP_GRID}>
           {visibleChats.map((chat) => (
             <ConfirmedStudentChat
               key={chat.id}

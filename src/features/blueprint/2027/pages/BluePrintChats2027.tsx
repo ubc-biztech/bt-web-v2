@@ -41,6 +41,7 @@ function AttendeeChats() {
   if (!availability) {
     return (
       <BluePrintLayout
+        narrow
         title="Coffee chats"
         description="15-min chats with partners & speakers on Sat, Jan 30"
       >

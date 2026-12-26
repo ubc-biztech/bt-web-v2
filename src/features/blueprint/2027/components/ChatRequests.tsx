@@ -7,6 +7,7 @@ import BluePrintButton from "./BluePrintButton";
 import PersonIdentity from "./PersonIdentity";
 import RequestChatDialog from "./RequestChatDialog";
 import { showUndoToast } from "./showUndoToast";
+import { DESKTOP_GRID } from "../constants";
 
 const sections = [
   { status: "proposed", label: "Needs your answer" },
@@ -65,7 +66,7 @@ export default function ChatRequests({
       >
         {label}
       </h2>
-      <ul>
+      <ul className={DESKTOP_GRID}>
         {items.map((request) => {
           const partner = partners.find(({ id }) => id === request.partnerId);
           if (!partner) return null;

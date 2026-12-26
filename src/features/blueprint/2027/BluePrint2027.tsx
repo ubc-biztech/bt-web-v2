@@ -76,28 +76,30 @@ export default function BluePrint2027() {
 
   return (
     <BluePrintLayout title="Home" hideTitle>
-      <div className="flex flex-col gap-6">
-        <div>
-          <h1 className="text-xl font-semibold leading-[1.1] tracking-[-0.03em]">
-            Welcome,{" "}
-            <em className="font-source-serif font-normal">
-              {profile.name.split(" ")[0]}.
-            </em>
-          </h1>
-          <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-bp-muted">
-            <Calendar size={16} />
-            {status}
-          </p>
-        </div>
-        {stage === "before" && (
-          <>
-            <SmsNudge />
-            {steps.some(({ done }) => !done) && <NextStep steps={steps} />}
-          </>
-        )}
-        {stage === "during" && upNext && <UpNext session={upNext} now={now} />}
-        {stage === "after" ? (
-          <>
+      <div>
+        <h1 className="text-xl font-semibold leading-[1.1] tracking-[-0.03em] lg:text-[44px]">
+          Welcome,{" "}
+          <em className="font-source-serif font-normal">
+            {profile.name.split(" ")[0]}.
+          </em>
+        </h1>
+        <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-bp-muted">
+          <Calendar size={16} />
+          {status}
+        </p>
+      </div>
+      <div className="mt-6 flex flex-col gap-6 lg:mt-8 lg:grid lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-10">
+        <div className="flex flex-col gap-6 lg:gap-8">
+          {stage === "before" && (
+            <>
+              <SmsNudge />
+              {steps.some(({ done }) => !done) && <NextStep steps={steps} />}
+            </>
+          )}
+          {stage === "during" && upNext && (
+            <UpNext session={upNext} now={now} />
+          )}
+          {stage === "after" ? (
             <HomeRecap
               peopleMet={peopleMet}
               highlights={[
@@ -107,43 +109,41 @@ export default function BluePrint2027() {
                   : [`${collected.length} of ${STAMPS.length} stamps`]),
               ]}
             />
-            {!isPartner && (
-              <HomeSection
-                title="Your stamp card"
-                link={{ page: "pass", label: "View pass" }}
-              >
-                <StampCard
-                  name={profile.name}
-                  collected={collected}
-                  boothCount={boothVisits.length}
-                />
-              </HomeSection>
-            )}
-          </>
-        ) : (
-          <>
-            {(chats.length > 0 || waitingCount > 0) && (
-              <HomeChats chats={chats} waitingCount={waitingCount} />
-            )}
-            <HomeLineup sessions={mySchedule} now={now} />
-          </>
-        )}
-        {tours.length > 0 && (
-          <HomeSection
-            title="Your office tour"
-            link={{ page: "tours", label: "Details" }}
-          >
-            <div className="flex flex-col gap-3">
-              {tours.map((tour) => (
-                <BookedTourCard
-                  key={tour.id}
-                  tour={tour}
-                  label={stage === "after" ? "YOU VISITED" : "YOU’RE BOOKED"}
-                />
-              ))}
-            </div>
-          </HomeSection>
-        )}
+          ) : (
+            <HomeChats chats={chats} waitingCount={waitingCount} />
+          )}
+        </div>
+        <div className="flex flex-col gap-6 lg:gap-8">
+          {stage !== "after" && <HomeLineup sessions={mySchedule} now={now} />}
+          {stage === "after" && !isPartner && (
+            <HomeSection
+              title="Your stamp card"
+              link={{ page: "pass", label: "View pass" }}
+            >
+              <StampCard
+                name={profile.name}
+                collected={collected}
+                boothCount={boothVisits.length}
+              />
+            </HomeSection>
+          )}
+          {tours.length > 0 && (
+            <HomeSection
+              title="Your office tour"
+              link={{ page: "tours", label: "Details" }}
+            >
+              <div className="flex flex-col gap-3">
+                {tours.map((tour) => (
+                  <BookedTourCard
+                    key={tour.id}
+                    tour={tour}
+                    label={stage === "after" ? "YOU VISITED" : "YOU’RE BOOKED"}
+                  />
+                ))}
+              </div>
+            </HomeSection>
+          )}
+        </div>
       </div>
     </BluePrintLayout>
   );

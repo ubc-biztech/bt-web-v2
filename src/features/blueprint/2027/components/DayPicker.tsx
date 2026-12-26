@@ -1,18 +1,24 @@
 import Image from "next/image";
+import { cn } from "@/lib/utils";
 import { DAYS } from "../schedule";
 
 export default function DayPicker({
   value,
   onChange,
+  className,
 }: {
   value: string;
   onChange: (date: string) => void;
+  className?: string;
 }) {
   return (
     <div
       role="group"
       aria-label="Day"
-      className="relative mt-5 flex before:absolute before:inset-x-[16.67%] before:top-[22px] before:border-t before:border-dashed before:border-bp-border-strong"
+      className={cn(
+        "relative mt-5 flex before:absolute before:inset-x-[16.67%] before:top-[22px] before:border-t before:border-dashed before:border-bp-border-strong",
+        className,
+      )}
     >
       {DAYS.map(({ date, label, name }, index) => {
         const active = date === value;

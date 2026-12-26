@@ -14,7 +14,8 @@ export default function BluePrintProfile2027() {
   const { data: profile } = useProfile();
   const backLink = { href: BLUEPRINT_2027_PATH, label: "Home" };
 
-  if (!profile) return <BluePrintLayout title="Profile" backLink={backLink} />;
+  if (!profile)
+    return <BluePrintLayout narrow title="Profile" backLink={backLink} />;
 
   const missing = [
     !profile.linkedin && "Add your LinkedIn",
@@ -25,7 +26,7 @@ export default function BluePrintProfile2027() {
   const progress = 100 - missing.length * 25;
 
   return (
-    <BluePrintLayout title="Profile" hideTitle backLink={backLink}>
+    <BluePrintLayout narrow title="Profile" hideTitle backLink={backLink}>
       <div className="flex flex-col gap-4">
         <div className="flex flex-col items-center gap-2 text-center">
           <PersonAvatar

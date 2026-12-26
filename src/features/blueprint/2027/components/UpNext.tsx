@@ -33,7 +33,7 @@ export default function UpNext({
       title={session.title}
       description={`${formatTime(session.startDate)}, ${session.location}`}
     >
-      <BluePrintButton asChild>
+      <BluePrintButton asChild className="lg:self-start">
         <Link href={`${BLUEPRINT_2027_PATH}/${page}`}>
           {label}
           <ArrowUpRight size={16} />

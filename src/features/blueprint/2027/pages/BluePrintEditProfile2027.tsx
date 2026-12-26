@@ -14,6 +14,7 @@ export default function BluePrintEditProfile2027() {
 
   return (
     <BluePrintLayout
+      narrow
       title="Edit profile"
       backLink={{ href: profilePath, label: "Profile" }}
     >
