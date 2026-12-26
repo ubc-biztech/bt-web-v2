@@ -35,6 +35,7 @@ export default function BluePrintLayout({
   backLink,
   hideTitle,
   narrow,
+  immersive,
   action,
   children,
 }: {
@@ -43,6 +44,7 @@ export default function BluePrintLayout({
   backLink?: { href: string; label: string };
   hideTitle?: boolean;
   narrow?: boolean;
+  immersive?: boolean;
   action?: ReactNode;
   children?: ReactNode;
 }) {
@@ -72,39 +74,42 @@ export default function BluePrintLayout({
           href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@1,60,400&display=swap"
         />
       </Head>
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-bp-border bg-[#f9faff]">
-        <div className="mx-auto flex h-14 max-w-md items-center gap-3 pl-5 pr-4 md:max-w-2xl lg:h-16 lg:max-w-6xl 2xl:max-w-[1440px] lg:px-8">
-          {hasPass && (
-            <Link
-              href={`${BLUEPRINT_2027_PATH}/pass`}
-              className="flex items-center gap-2 rounded-lg border border-bp-border-strong bg-white/60 px-3 py-2 text-xs font-semibold leading-[1.35] tracking-[-0.01em] text-bp-accent"
-            >
-              <QrCode size={16} strokeWidth={1.75} absoluteStrokeWidth />
-              My pass
-            </Link>
-          )}
-          <Link
-            href={`${BLUEPRINT_2027_PATH}/notifications`}
-            aria-label={hasUnread ? "Unread notifications" : "Notifications"}
-            className="relative ml-auto flex size-9 items-center justify-center text-bp-muted"
-          >
-            <Bell size={20} strokeWidth={1.75} absoluteStrokeWidth />
-            {hasUnread && (
-              <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-bp-error" />
+      {!immersive && (
+        <header className="fixed inset-x-0 top-0 z-40 border-b border-bp-border bg-[#f9faff]">
+          <div className="mx-auto flex h-14 max-w-md items-center gap-3 pl-5 pr-4 md:max-w-2xl lg:h-16 lg:max-w-6xl 2xl:max-w-[1440px] lg:px-8">
+            {hasPass && (
+              <Link
+                href={`${BLUEPRINT_2027_PATH}/pass`}
+                className="flex items-center gap-2 rounded-lg border border-bp-border-strong bg-white/60 px-3 py-2 text-xs font-semibold leading-[1.35] tracking-[-0.01em] text-bp-accent"
+              >
+                <QrCode size={16} strokeWidth={1.75} absoluteStrokeWidth />
+                My pass
+              </Link>
             )}
-          </Link>
-          <Link href={`${BLUEPRINT_2027_PATH}/profile`} aria-label="Profile">
-            <PersonAvatar
-              name={profile?.name ?? ""}
-              className="size-8 bg-bp-accent-soft text-bp-accent"
-            />
-          </Link>
-        </div>
-      </header>
+            <Link
+              href={`${BLUEPRINT_2027_PATH}/notifications`}
+              aria-label={hasUnread ? "Unread notifications" : "Notifications"}
+              className="relative ml-auto flex size-9 items-center justify-center text-bp-muted"
+            >
+              <Bell size={20} strokeWidth={1.75} absoluteStrokeWidth />
+              {hasUnread && (
+                <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-bp-error" />
+              )}
+            </Link>
+            <Link href={`${BLUEPRINT_2027_PATH}/profile`} aria-label="Profile">
+              <PersonAvatar
+                name={profile?.name ?? ""}
+                className="size-8 bg-bp-accent-soft text-bp-accent"
+              />
+            </Link>
+          </div>
+        </header>
+      )}
       <main
         className={cn(
           "mx-auto max-w-md px-5 pb-32 pt-20 md:max-w-2xl lg:px-8 lg:pb-16 lg:pt-[104px]",
           !narrow && "lg:max-w-6xl 2xl:max-w-[1440px]",
+          immersive && "pt-10 lg:pt-14",
         )}
       >
         {backLink && (
@@ -131,22 +136,24 @@ export default function BluePrintLayout({
         )}
         {children}
       </main>
-      <nav
-        aria-label="BluePrint navigation"
-        className="fixed inset-x-2.5 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md rounded-[32px] border border-white bg-white px-[5px] py-1.5 shadow-[0_8px_24px_rgba(13,26,51,0.1)] lg:bottom-auto lg:top-3 lg:w-fit lg:max-w-none lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
-      >
-        {visibleTabs.map(({ slug, label, icon: Icon }) => (
-          <Link
-            key={slug}
-            href={`${BLUEPRINT_2027_PATH}/${slug}`}
-            aria-current={slug === activeSlug ? "page" : undefined}
-            className="flex flex-1 flex-col items-center gap-[3px] whitespace-nowrap pb-[7px] pt-2 text-[12px] font-medium leading-[1.3] text-bp-muted aria-[current=page]:text-bp-accent lg:flex-none lg:flex-row lg:gap-2 lg:rounded-lg lg:px-3.5 lg:py-2 lg:text-xs lg:hover:bg-white/60 lg:aria-[current=page]:bg-bp-accent-soft lg:aria-[current=page]:font-semibold"
-          >
-            <Icon size={22} strokeWidth={1.75} absoluteStrokeWidth />
-            {label}
-          </Link>
-        ))}
-      </nav>
+      {!immersive && (
+        <nav
+          aria-label="BluePrint navigation"
+          className="fixed inset-x-2.5 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md rounded-[32px] border border-white bg-white px-[5px] py-1.5 shadow-[0_8px_24px_rgba(13,26,51,0.1)] lg:bottom-auto lg:top-3 lg:w-fit lg:max-w-none lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+        >
+          {visibleTabs.map(({ slug, label, icon: Icon }) => (
+            <Link
+              key={slug}
+              href={`${BLUEPRINT_2027_PATH}/${slug}`}
+              aria-current={slug === activeSlug ? "page" : undefined}
+              className="flex flex-1 flex-col items-center gap-[3px] whitespace-nowrap pb-[7px] pt-2 text-[12px] font-medium leading-[1.3] text-bp-muted aria-[current=page]:text-bp-accent lg:flex-none lg:flex-row lg:gap-2 lg:rounded-lg lg:px-3.5 lg:py-2 lg:text-xs lg:hover:bg-white/60 lg:aria-[current=page]:bg-bp-accent-soft lg:aria-[current=page]:font-semibold"
+            >
+              <Icon size={22} strokeWidth={1.75} absoluteStrokeWidth />
+              {label}
+            </Link>
+          ))}
+        </nav>
+      )}
       <BluePrintToaster />
     </div>
   );

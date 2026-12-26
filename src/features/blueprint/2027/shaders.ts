@@ -41,7 +41,8 @@ void main() {
 }
 `;
 
-export const nightShader = `${helpers}
+const createNightShader = (zoom: string) => `${helpers}
+#define ZOOM ${zoom}
 float stars(vec2 p, float scale, float threshold) {
   vec2 cell = floor(p * scale);
   float seed = hash(cell);
@@ -66,7 +67,7 @@ vec3 stream(vec2 p, float offset, float density) {
 }
 
 void main() {
-  vec2 p = (gl_FragCoord.xy - 0.5 * uResolution) / uResolution.y;
+  vec2 p = (gl_FragCoord.xy - 0.5 * uResolution) / uResolution.y * ZOOM;
   vec2 drift = uPointer * 0.04;
   float haze = noise(p * 1.7 + uTime * 0.05) * noise(p * 2.6 - uTime * 0.04);
 
@@ -83,3 +84,7 @@ void main() {
   gl_FragColor = vec4(color, 1.0);
 }
 `;
+
+export const nightShader = createNightShader("1.0");
+
+export const fullscreenNightShader = createNightShader("2.2");

@@ -1,10 +1,9 @@
 import { useForm } from "react-hook-form";
-import {
-  AREAS_OF_EXPERTISE,
-  DIETARY_OPTIONS,
-} from "@/features/registrationForms/blueprint-2027/Definition";
+import { DIETARY_OPTIONS } from "@/features/registrationForms/blueprint-2027/Definition";
 import type { Profile } from "../data/profile";
 import BluePrintButton from "./BluePrintButton";
+import InterestPicker from "./InterestPicker";
+import PrivacySwitches from "./PrivacySwitches";
 import ProfileField, { fieldClassName } from "./ProfileField";
 import ProfileSwitch from "./ProfileSwitch";
 import ResumeField from "./ResumeField";
@@ -18,13 +17,14 @@ export default function ProfileForm({
   profile: Profile;
   onSave: (profile: Profile) => void;
 }) {
+  const form = useForm<Profile>({ defaultValues: profile });
   const {
     register,
     handleSubmit,
     watch,
     setValue,
     formState: { errors },
-  } = useForm<Profile>({ defaultValues: profile });
+  } = form;
   const resume = watch("resume");
 
   return (
@@ -82,35 +82,7 @@ export default function ProfileForm({
           className={fieldClassName}
         />
       </ProfileField>
-      <fieldset>
-        <legend className="text-xs font-medium">
-          Areas of interest<span className="text-bp-accent"> *</span>
-        </legend>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {AREAS_OF_EXPERTISE.map((interest) => (
-            <label
-              key={interest}
-              className="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium text-bp-muted focus-within:ring-1 focus-within:ring-bp-accent has-[:checked]:bg-bp-accent-soft has-[:checked]:font-semibold has-[:checked]:text-bp-accent"
-            >
-              <input
-                {...register("interests", {
-                  validate: (interests) =>
-                    interests.length > 0 || "Pick at least one interest",
-                })}
-                type="checkbox"
-                value={interest}
-                className="sr-only"
-              />
-              {interest}
-            </label>
-          ))}
-        </div>
-        {errors.interests && (
-          <p role="alert" className="mt-2 text-[12px] text-bp-error">
-            {errors.interests.message}
-          </p>
-        )}
-      </fieldset>
+      <InterestPicker label="Areas of interest" form={form} />
       <ResumeField
         value={resume}
         onChange={(fileName) => {
@@ -156,23 +128,7 @@ export default function ProfileForm({
         label="Get important SMS updates"
         hint="Only for things like room changes or your tour starting soon."
       />
-      <h2 className="border-t border-bp-border pt-5 text-sm font-semibold">
-        What others can see
-      </h2>
-      <ProfileSwitch
-        {...register("visible")}
-        label="Make my profile visible in People"
-      />
-      <ProfileSwitch
-        {...register("shareResume")}
-        disabled={!resume}
-        label="Allow partners to see my resume"
-        hint={resume ? undefined : "Add a resume first."}
-      />
-      <ProfileSwitch
-        {...register("openToChats")}
-        label="Open to coffee chats"
-      />
+      <PrivacySwitches resumeHint="Add a resume first." form={form} />
       <BluePrintButton type="submit">Save changes</BluePrintButton>
     </form>
   );
