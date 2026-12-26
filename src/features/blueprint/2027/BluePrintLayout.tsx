@@ -60,13 +60,13 @@ export default function BluePrintLayout({
     <div
       className={cn(
         BLUEPRINT_2027_THEME,
-        "relative isolate min-h-screen bg-[#f1f4ff]",
+        "relative isolate min-h-screen bg-[#f9faff]",
       )}
     >
       <ShaderCanvas shader={daylightShader} className="fixed inset-0 -z-10" />
       <Head>
         <title>{`${title} | BluePrint 2027`}</title>
-        <meta name="theme-color" content="#f1f4ff" key="theme-color" />
+        <meta name="theme-color" content="#f9faff" key="theme-color" />
         <link
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@1,60,400&display=swap"
