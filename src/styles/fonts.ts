@@ -7,3 +7,11 @@ export const bricolageGrotesque = localFont({
   display: "swap",
   preload: false,
 });
+
+export const schibstedGrotesk = localFont({
+  src: "../assets/fonts/schibsted-grotesk.woff2",
+  variable: "--font-schibsted",
+  weight: "400 700",
+  display: "swap",
+  preload: false,
+});

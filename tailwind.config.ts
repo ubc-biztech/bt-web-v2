@@ -22,6 +22,7 @@ const config: Config = {
       sans: ["var(--font-urbanist)", ...fontFamily.sans],
       redhat: ["Red Hat Mono", "monospace"],
       bricolage: ["var(--font-bricolage)", ...fontFamily.sans],
+      schibsted: ["var(--font-schibsted)", ...fontFamily.sans],
       instrument: ["var(--font-instrument)", ...fontFamily.serif],
       // Matches the stack the HelloHacks step stylesheets declare, so the
       // Tailwind-only steps render in SF Pro alongside them.
@@ -63,6 +64,14 @@ const config: Config = {
         "product-heading": ["var(--font-product-heading)", "sans-serif"],
       },
       colors: {
+        bp: {
+          ink: "#0c1322",
+          muted: "#343d55",
+          accent: "#1447e6",
+          "accent-soft": "#dbeafe",
+          border: "#e1e6ef",
+          "border-strong": "#c8cfdd",
+        },
         "product-ink": "#081440",
         "product-muted": "#5e6685",
         "product-primary": "#6150b8",
