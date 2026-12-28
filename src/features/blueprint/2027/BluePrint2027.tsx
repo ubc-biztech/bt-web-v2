@@ -1,18 +1,21 @@
 import { useEffect } from "react";
 import { useRouter } from "next/router";
-import { Calendar } from "lucide-react";
+import { cn } from "@/lib/utils";
 import BluePrintLayout from "./BluePrintLayout";
 import BookedTourCard from "./components/BookedTourCard";
+import FinishedSteps from "./components/FinishedSteps";
 import HomeChats from "./components/HomeChats";
+import HomeHero from "./components/HomeHero";
 import HomeLineup from "./components/HomeLineup";
 import HomeRecap from "./components/HomeRecap";
 import HomeSection from "./components/HomeSection";
 import NextStep from "./components/NextStep";
 import NoPassHome from "./components/NoPassHome";
+import PersonIdentity from "./components/PersonIdentity";
 import SmsNudge from "./components/SmsNudge";
 import StampCard from "./components/StampCard";
 import UpNext from "./components/UpNext";
-import { BLUEPRINT_2027_PATH } from "./constants";
+import { BLUEPRINT_2027_PATH, DESKTOP_PANEL } from "./constants";
 import {
   getCurrentDay,
   getDaysUntilEvent,
@@ -80,6 +83,7 @@ export default function BluePrint2027() {
   const day = getCurrentDay(now);
   const daysLeft = getDaysUntilEvent(now);
   const upNext = getUpNext(now, mySchedule);
+  const finishedSteps = steps.filter(({ done }) => done);
   const peopleMet = chats.filter(({ met }) => met);
   const tours = isPartner || waitingForTours ? [] : bookedTours;
   const status = {
@@ -90,45 +94,60 @@ export default function BluePrint2027() {
 
   return (
     <BluePrintLayout title="Home" hideTitle>
-      <div>
-        <h1 className="text-xl font-semibold leading-[1.1] tracking-[-0.03em] lg:text-[36px]">
-          Welcome,{" "}
-          <em className="font-source-serif font-normal">
-            {profile.name.split(" ")[0]}.
-          </em>
-        </h1>
-        <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-bp-muted">
-          <Calendar size={16} />
-          {status}
-        </p>
-      </div>
-      <div className="mt-6 flex flex-col gap-6 lg:mt-8 lg:gap-8 xl:grid xl:grid-cols-[3fr_2fr] xl:items-start xl:gap-10">
-        <div className="flex flex-col gap-6 lg:gap-8">
-          {stage === "before" && (
-            <>
-              <SmsNudge />
-              {steps.some(({ done }) => !done) && <NextStep steps={steps} />}
-            </>
-          )}
-          {stage === "during" && upNext && (
-            <UpNext session={upNext} now={now} />
-          )}
-          {stage === "after" ? (
-            <HomeRecap
-              peopleMet={peopleMet}
-              highlights={[
-                `${peopleMet.length} coffee ${peopleMet.length === 1 ? "chat" : "chats"}`,
-                ...(isPartner
-                  ? []
-                  : [`${collected.length} of ${STAMPS.length} stamps`]),
-              ]}
-            />
-          ) : (
+      <HomeHero name={profile.name.split(" ")[0]} status={status}>
+        {stage === "before" && <NextStep steps={steps} />}
+        {stage === "during" && upNext && <UpNext session={upNext} now={now} />}
+        {stage === "after" && (
+          <HomeRecap
+            highlights={[
+              `${peopleMet.length} coffee ${peopleMet.length === 1 ? "chat" : "chats"}`,
+              ...(isPartner
+                ? []
+                : [`${collected.length} of ${STAMPS.length} stamps`]),
+            ]}
+          />
+        )}
+      </HomeHero>
+      <div className="mt-6 flex flex-col gap-6 lg:mt-8 lg:gap-8">
+        <div className="flex flex-col gap-6 lg:order-last lg:flex-row lg:gap-8 lg:[&>*]:flex-1">
+          <div className="flex flex-col gap-6 empty:hidden lg:order-last">
+            {stage === "before" && <SmsNudge />}
+            {stage === "before" && finishedSteps.length > 0 && (
+              <FinishedSteps steps={finishedSteps} />
+            )}
+            {tours.length > 0 && (
+              <HomeSection
+                title="Your office tour"
+                link={{ page: "tours", label: "Details" }}
+              >
+                <div className="flex flex-col gap-3">
+                  {tours.map((tour) => (
+                    <BookedTourCard
+                      key={tour.id}
+                      tour={tour}
+                      label={
+                        stage === "after" ? "YOU VISITED" : "YOU’RE BOOKED"
+                      }
+                    />
+                  ))}
+                </div>
+              </HomeSection>
+            )}
+          </div>
+          {stage !== "after" && (
             <HomeChats chats={chats} waitingCount={waitingCount} />
           )}
-        </div>
-        <div className="flex flex-col gap-6 lg:gap-8">
-          {stage !== "after" && <HomeLineup sessions={mySchedule} now={now} />}
+          {stage === "after" && peopleMet.length > 0 && (
+            <HomeSection title="People you met">
+              <ul className={cn("divide-y divide-bp-border", DESKTOP_PANEL)}>
+                {peopleMet.map(({ id, name, subtitle }) => (
+                  <li key={id} className="py-3">
+                    <PersonIdentity name={name} subtitle={subtitle} />
+                  </li>
+                ))}
+              </ul>
+            </HomeSection>
+          )}
           {stage === "after" && !isPartner && (
             <HomeSection
               title="Your stamp card"
@@ -141,23 +160,8 @@ export default function BluePrint2027() {
               />
             </HomeSection>
           )}
-          {tours.length > 0 && (
-            <HomeSection
-              title="Your office tour"
-              link={{ page: "tours", label: "Details" }}
-            >
-              <div className="flex flex-col gap-3">
-                {tours.map((tour) => (
-                  <BookedTourCard
-                    key={tour.id}
-                    tour={tour}
-                    label={stage === "after" ? "YOU VISITED" : "YOU’RE BOOKED"}
-                  />
-                ))}
-              </div>
-            </HomeSection>
-          )}
         </div>
+        {stage !== "after" && <HomeLineup sessions={mySchedule} now={now} />}
       </div>
     </BluePrintLayout>
   );

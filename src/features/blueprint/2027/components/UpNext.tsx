@@ -4,7 +4,7 @@ import { BLUEPRINT_2027_PATH } from "../constants";
 import type { ScheduleSession } from "../schedule";
 import { formatTime } from "../time";
 import BluePrintButton from "./BluePrintButton";
-import HeroCard from "./HeroCard";
+import HeroAction from "./HeroAction";
 
 const actions = {
   chat: { label: "View chat", page: "chats" },
@@ -24,7 +24,7 @@ export default function UpNext({
   const { label, page } = actions[session.type];
 
   return (
-    <HeroCard
+    <HeroAction
       label={
         minutes < 60
           ? `Up next in ${minutes} min`
@@ -39,6 +39,6 @@ export default function UpNext({
           <ArrowUpRight size={16} />
         </Link>
       </BluePrintButton>
-    </HeroCard>
+    </HeroAction>
   );
 }

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import BluePrintLayout from "../BluePrintLayout";
 import DayPicker from "../components/DayPicker";
@@ -112,15 +111,13 @@ export default function BluePrintSchedule2027() {
               <h2 className="text-md font-semibold leading-tight tracking-[-0.02em]">
                 Day {index + 1}: {title}
               </h2>
-              <p className="mt-1 text-xs text-bp-muted">{label}</p>
-              {tab === "My schedule" &&
-                waitingForTours &&
-                name === "Takeoff" && (
-                  <p className="mt-5 flex items-center gap-3 rounded-xl bg-bp-accent-wash p-3.5 text-xs leading-[1.45]">
-                    <Building2 size={16} className="shrink-0 text-bp-accent" />
-                    Your office tour shows up here once results are out.
-                  </p>
-                )}
+              <p className="mt-1 text-xs text-bp-muted">
+                {label}
+                {tab === "My schedule" &&
+                  waitingForTours &&
+                  name === "Takeoff" &&
+                  ", tour added after results"}
+              </p>
               {view === "Calendar" ? (
                 <ScheduleCalendar
                   date={date}
