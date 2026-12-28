@@ -3,10 +3,12 @@ import { cn } from "@/lib/utils";
 import BluePrintLayout from "../BluePrintLayout";
 import DayPicker from "../components/DayPicker";
 import ExportScheduleButton from "../components/ExportScheduleButton";
+import GoogleCalendarButton from "../components/GoogleCalendarButton";
 import ScheduleAgenda from "../components/ScheduleAgenda";
 import ScheduleCalendar from "../components/ScheduleCalendar";
 import { showUndoToast } from "../components/showUndoToast";
 import UnderlineTabs from "../components/UnderlineTabs";
+import { GOOGLE_CLIENT_ID } from "../google-calendar";
 import { getCurrentDay } from "../home";
 import { useNow } from "../queries/preview";
 import { useMySchedule } from "../queries/schedule";
@@ -40,6 +42,7 @@ export default function BluePrintSchedule2027() {
 
   const { program, mySchedule, waitingForTours } = schedule;
 
+  const added = mySchedule.filter(({ status }) => status === "added");
   const day = selectedDay ?? getCurrentDay(now);
   const sessions = tab === "My schedule" ? mySchedule : program;
 
@@ -69,9 +72,10 @@ export default function BluePrintSchedule2027() {
     <BluePrintLayout
       title="Schedule"
       action={
-        <ExportScheduleButton
-          sessions={mySchedule.filter(({ status }) => status === "added")}
-        />
+        <div className="flex items-center gap-4">
+          {GOOGLE_CLIENT_ID && <GoogleCalendarButton sessions={added} />}
+          <ExportScheduleButton sessions={added} />
+        </div>
       }
     >
       <UnderlineTabs
