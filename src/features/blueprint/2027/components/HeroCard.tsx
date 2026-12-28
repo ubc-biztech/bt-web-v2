@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
-import { nightShader } from "../shaders";
-import ShaderCanvas from "./ShaderCanvas";
+import Galaxy from "./Galaxy";
 
 export default function HeroCard({
   label,
@@ -15,8 +14,8 @@ export default function HeroCard({
   children: ReactNode;
 }) {
   return (
-    <section className="relative isolate flex flex-col overflow-hidden rounded-[20px] bg-[#03040a] p-[22px] text-white lg:p-8">
-      <ShaderCanvas shader={nightShader} className="absolute inset-0 -z-10" />
+    <section className="relative isolate flex flex-col overflow-hidden rounded-[20px] bg-black p-[22px] text-white lg:p-8">
+      <Galaxy />
       <p className="flex items-center gap-2 text-[12px] font-medium">
         <Image
           src="/assets/2027/blueprint/star-active.svg"

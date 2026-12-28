@@ -56,12 +56,21 @@ async function createFace(
 
   const context = canvas.getContext("2d")!;
   context.scale(PIXEL_RATIO, PIXEL_RATIO);
-  const [logo] = await Promise.all([
+  const [logo, galaxy] = await Promise.all([
     loadImage(`${ASSETS}/biztech-logo.svg`),
+    loadImage(`${ASSETS}/galaxy.webp`),
     document.fonts.load('italic 24px "Source Serif 4"'),
     document.fonts.ready,
   ]);
 
+  context.drawImage(galaxy, 0, -76, TICKET.width, TICKET.width * 1.25);
+  context.drawImage(
+    galaxy,
+    0,
+    TICKET.height - TICKET.width * 1.25,
+    TICKET.width,
+    TICKET.width * 1.25,
+  );
   context.drawImage(logo, 22, 36, 84, 13);
   drawText(context, "BluePrint", 22, 88, {
     size: 21,

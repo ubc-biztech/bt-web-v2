@@ -15,7 +15,6 @@ import {
   Vector2,
   WebGLRenderer,
 } from "three";
-import { nightShader } from "./shaders";
 import { TICKET } from "./ticket-faces";
 
 const UNIT = 100;
@@ -34,23 +33,12 @@ const fragmentShader = `
 varying vec2 vUv;
 uniform sampler2D uFace;
 uniform vec2 uTilt;
-${nightShader
-  .replace("void main()", "void night()")
-  .replaceAll(
-    "gl_FragCoord.xy",
-    `(vUv * vec2(${TICKET.width}.0, ${TICKET.height}.0) - vec2(0.0, ${TICKET.height - TICKET.header}.0))`,
-  )
-  .replaceAll("gl_FragCoord.x", `(vUv.x * ${TICKET.width}.0)`)}
 void main() {
-  night();
-  vec4 face = texture2D(uFace, vUv);
-  float hue = vUv.x * 0.9 + vUv.y * 0.7 + uTilt.x * 1.4 + uTilt.y;
-  vec3 rainbow = 0.5 + 0.5 * cos(6.2832 * (hue + vec3(0.0, 0.33, 0.67)));
+  vec3 face = texture2D(uFace, vUv).rgb;
   float glare = (vUv.x + vUv.y * 0.5 - 0.75 - uTilt.x * 2.2) * 3.0;
-  float band = exp(-glare * glare);
-  vec3 foil = gl_FragColor.rgb + rainbow * (0.08 + band * 0.4);
-  vec3 paper = face.rgb - (1.0 - rainbow) * band * 0.1;
-  gl_FragColor = vec4(mix(foil, paper, face.a), 1.0);
+  float paper = step(${(TICKET.footer / TICKET.height).toFixed(3)}, vUv.y) * step(vUv.y, ${(1 - TICKET.header / TICKET.height).toFixed(3)});
+  float shine = exp(-glare * glare) * (1.0 - paper);
+  gl_FragColor = vec4(face + vec3(0.08, 0.28, 0.90) * shine * 0.45, 1.0);
 }
 `;
 
@@ -108,7 +96,6 @@ export function createTicket(
   ticket.add(body);
 
   const faceGeometry = new ShapeGeometry(shape, 24);
-  const time = { value: 0 };
   const materials = faces.map((face, index) => {
     const texture = new CanvasTexture(face);
     texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -118,9 +105,6 @@ export function createTicket(
       uniforms: {
         uFace: { value: texture },
         uTilt: { value: new Vector2() },
-        uResolution: { value: new Vector2(TICKET.width, TICKET.header) },
-        uPointer: { value: new Vector2() },
-        uTime: time,
       },
     });
     const mesh = new Mesh(faceGeometry, material);
@@ -143,7 +127,6 @@ export function createTicket(
   const render = (now: number) => {
     const delta = Math.min((now - previous) / 1000, 1 / 30);
     previous = now;
-    time.value = now / 1000 + 20;
 
     const target = dragStart ? dragAngle : halfTurns * Math.PI;
     velocity += ((target - angle) * 70 - velocity * 11) * delta;

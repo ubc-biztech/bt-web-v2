@@ -2,8 +2,7 @@ import { Clock, MapPin } from "lucide-react";
 import type { Tour } from "../data/tours";
 import { formatTimeRange } from "../time";
 import CompanyLogo from "./CompanyLogo";
-import { nightShader } from "../shaders";
-import ShaderCanvas from "./ShaderCanvas";
+import Galaxy from "./Galaxy";
 
 export default function BookedTourCard({
   tour,
@@ -13,8 +12,8 @@ export default function BookedTourCard({
   label: string;
 }) {
   return (
-    <article className="relative isolate flex flex-col gap-3.5 overflow-hidden rounded-[20px] bg-[#03040a] p-5 text-white">
-      <ShaderCanvas shader={nightShader} className="absolute inset-0 -z-10" />
+    <article className="relative isolate flex flex-col gap-3.5 overflow-hidden rounded-[20px] bg-black p-5 text-white">
+      <Galaxy />
       <div className="flex items-center gap-3">
         <CompanyLogo
           company={tour.company}

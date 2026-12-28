@@ -1,7 +1,6 @@
 import { RegistrationLogoCloud } from "@/features/registrationForms/blueprint-2027/components/RegistrationLogoCloud";
-import { fullscreenNightShader } from "../shaders";
 import BluePrintButton from "./BluePrintButton";
-import ShaderCanvas from "./ShaderCanvas";
+import Galaxy from "./Galaxy";
 
 export default function OnboardingWelcome({
   onStart,
@@ -11,11 +10,8 @@ export default function OnboardingWelcome({
   onSkip: () => void;
 }) {
   return (
-    <section className="fixed inset-0 isolate z-50 flex flex-col items-center justify-center overflow-hidden bg-[#03040a] px-6 text-center text-white">
-      <ShaderCanvas
-        shader={fullscreenNightShader}
-        className="absolute inset-0 -z-10"
-      />
+    <section className="fixed inset-0 isolate z-50 flex flex-col items-center justify-center overflow-hidden bg-black px-6 text-center text-white">
+      <Galaxy className="bg-center" />
       <button
         type="button"
         onClick={onSkip}
