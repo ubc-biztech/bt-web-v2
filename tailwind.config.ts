@@ -177,6 +177,9 @@ const config: Config = {
         sm: "calc(var(--radius) - 4px)",
       },
       keyframes: {
+        "galaxy-drift": {
+          to: { transform: "scale(1.15) translate(-2%, 2%) rotate(2deg)" },
+        },
         "accordion-down": {
           from: { height: "0" },
           to: { height: "var(--radix-accordion-content-height)" },
@@ -199,6 +202,7 @@ const config: Config = {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         gradient: "nameGradient 4s ease-in-out infinite",
+        "galaxy-drift": "galaxy-drift 16s ease-in-out infinite alternate",
         rings: "rings 2s ease-in-out infinite alternate",
       },
       backgroundSize: {
