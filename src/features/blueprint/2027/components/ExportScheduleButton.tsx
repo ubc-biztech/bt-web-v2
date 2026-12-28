@@ -1,4 +1,4 @@
-import { CalendarPlus } from "lucide-react";
+import { Download } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import { createCalendarFile } from "../calendar";
 import { downloadFile } from "../downloadFile";
@@ -28,7 +28,7 @@ export default function ExportScheduleButton({
       onClick={download}
       className="flex items-center gap-1.5 text-xs font-semibold leading-[1.35] tracking-[-0.01em] text-bp-accent"
     >
-      <CalendarPlus size={16} />
+      <Download size={16} />
       Export
     </button>
   );
