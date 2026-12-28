@@ -37,7 +37,6 @@ export default function BluePrintNotifications2027() {
 
   return (
     <BluePrintLayout
-      narrow
       title="Notifications"
       backLink={{ href: BLUEPRINT_2027_PATH, label: "Home" }}
     >

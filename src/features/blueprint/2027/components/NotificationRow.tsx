@@ -47,7 +47,7 @@ export default function NotificationRow({
         >
           <Icon size={18} />
         </span>
-        <div>
+        <div className="flex-1">
           <p
             className={cn(
               "text-[12px] font-medium uppercase",
@@ -62,8 +62,11 @@ export default function NotificationRow({
           <p className="mt-0.5 text-xs leading-[1.45] text-bp-muted">
             {description}
           </p>
-          <p className="mt-1 text-[12px] text-bp-subtle">{sent}</p>
+          <p className="mt-1 text-[12px] text-bp-subtle lg:hidden">{sent}</p>
         </div>
+        <p className="hidden self-center text-[12px] text-bp-subtle lg:block">
+          {sent}
+        </p>
       </Link>
     </li>
   );

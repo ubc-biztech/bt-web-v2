@@ -6,6 +6,7 @@ import BluePrintLayout from "../BluePrintLayout";
 import BluePrintButton from "../components/BluePrintButton";
 import QrPass from "../components/QrPass";
 import StampCard from "../components/StampCard";
+import StampMap from "../components/StampMap";
 import Ticket3D from "../components/Ticket3D";
 import { BLUEPRINT_2027_PATH } from "../constants";
 import { useIsPartner } from "../queries/partner";
@@ -55,18 +56,28 @@ export default function BluePrintPass2027() {
             )}
           </Ticket3D>
         </div>
-        <div className="mt-4 flex flex-col gap-4 lg:mt-2 lg:max-w-md">
+        <div className="mt-4 flex flex-col gap-4 lg:mt-2">
           {!isPartner && (
-            <BluePrintButton
-              variant="outline"
-              onClick={() => setShowStamps(!showStamps)}
-            >
-              <RotateCcw size={16} />
-              {showStamps ? "Back to QR" : "See stamps"}
-            </BluePrintButton>
-          )}
-          {stampsVisible ? (
             <>
+              <BluePrintButton
+                variant="outline"
+                onClick={() => setShowStamps(!showStamps)}
+              >
+                <RotateCcw size={16} />
+                {showStamps ? "Back to QR" : "See stamps"}
+              </BluePrintButton>
+              <section className="hidden rounded-2xl border border-bp-border bg-white py-5 lg:block">
+                <h2 className="mb-3 flex justify-between px-6 text-sm font-semibold">
+                  Stamp card
+                  <span className="text-xs text-bp-accent">
+                    {collected.length} of {STAMPS.length} collected
+                  </span>
+                </h2>
+                <StampMap
+                  collected={collected}
+                  boothCount={boothVisits.length}
+                />
+              </section>
               <div className="flex items-center gap-3 rounded-xl bg-bp-accent-wash p-3.5">
                 <Ticket size={20} className="shrink-0 text-bp-accent" />
                 <div>
@@ -82,10 +93,6 @@ export default function BluePrintPass2027() {
                   </p>
                 </div>
               </div>
-              <PassTip>
-                Staff scan your QR at check-ins and tours. At booths, you scan
-                the booth’s code.
-              </PassTip>
               <BluePrintButton asChild>
                 <Link href={`${BLUEPRINT_2027_PATH}/pass/scan`}>
                   <QrCode size={16} />
@@ -93,20 +100,15 @@ export default function BluePrintPass2027() {
                 </Link>
               </BluePrintButton>
             </>
-          ) : (
-            <PassTip>Turn your brightness up at check-in.</PassTip>
           )}
+          <p className="flex items-center gap-2 text-xs leading-[1.45] text-bp-muted">
+            <Info size={16} className="shrink-0" />
+            {stampsVisible
+              ? "Staff scan your QR at check-ins and tours. At booths, you scan the booth’s code."
+              : "Turn your brightness up at check-in."}
+          </p>
         </div>
       </div>
     </BluePrintLayout>
-  );
-}
-
-function PassTip({ children }: { children: string }) {
-  return (
-    <p className="flex items-center gap-2 text-xs leading-[1.45] text-bp-muted">
-      <Info size={16} className="shrink-0" />
-      {children}
-    </p>
   );
 }
