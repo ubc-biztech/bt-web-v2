@@ -5,6 +5,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
 import BluePrintButton from "../components/BluePrintButton";
+import ImportProgram from "../components/ImportProgram";
 import SegmentedTabs from "../components/SegmentedTabs";
 import SessionForm from "../components/SessionForm";
 import SheetContent from "../components/SheetContent";
@@ -13,17 +14,12 @@ import { EXEC_2027_PATH } from "../constants";
 import type { Session } from "../data/sessions";
 import { downloadCsv } from "../downloadFile";
 import ExecLayout from "../ExecLayout";
+import { PROGRAM_COLUMNS, SESSION_TYPES, toProgramRow } from "../program-csv";
 import { useSaveSessions, useSessions } from "../queries/sessions";
 import { useTours } from "../queries/tours";
 import { DAYS } from "../schedule";
 import { formatTimeRange } from "../time";
 
-const TYPES = {
-  core: "Everyone",
-  optional: "Optional",
-  tour: "Office tour",
-  chat: "Coffee chat",
-};
 const TOUR_DAY = DAYS[1].date;
 
 export default function ExecProgram2027() {
@@ -73,14 +69,10 @@ export default function ExecProgram2027() {
 
   const exportProgram = () => {
     downloadCsv("blueprint-2027-program.csv", [
-      ["Title", "Type", "Day", "Time", "Location"],
-      ...shown.map((item) => [
-        item.title,
-        TYPES[item.type],
-        getDayLabel(item.day),
-        formatTimeRange(item),
-        item.location,
-      ]),
+      PROGRAM_COLUMNS,
+      ...shown.map((item) =>
+        toProgramRow({ ...item.session, ...item, day: getDayLabel(item.day) }),
+      ),
     ]);
     toast({ title: "Program downloaded" });
   };
@@ -110,6 +102,7 @@ export default function ExecProgram2027() {
       {...header}
       actions={
         <>
+          <ImportProgram sessions={sessions} onSave={saveSessions} />
           <BluePrintButton variant="secondary" onClick={exportProgram}>
             <Download size={16} />
             Export CSV
@@ -138,9 +131,9 @@ export default function ExecProgram2027() {
           className="rounded-[10px] border border-bp-border bg-white px-3.5 py-2 text-xs font-medium"
         >
           <option value="all">All event types</option>
-          <option value="core">{TYPES.core}</option>
-          <option value="optional">{TYPES.optional}</option>
-          <option value="tour">{TYPES.tour}</option>
+          <option value="core">{SESSION_TYPES.core}</option>
+          <option value="optional">{SESSION_TYPES.optional}</option>
+          <option value="tour">{SESSION_TYPES.tour}</option>
         </select>
         <label className="flex w-full items-center gap-2 rounded-[10px] border border-bp-border bg-white px-3.5 py-2 focus-within:ring-1 focus-within:ring-bp-accent sm:ml-auto sm:w-[280px]">
           <Search size={16} className="shrink-0 text-bp-muted" />
@@ -182,7 +175,7 @@ export default function ExecProgram2027() {
                           "bg-bp-accent-soft text-bp-accent",
                       )}
                     >
-                      {TYPES[item.type]}
+                      {SESSION_TYPES[item.type]}
                     </span>
                   </td>
                   <td className="px-6 py-3.5 font-medium leading-tight">
