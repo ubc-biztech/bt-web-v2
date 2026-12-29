@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: feat/blueprint-2027-google-calendar
+          ref: feat/blueprint-2027-sms-settings
 
       - uses: actions/setup-node@v4
         with:
