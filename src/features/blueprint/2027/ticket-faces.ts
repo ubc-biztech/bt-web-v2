@@ -1,5 +1,6 @@
 import QRCode from "qrcode";
 import { BOOTH_GOAL, type StampId, STAMPS } from "./stamps";
+import { getStickerSrc, type Sticker } from "./stickers";
 
 export const TICKET = { width: 360, height: 600, header: 128, footer: 60 };
 
@@ -140,7 +141,13 @@ export async function drawStampsFace(
     name,
     collected,
     boothCount,
-  }: { name: string; collected: StampId[]; boothCount: number },
+    stickers = [],
+  }: {
+    name: string;
+    collected: StampId[];
+    boothCount: number;
+    stickers?: Sticker[];
+  },
 ) {
   const [{ canvas, context }, path, ...stamps] = await Promise.all([
     createFace(container, `Stamp card for ${name}`, [
@@ -157,7 +164,7 @@ export async function drawStampsFace(
   STAMPS.forEach(({ id, label, x, y, size, rotate }, index) => {
     const done = collected.includes(id);
     context.save();
-    context.globalAlpha = done ? 1 : 0.22;
+    context.globalAlpha = done ? 1 : 0.5;
     context.translate(x + 50, y + size / 2);
     context.rotate(done ? (rotate * Math.PI) / 180 : 0);
     context.drawImage(stamps[index], -size / 2, -size / 2, size, size);
@@ -180,6 +187,18 @@ export async function drawStampsFace(
         },
       );
     }
+  });
+  context.translate(-24, -172);
+
+  const stickerImages = await Promise.all(
+    stickers.map(({ type }) => loadImage(getStickerSrc(type))),
+  );
+  stickers.forEach(({ x, y, size, rotate }, index) => {
+    context.save();
+    context.translate(x * TICKET.width, y * TICKET.height);
+    context.rotate((rotate * Math.PI) / 180);
+    context.drawImage(stickerImages[index], -size / 2, -size / 2, size, size);
+    context.restore();
   });
   return canvas;
 }

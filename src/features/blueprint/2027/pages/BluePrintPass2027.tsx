@@ -1,28 +1,39 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { Info, QrCode, RotateCcw, Ticket } from "lucide-react";
+import { Info, QrCode, RotateCcw, Sticker, Ticket } from "lucide-react";
 import BluePrintLayout from "../BluePrintLayout";
 import BluePrintButton from "../components/BluePrintButton";
 import QrPass from "../components/QrPass";
 import StampCard from "../components/StampCard";
 import StampMap from "../components/StampMap";
+import StickerEditor from "../components/StickerEditor";
 import Ticket3D from "../components/Ticket3D";
 import { BLUEPRINT_2027_PATH } from "../constants";
 import { useIsPartner } from "../queries/partner";
 import { useProfile } from "../queries/profile";
 import { useBoothVisits, useCollectedStamps } from "../queries/stamps";
+import { useSaveStickers, useStickers } from "../queries/stickers";
 import { STAMPS } from "../stamps";
 
 export default function BluePrintPass2027() {
   const { query } = useRouter();
   const [showStamps, setShowStamps] = useState(query.side === "stamps");
+  const [decorating, setDecorating] = useState(false);
   const { data: profile } = useProfile();
+  const { data: stickers } = useStickers();
+  const { mutate: saveStickers } = useSaveStickers();
   const { data: boothVisits } = useBoothVisits();
   const isPartner = useIsPartner();
   const collected = useCollectedStamps();
 
-  if (!profile || !boothVisits || !collected || isPartner === undefined) {
+  if (
+    !profile ||
+    !boothVisits ||
+    !collected ||
+    !stickers ||
+    isPartner === undefined
+  ) {
     return <BluePrintLayout title="My pass" />;
   }
 
@@ -42,6 +53,7 @@ export default function BluePrintPass2027() {
             {...pass}
             collected={isPartner ? undefined : collected}
             boothCount={boothVisits.length}
+            stickers={stickers}
             showStamps={showStamps}
             onFlip={setShowStamps}
           >
@@ -50,6 +62,7 @@ export default function BluePrintPass2027() {
                 name={profile.name}
                 collected={collected}
                 boothCount={boothVisits.length}
+                stickers={stickers}
               />
             ) : (
               <QrPass {...pass} />
@@ -59,13 +72,35 @@ export default function BluePrintPass2027() {
         <div className="mt-4 flex flex-col gap-4 lg:mt-2">
           {!isPartner && (
             <>
-              <BluePrintButton
-                variant="outline"
-                onClick={() => setShowStamps(!showStamps)}
-              >
-                <RotateCcw size={16} />
-                {showStamps ? "Back to QR" : "See stamps"}
-              </BluePrintButton>
+              <div className="grid grid-cols-2 gap-2">
+                <BluePrintButton
+                  variant="outline"
+                  onClick={() => setShowStamps(!showStamps)}
+                >
+                  <RotateCcw size={16} />
+                  {showStamps ? "Back to QR" : "See stamps"}
+                </BluePrintButton>
+                <BluePrintButton
+                  variant="outline"
+                  onClick={() => setDecorating(true)}
+                >
+                  <Sticker size={16} />
+                  Add stickers
+                </BluePrintButton>
+              </div>
+              {decorating && (
+                <StickerEditor
+                  name={profile.name}
+                  collected={collected}
+                  boothCount={boothVisits.length}
+                  stickers={stickers}
+                  onSave={(updated) => {
+                    saveStickers(updated);
+                    setShowStamps(true);
+                  }}
+                  onClose={() => setDecorating(false)}
+                />
+              )}
               <section className="hidden rounded-2xl border border-bp-border bg-white py-5 lg:block">
                 <h2 className="mb-3 flex justify-between px-6 text-sm font-semibold">
                   Stamp card

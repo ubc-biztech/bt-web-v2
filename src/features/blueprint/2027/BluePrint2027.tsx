@@ -29,6 +29,7 @@ import { useNow } from "./queries/preview";
 import { useProfile } from "./queries/profile";
 import { useMySchedule } from "./queries/schedule";
 import { useBoothVisits, useCollectedStamps } from "./queries/stamps";
+import { useStickers } from "./queries/stickers";
 import { useBookedTours } from "./queries/tours";
 import { DAYS } from "./schedule";
 import { STAMPS } from "./stamps";
@@ -46,6 +47,7 @@ export default function BluePrint2027() {
   const steps = useHomeSteps();
   const bookedTours = useBookedTours();
   const collected = useCollectedStamps();
+  const { data: stickers } = useStickers();
 
   useEffect(() => {
     if (onboarded === false) {
@@ -72,7 +74,8 @@ export default function BluePrint2027() {
     !homeChats ||
     !steps ||
     !bookedTours ||
-    !collected
+    !collected ||
+    !stickers
   ) {
     return <BluePrintLayout title="Home" hideTitle />;
   }
@@ -157,6 +160,7 @@ export default function BluePrint2027() {
                 name={profile.name}
                 collected={collected}
                 boothCount={boothVisits.length}
+                stickers={stickers}
               />
             </HomeSection>
           )}
