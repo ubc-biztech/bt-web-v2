@@ -45,6 +45,7 @@ export default function BluePrintOnboarding2027() {
         >
           {step === "welcome" && (
             <OnboardingWelcome
+              ticketName={hasPass ? profile.name : undefined}
               onStart={() => (hasPass ? goTo("picks") : finish())}
               onSkip={finish}
             />
