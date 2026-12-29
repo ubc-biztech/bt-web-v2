@@ -25,7 +25,16 @@ export default function SmsNudge() {
           Receive texts on room changes, tour reminders and coffee chat updates.
         </p>
         <div className="mt-3 flex gap-2">
-          <BluePrintButton variant="secondary" onClick={() => dismiss(true)}>
+          <BluePrintButton
+            variant="secondary"
+            onClick={() => {
+              dismiss(true);
+              toast({
+                title: "Texts are off",
+                description: "Turn them on anytime in Notifications.",
+              });
+            }}
+          >
             Not now
           </BluePrintButton>
           <BluePrintButton
@@ -33,7 +42,7 @@ export default function SmsNudge() {
               saveProfile({ ...profile, smsUpdates: true });
               toast({
                 title: "Texts turned on",
-                description: `We’ll text ${profile.phone}. Change this in your profile.`,
+                description: `We’ll text ${profile.phone}. Change this in Notifications.`,
               });
             }}
           >

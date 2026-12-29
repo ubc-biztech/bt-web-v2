@@ -6,6 +6,7 @@ import BluePrintLayout from "../BluePrintLayout";
 import BluePrintButton from "../components/BluePrintButton";
 import PersonAvatar from "../components/PersonAvatar";
 import ProfileCard from "../components/ProfileCard";
+import SmsSwitch from "../components/SmsSwitch";
 import { BLUEPRINT_2027_PATH, DESKTOP_PANEL } from "../constants";
 import { useProfile } from "../queries/profile";
 
@@ -118,6 +119,11 @@ export default function BluePrintProfile2027() {
               )}
             </p>
           </ProfileCard>
+          <ProfileCard title="Text messages">
+            <div className="mt-2.5">
+              <SmsSwitch />
+            </div>
+          </ProfileCard>
           <ProfileCard
             title="What others can see"
             rows={{
@@ -135,7 +141,6 @@ export default function BluePrintProfile2027() {
                   : profile.dietary,
               Accessibility: profile.accessibility || "None added",
               Phone: profile.phone || "None added",
-              "SMS updates": profile.smsUpdates ? "On" : "Off",
             }}
           />
           <ProfileCard title="Account" rows={{ Email: profile.email }} />
