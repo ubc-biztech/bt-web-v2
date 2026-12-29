@@ -50,6 +50,7 @@ export default function OnboardingPass({
       <div className="mt-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
         <Ticket3D
           {...pass}
+          collected={isPartner ? undefined : []}
           boothCount={0}
           showStamps={false}
           onFlip={ignoreFlip}

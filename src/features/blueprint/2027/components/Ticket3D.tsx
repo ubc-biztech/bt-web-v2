@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { StampId } from "../stamps";
+import type { Sticker } from "../stickers";
 
 export default function Ticket3D({
   name,
@@ -8,6 +9,7 @@ export default function Ticket3D({
   type,
   collected,
   boothCount,
+  stickers,
   showStamps,
   onFlip,
   children,
@@ -17,6 +19,7 @@ export default function Ticket3D({
   type: "Attendee" | "Partner";
   collected?: StampId[];
   boothCount: number;
+  stickers?: Sticker[];
   showStamps: boolean;
   onFlip: (showStamps: boolean) => void;
   children: ReactNode;
@@ -52,6 +55,7 @@ export default function Ticket3D({
               name,
               collected: stamps.split(",").filter(Boolean) as StampId[],
               boothCount,
+              stickers,
             }),
       ]);
       if (cancelled) return;
@@ -68,7 +72,7 @@ export default function Ticket3D({
       dispose?.();
       container.replaceChildren();
     };
-  }, [name, code, type, stamps, boothCount, onFlip]);
+  }, [name, code, type, stamps, boothCount, stickers, onFlip]);
 
   useEffect(() => {
     showStampsRef.current = showStamps;

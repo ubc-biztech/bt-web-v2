@@ -35,7 +35,7 @@ export default function StampMap({
                 width={size}
                 height={size}
                 style={{ rotate: done ? `${rotate}deg` : undefined }}
-                className={cn("mb-[3px]", !done && "opacity-40 grayscale")}
+                className={cn("mb-[3px]", !done && "opacity-50")}
               />
               {label}
               <span className="sr-only">
