@@ -1,9 +1,11 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 import BluePrintLayout from "../BluePrintLayout";
 import NotificationRow from "../components/NotificationRow";
-import { BLUEPRINT_2027_PATH } from "../constants";
+import SmsSwitch from "../components/SmsSwitch";
+import { BLUEPRINT_2027_PATH, SURFACE } from "../constants";
 import { useMarkAsRead, useNotifications } from "../queries/notifications";
 
 const FILTERS = [
@@ -40,6 +42,9 @@ export default function BluePrintNotifications2027() {
       title="Notifications"
       backLink={{ href: BLUEPRINT_2027_PATH, label: "Home" }}
     >
+      <div className={cn("mt-4 rounded-2xl px-4 py-3.5", SURFACE)}>
+        <SmsSwitch />
+      </div>
       <div
         role="group"
         aria-label="Filter notifications"
