@@ -8,7 +8,7 @@ interface TableComponentProps {
 }
 
 export const TableComponent: React.FC<TableComponentProps> = ({ children }) => (
-  <div className="rounded-xl border overflow-hidden">
+  <div className="overflow-hidden rounded-lg border border-bt-blue-300">
     <Table>{children}</Table>
   </div>
 );
@@ -22,7 +22,7 @@ export const TableHeader = <T,>({ table }: TableHeaderProps<T>) => (
     {table.getHeaderGroups().map((headerGroup) => (
       <TableRow
         key={headerGroup.id}
-        className="bg-bt-blue-300 hover:bg-bt-blue-300"
+        className="border-bt-blue-300 bg-bt-blue-500 hover:bg-bt-blue-500"
       >
         {headerGroup.headers.map((header) => (
           <TableHead
@@ -35,10 +35,13 @@ export const TableHeader = <T,>({ table }: TableHeaderProps<T>) => (
                   : undefined
             }
             className={cn(
-              "text-white font-600 border-bt-blue-200 border truncate",
+              "h-11 truncate px-1.5 text-xs font-semibold text-bt-blue-0 sm:px-3 [&:has([role=checkbox])]:pr-1.5 sm:[&:has([role=checkbox])]:pr-3",
+              header.column.id === "basicInformation_lname" &&
+                table.getColumn("basicInformation_fname")?.getIsVisible() &&
+                "hidden sm:table-cell",
               (table.getIsSomePageRowsSelected() ||
                 table.getIsAllPageRowsSelected()) &&
-                "bg-[#556AB2]",
+                "bg-bt-blue-400",
             )}
             style={{
               maxWidth: "200px",

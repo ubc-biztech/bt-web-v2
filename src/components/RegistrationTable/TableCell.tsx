@@ -67,7 +67,7 @@ export const TableCell = memo(
 
       try {
         await updateRegistrationData(row.original.id, row.original.fname, body);
-        setValue(newValue);
+        await refreshTable();
       } catch (error) {
         console.error("Failed to update registration:", error);
       }
@@ -81,14 +81,15 @@ export const TableCell = memo(
           <>
             <Select onValueChange={onSelectChange} value={status}>
               <SelectTrigger
-                className="rounded-full text-xs text-bt-blue-500 h-fit py-1.5 border-none shadow-inner-md gap-2"
+                aria-label={`Registration status for ${row.original.id}`}
+                className="h-8 gap-1 rounded-full border-none px-2 py-1 text-xs font-semibold text-bt-blue-600 sm:gap-2 sm:px-3"
                 style={{
                   backgroundColor: getStatusColor(status),
                 }}
               >
                 <SelectValue>{getStatusLabel(status)}</SelectValue>
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="border-bt-blue-300 bg-bt-blue-500 text-white">
                 {columnMeta.options?.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
@@ -107,7 +108,7 @@ export const TableCell = memo(
               setValue(Number(e.target.value))
             }
             onBlur={onBlur}
-            className="w-24 h-8"
+            className="h-8 w-20 border-bt-blue-300 bg-bt-blue-500 text-bt-blue-0"
           />
         );
       }

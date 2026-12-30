@@ -25,7 +25,10 @@ function formatTimestamp(value: number): string {
   });
 }
 
-export function exportToCSV(data: Registration[], fileName = "data") {
+export function exportToCSV(
+  data: Record<string, unknown>[],
+  fileName = "data",
+) {
   if (!data.length) {
     console.error("No data to export");
     return;
@@ -35,7 +38,7 @@ export function exportToCSV(data: Registration[], fileName = "data") {
   const csvRows = data.map((row) =>
     columns
       .map((col) => {
-        const value = row[col as keyof Registration];
+        const value = row[col];
         // Format timestamp columns
         if (
           (col === "updatedAt" || col === "createdAt") &&
@@ -43,7 +46,7 @@ export function exportToCSV(data: Registration[], fileName = "data") {
         ) {
           return `"${formatTimestamp(value)}"`;
         }
-        return value !== null && value !== undefined ? `"${value}"` : '""';
+        return `"${String(value ?? "").replace(/"/g, '""')}"`;
       })
       .join(","),
   );
@@ -59,11 +62,14 @@ export function exportToCSV(data: Registration[], fileName = "data") {
   document.body.removeChild(link);
 }
 
-export function exportToPDF(data: Registration[], fileName = "data") {
+export function exportToPDF(
+  data: Record<string, unknown>[],
+  fileName = "data",
+) {
   const columns = Object.keys(data[0]);
   const rows = data.map((row) =>
     columns.map((col) => {
-      const value = row[col as keyof Registration];
+      const value = row[col];
       // Format timestamp columns
       if (
         (col === "updatedAt" || col === "createdAt") &&
@@ -71,7 +77,7 @@ export function exportToPDF(data: Registration[], fileName = "data") {
       ) {
         return formatTimestamp(value);
       }
-      return value === undefined ? "" : value;
+      return value == null ? "" : String(value);
     }),
   );
   const docDefinition = {
@@ -87,27 +93,13 @@ export function exportToPDF(data: Registration[], fileName = "data") {
   pdfMake.createPdf(docDefinition).download(fileName + ".pdf");
 }
 
-function createAttendeeTemplate(keys: string[]): Registration {
-  return keys.reduce((template, key) => {
-    template[key as keyof Registration] = null as never;
-    return template;
-  }, {} as Registration);
-}
-
-export function formatTableForExport(table: Table<any>) {
-  const tableHeader = table.getRowModel().rows[0].getVisibleCells();
-  const tableRows = Object.values(table.getCoreRowModel().rowsById);
-  const cols = tableHeader.slice(2).map((cell) => cell.column.id); // slice from 2 because first 2 cols don't have data values
-  const rows: Registration[] = tableRows.map((row) => {
-    const attendeeTemplate: Registration = createAttendeeTemplate(cols);
-    row
-      .getVisibleCells()
-      .slice(2)
-      .forEach((cell) => {
-        attendeeTemplate[cell.column.id as keyof Registration] =
-          cell.getValue() as never;
-      });
-    return attendeeTemplate;
-  });
-  return rows;
+export function formatTableForExport(table: Table<Registration>) {
+  const columns = table
+    .getVisibleLeafColumns()
+    .filter((column) => column.accessorFn);
+  return table
+    .getPrePaginationRowModel()
+    .rows.map((row) =>
+      Object.fromEntries(columns.map(({ id }) => [id, row.getValue(id)])),
+    );
 }

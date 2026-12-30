@@ -38,11 +38,13 @@ export const NFCCardCell: React.FC<NFCCardCellProps> = ({ row }) => {
     );
   }
 
-  // Case 1: Device doesn't support NFC - show "Needs Card ⚑"
   if (!isNFCSupported) {
     return (
-      <span className="text-orange-600 font-medium flex items-center gap-1">
-        Device Unsupported ⚑
+      <span
+        className="text-xs text-bt-blue-100"
+        title="This device does not support NFC"
+      >
+        Unsupported
       </span>
     );
   }

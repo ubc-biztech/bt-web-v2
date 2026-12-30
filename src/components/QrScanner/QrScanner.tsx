@@ -44,6 +44,7 @@ import {
 export const QrCheckIn: React.FC<QrProps> = ({
   event,
   rows,
+  onCheckedIn,
   isQrReaderToggled,
   setQrReaderToggled,
 }) => {
@@ -260,6 +261,7 @@ export const QrCheckIn: React.FC<QrProps> = ({
         data: body,
       });
 
+      onCheckedIn(id);
       setShowNfcPopup(true);
     } catch (e: any) {
       if (e.status === 409) {

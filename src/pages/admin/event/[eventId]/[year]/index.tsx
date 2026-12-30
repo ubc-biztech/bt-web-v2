@@ -8,21 +8,18 @@ import {
   eventRegistrationsEndpoint,
   type RegistrationStatusUpdate,
 } from "@/lib/registrationQuery";
-import { Button } from "@/components/ui/button";
-import { SortableHeader } from "@/components/RegistrationTable/SortableHeader";
+import type { Audience } from "@/components/EventsDashboard/RegistrationView";
 import { Registration } from "@/types/types";
 import { BiztechEvent, RegistrationQuestion } from "@/types";
 import Link from "next/link";
 import {
   ChartLine,
-  Edit,
   Eye,
   MessageSquareText,
   Pencil,
   Table2,
   UsersRound,
 } from "lucide-react";
-import Tabs from "@/components/EventsDashboard/Tabs";
 import DynamicTabs from "@/components/EventsDashboard/Tabs";
 import TeamsTab from "@/components/EventsDashboard/TeamsTab";
 import AnalyticsTab from "@/components/EventsDashboard/AnalyticsTab";
@@ -48,7 +45,7 @@ function EventDashboard({ initialData, eventData }: Props) {
   const router = useRouter();
   const eventId = router.query.eventId as string;
   const year = router.query.year as string;
-  const [isLoading, setLoading] = useState(!initialData);
+  const [audience, setAudience] = useState<Audience>("attendees");
   const [registrations, setRegistrations] = useState(initialData ?? []);
   const data = initialData === null ? null : registrations;
   const readVersion = useRef(0);
@@ -124,64 +121,30 @@ function EventDashboard({ initialData, eventData }: Props) {
   if (!router.isReady) return null;
 
   const tabs = [
-    {
-      label: (
-        <div className="flex flex-row items-center gap-1.5 md:gap-2">
-          <Table2 className="w-4 h-4" />
-          <span className="hidden xs:inline">Data Table</span>
-          <span className="xs:hidden">Data</span>
-        </div>
-      ),
-      value: "dataTable",
-    },
-    {
-      label: (
-        <div className="flex flex-row items-center gap-1.5 md:gap-2">
-          <UsersRound className="w-4 h-4" /> Teams
-        </div>
-      ),
-      value: "teams",
-    },
-    {
-      label: (
-        <div className="flex flex-row items-center gap-1.5 md:gap-2">
-          <ChartLine className="w-4 h-4" /> Analytics
-        </div>
-      ),
-      value: "analytics",
-    },
-    {
-      label: (
-        <div className="flex flex-row items-center gap-1.5 md:gap-2">
-          <MessageSquareText className="w-4 h-4" />
-          <span className="hidden xs:inline">Feedback</span>
-          <span className="xs:hidden">FB</span>
-        </div>
-      ),
-      value: "feedback",
-    },
+    { label: "Data Table", value: "dataTable", icon: Table2 },
+    { label: "Teams", value: "teams", icon: UsersRound },
+    { label: "Analytics", value: "analytics", icon: ChartLine },
+    { label: "Feedback", value: "feedback", icon: MessageSquareText },
   ];
 
   const panels = [
     {
       value: "dataTable",
-      content: isLoading ? (
-        <div className="flex justify-center items-center h-64">
-          <p className="text-white">Loading...</p>
-        </div>
-      ) : !data ? (
+      content: !data ? (
         <div className="flex justify-center items-center h-64">
           <p className="text-white">Event not found</p>
         </div>
       ) : (
         <DataTable
           data={data}
+          audience={audience}
+          onAudienceChange={setAudience}
           setData={setRegistrations}
           refreshTable={refreshTable}
           applyRegistrationStatuses={applyRegistrationStatuses}
           dynamicColumns={dynamicColumns}
-          eventId={router.query.eventId as string}
-          year={router.query.year as string}
+          eventId={eventId}
+          year={year}
           eventData={eventData}
         />
       ),
@@ -190,24 +153,27 @@ function EventDashboard({ initialData, eventData }: Props) {
       value: "teams",
       content: (
         <TeamsTab
-          eventId={router.query.eventId as string}
-          year={router.query.year as string}
+          eventId={eventId}
+          year={year}
           registrations={data || undefined}
         />
       ),
     },
     {
       value: "analytics",
-      content: <AnalyticsTab registrations={data} eventData={eventData} />,
+      content: (
+        <AnalyticsTab
+          registrations={data}
+          eventData={eventData}
+          audience={audience}
+          onAudienceChange={setAudience}
+        />
+      ),
     },
     {
       value: "feedback",
       content: eventData ? (
-        <FeedbackTab
-          eventId={router.query.eventId as string}
-          year={router.query.year as string}
-          eventData={eventData}
-        />
+        <FeedbackTab eventId={eventId} year={year} eventData={eventData} />
       ) : (
         <div className="text-bt-blue-100 p-4">Loading event data...</div>
       ),
@@ -215,47 +181,37 @@ function EventDashboard({ initialData, eventData }: Props) {
   ];
 
   return (
-    <main className="min-h-screen -mx-8 -mt-8 md:-mx-0 md:-mt-0">
-      <div className="flex flex-col px-4 pt-4 md:px-0 md:pt-0 md:mt-8">
-        <div className="flex flex-col justify-start">
-          <h2 className="text-white capitalize mb-1 text-lg md:text-2xl">
-            Event Data - {router.query.eventId} {router.query.year}
-          </h2>
-          <div className="flex flex-col md:flex-row w-full items-start md:items-center md:justify-between gap-3 md:gap-4">
-            <p className="text-bt-blue-0 text-sm md:text-base">
-              View and edit attendee registration data.
-            </p>
-            <div className="flex flex-row items-center gap-4 md:gap-6 text-bt-green-300 text-sm md:text-base">
-              <Link
-                href={`/admin/event/${router.query.eventId}/${router.query.year}/edit`}
-                className="flex flex-row gap-1.5 md:gap-2 items-center hover:underline"
-              >
-                <Pencil className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                Edit Event
-              </Link>
-              <div className="text-bt-blue-300">|</div>
-              <Link
-                href={`/event/${router.query.eventId}/${router.query.year}`}
-                className="flex flex-row gap-1.5 md:gap-2 items-center hover:underline"
-              >
-                <Eye className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                View Public Page
-              </Link>
-              <div className="text-bt-blue-300">|</div>
-              {eventData && (
-                <EventOverviewGraphic
-                  registrations={data}
-                  eventData={eventData}
-                />
-              )}
-            </div>
-          </div>
+    <main className="mx-auto min-w-0 max-w-[1600px] space-y-4 sm:space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-bt-blue-100">Event Data</p>
+          <h1 className="break-words text-lg font-semibold leading-tight sm:text-xl">
+            {eventData?.ename || eventId}
+            {!eventData?.ename?.includes(year) && ` ${year}`}
+          </h1>
         </div>
-
-        <div className="mt-4 md:mt-6 w-full">
-          <DynamicTabs tabs={tabs} panels={panels} />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-bt-blue-0 sm:gap-x-5 sm:text-sm">
+          <Link
+            href={`/admin/event/${eventId}/${year}/edit`}
+            className="flex h-10 items-center gap-1.5 hover:text-white"
+          >
+            <Pencil className="h-4 w-4" />
+            Edit<span className="hidden sm:inline">Event</span>
+          </Link>
+          <Link
+            href={`/event/${eventId}/${year}`}
+            className="flex h-10 items-center gap-1.5 hover:text-white"
+          >
+            <Eye className="h-4 w-4" />
+            <span className="sm:hidden">Public Page</span>
+            <span className="hidden sm:inline">View Public Page</span>
+          </Link>
+          {eventData && (
+            <EventOverviewGraphic registrations={data} eventData={eventData} />
+          )}
         </div>
-      </div>
+      </header>
+      <DynamicTabs tabs={tabs} panels={panels} />
     </main>
   );
 }

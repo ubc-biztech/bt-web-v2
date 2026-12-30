@@ -1,7 +1,7 @@
 import React from "react";
+import { cn } from "@/lib/utils";
 import { TableBody, TableRow, TableCell } from "@/components/ui/table";
 import { flexRender, Table } from "@tanstack/react-table";
-import { cn } from "@/lib/utils";
 
 interface RegistrationsTableBodyProps<T> {
   table: Table<T>;
@@ -12,24 +12,22 @@ export const RegistrationsTableBody = <T,>({
   table,
   refreshTable,
 }: RegistrationsTableBodyProps<T>) => (
-  <TableBody className="text-bt-blue-100 font-400">
+  <TableBody className="text-bt-blue-0">
     {table.getRowModel().rows?.length ? (
       table.getRowModel().rows.map((row) => (
         <TableRow
           key={row.id}
           data-state={row.getIsSelected() && "selected"}
-          style={{
-            backgroundColor: row.getIsSelected() ? "#2E4694" : "inherit",
-          }}
+          className="border-bt-blue-300/60 hover:bg-bt-blue-500/60 data-[state=selected]:bg-bt-blue-400"
         >
           {row.getVisibleCells().map((cell) => (
             <TableCell
               key={cell.id}
               className={cn(
-                "border shadow-inner-white-md max-w-96 truncate p-3 text-bt-blue-0",
-                row.getIsSelected()
-                  ? "border-bt-blue-200"
-                  : "border-bt-blue-300",
+                "max-w-96 truncate px-1.5 py-2.5 text-sm sm:px-3 [&:has([role=checkbox])]:pr-1.5 sm:[&:has([role=checkbox])]:pr-3",
+                cell.column.id === "basicInformation_lname" &&
+                  table.getColumn("basicInformation_fname")?.getIsVisible() &&
+                  "hidden sm:table-cell",
               )}
             >
               {flexRender(cell.column.columnDef.cell, {
@@ -43,10 +41,10 @@ export const RegistrationsTableBody = <T,>({
     ) : (
       <TableRow>
         <TableCell
-          colSpan={table.getAllColumns().length}
+          colSpan={table.getVisibleLeafColumns().length}
           className="h-24 text-center"
         >
-          No results.
+          No matching registrations.
         </TableCell>
       </TableRow>
     )}

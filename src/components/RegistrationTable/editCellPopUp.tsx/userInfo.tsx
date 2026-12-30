@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+import type React from "react";
 import { Row, Table } from "@tanstack/react-table";
-import { AttendeeBasicInformation } from "@/types/types";
+import { YEAR_STANDING_LABELS } from "@/constants/registrations";
 import SelectCell from "./userPopupEdit";
 import { ColumnMeta } from "../columns";
 import { Registration } from "@/types/types";
@@ -11,102 +11,94 @@ interface EditCellProps {
   refreshTable: () => Promise<void>;
 }
 
+function detailValue(key: string, value: unknown) {
+  if (value == null || value === "") return "—";
+  if (
+    (key === "createdAt" || key === "updatedAt") &&
+    typeof value === "number"
+  ) {
+    return new Date(value).toLocaleString("en-US", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  }
+  if (key === "year")
+    return YEAR_STANDING_LABELS[String(value)] || String(value);
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (Array.isArray(value)) return value.join(", ") || "—";
+  return String(value);
+}
+
 const UserInfo: React.FC<EditCellProps> = ({ row, table, refreshTable }) => {
-  const [fieldLabels, setFieldLabels] = useState<{ [key: string]: string }>({});
-  const [dropDownList, setDropDownList] = useState<{ [key: string]: string[] }>(
-    {},
+  const entry = row.original;
+  const fields = new Map(
+    table
+      .getAllColumns()
+      .map(({ id, columnDef }) => [
+        id,
+        columnDef.meta as ColumnMeta | undefined,
+      ]),
   );
-
-  useEffect(() => {
-    const generateFieldLabels = () => {
-      const columns = table.getAllColumns();
-      const labels: { [key: string]: string } = {};
-
-      columns.forEach((column) => {
-        const accessorKey = column.id;
-        const header = column.columnDef.header;
-
-        const label = (column.columnDef.meta as ColumnMeta | undefined)?.label;
-        if (accessorKey && (label || typeof header === "string")) {
-          labels[accessorKey] = label || (header as string);
-        }
-      });
-      return labels;
-    };
-
-    setFieldLabels(generateFieldLabels());
-
-    const generateDropDownList = () => {
-      const columns = table.getAllColumns();
-      const options: { [key: string]: string[] } = {};
-      columns.forEach((column) => {
-        // had to import meta as Column Meta or else encountered errors
-        const meta = column.columnDef.meta as ColumnMeta | undefined;
-
-        if (meta?.type === "select") {
-          options[column.id] = meta.options?.map((opt) => opt.value) || [];
-        }
-      });
-
-      return options;
-    };
-
-    setDropDownList(generateDropDownList());
-  }, [table]);
-  const fieldsToDisplay = Object.keys(row.original).filter(
-    (key) =>
-      (key !== "applicationStatus" ||
-        table
-          .getAllColumns()
-          .some((column) => column.id === "applicationStatus")) &&
-      key !== "shouldNotDisplay" &&
-      key !== "id" &&
-      key !== "dynamicResponses" &&
-      key !== "basicInformation",
-  ) as Array<keyof Registration>;
-
+  const editable = [
+    "registrationStatus",
+    "applicationStatus",
+    "points",
+  ] as const;
+  const details = [
+    ...Object.entries(entry.basicInformation ?? {}).filter(
+      ([key]) => !["fname", "lname"].includes(key),
+    ),
+    ...Object.entries(entry).filter(
+      ([key]) =>
+        ![
+          ...editable,
+          "shouldNotDisplay",
+          "id",
+          "fname",
+          "lname",
+          "dynamicResponses",
+          "basicInformation",
+          "eventID;year",
+          "isPartner",
+        ].includes(key),
+    ),
+  ];
   return (
-    <div className="text-white gap-4 m-3 grid auto-cols-fr sm:grid-cols-2">
-      {fieldsToDisplay.map((key) => (
-        <div key={key}>
-          <label className="block font-bold text-bt-blue-100">
-            {fieldLabels[key] || key}:
-          </label>
-          {key === "registrationStatus" || key === "applicationStatus" ? (
+    <div className="grid grid-cols-1 gap-4 break-words text-white sm:grid-cols-2">
+      {editable.map((key) => {
+        const meta = fields.get(key);
+        if (!meta || !(key in entry)) return null;
+        return (
+          <div key={key}>
+            <p className="text-xs font-medium text-bt-blue-100">{meta.label}</p>
             <SelectCell
-              row={row.original}
+              row={entry}
               column={key}
-              originalValue={row.original[key]}
-              dropDownList={dropDownList[key]}
-              table={table}
+              originalValue={entry[key]}
+              dropDownList={meta.options?.map((option) => option.value)}
               refreshTable={refreshTable}
             />
-          ) : key === "points" ? (
-            <SelectCell
-              row={row.original}
-              column={key}
-              originalValue={row.original[key]}
-              dropDownList={dropDownList[key]}
-              table={table}
-              refreshTable={refreshTable}
-            />
-          ) : (
-            <span>{String(row.original[key])}</span>
-          )}
+          </div>
+        );
+      })}
+      <dl className="col-span-full grid grid-cols-2 gap-4">
+        <div>
+          <dt className="text-xs font-medium text-bt-blue-100">Audience</dt>
+          <dd>{entry.isPartner ? "Partner" : "Attendee"}</dd>
         </div>
-      ))}
-      {(
-        Object.keys(row.original.basicInformation || {}) as Array<
-          keyof AttendeeBasicInformation
-        >
-      ).map((key) => (
-        <div key={key}>
-          <label className="block font-bold text-bt-blue-100">
-            {fieldLabels[`basicInformation_${key}`] || key}:
-          </label>
-          <span>{String(row.original.basicInformation[key])}</span>
-        </div>
-      ))}
+        {details.map(([key, value], index) => (
+          <div key={`${key}-${index}`}>
+            <dt className="text-xs font-medium text-bt-blue-100">
+              {fields.get(key)?.label ||
+                fields.get(`basicInformation_${key}`)?.label ||
+                key
+                  .replace(/([a-z])([A-Z])/g, "$1 $2")
+                  .replace(/^./, (letter) => letter.toUpperCase())}
+            </dt>
+            <dd>{detailValue(key, value)}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 };

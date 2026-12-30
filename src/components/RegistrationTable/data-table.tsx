@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { DataTableProps, SortingState, ColumnFiltersState } from "./types";
 import {
   useReactTable,
@@ -16,20 +16,14 @@ import { TableFooter } from "./TableFooter";
 import { useColumnVisibility } from "./hooks/useColumnVisibility";
 import { createColumns } from "./columns";
 import { Registration } from "@/types/types";
+import { DBRegistrationStatus } from "@/types";
 import { QrCheckIn } from "../QrScanner/QrScanner";
-import {
-  isCheckedIn,
-  isCancelled,
-  isRegistered,
-  isAccepted,
-  isAcceptedPending,
-  isConfirmed,
-  isIncomplete,
-  isWaitlisted,
-} from "@/lib/registrationStatus";
+import { getRegistrationView } from "@/components/EventsDashboard/RegistrationView";
 
 export function DataTable({
   data,
+  audience,
+  onAudienceChange,
   setData,
   refreshTable,
   applyRegistrationStatuses,
@@ -44,19 +38,7 @@ export function DataTable({
   const [pageSize, setPageSize] = useState(10);
   const [isClient, setIsClient] = useState(false);
   const [isQrReaderToggled, setQrReaderToggled] = useState(false);
-  const [filterValue, setFilterValue] = useState<
-    | "all"
-    | "attendees"
-    | "partners"
-    | "waitlisted"
-    | "acceptedPending"
-    | "acceptedComplete"
-    | "accepted"
-    | "incomplete"
-    | "cancelled"
-    | "checkedIn"
-    | "registered"
-  >("attendees");
+  const [status, setStatus] = useState("");
   const [globalFilter, setGlobalFilter] = useState("");
 
   const memoizedColumns = useMemo(
@@ -69,40 +51,10 @@ export function DataTable({
   const { columnVisibility, setColumnVisibility } =
     useColumnVisibility(allColumns);
 
-  const filterButtonRef = useRef<HTMLButtonElement>(null);
-
-  const filteredData = useMemo(() => {
-    return data.filter((attendee) => {
-      switch (filterValue) {
-        case "partners":
-          return attendee.isPartner === true;
-        case "waitlisted":
-          return isWaitlisted(attendee.registrationStatus);
-        case "acceptedPending":
-          return isAcceptedPending(attendee.registrationStatus);
-        case "acceptedComplete":
-          return isConfirmed(attendee.registrationStatus);
-        case "accepted":
-          return isAccepted(attendee.registrationStatus);
-        case "incomplete":
-          return isIncomplete(attendee.registrationStatus);
-        case "cancelled":
-          return isCancelled(attendee.registrationStatus);
-        case "checkedIn":
-          return isCheckedIn(attendee.registrationStatus);
-        case "registered":
-          return isRegistered(attendee.registrationStatus);
-        case "all":
-          return true;
-        case "attendees":
-        default:
-          return (
-            !attendee.isPartner && !isWaitlisted(attendee.registrationStatus)
-          );
-      }
-    });
-  }, [data, filterValue]);
-
+  const { rows: filteredData, waitlistedAttendees } = useMemo(
+    () => getRegistrationView(data, audience, status),
+    [data, audience, status],
+  );
   useEffect(() => {
     setIsClient(true);
   }, []);
@@ -162,17 +114,25 @@ export function DataTable({
       <QrCheckIn
         event={{ id: eventId, year: year }}
         rows={data}
+        onCheckedIn={(email) =>
+          applyRegistrationStatuses([
+            { email, registrationStatus: DBRegistrationStatus.CHECKED_IN },
+          ])
+        }
         isQrReaderToggled={isQrReaderToggled}
         setQrReaderToggled={setQrReaderToggled}
       />
       <TableActionsHeader
         table={table}
-        filterButtonRef={filterButtonRef}
         isQrReaderToggled={isQrReaderToggled}
         setQrReaderToggled={setQrReaderToggled}
         refreshTable={refreshTable}
         applyRegistrationStatuses={applyRegistrationStatuses}
-        onFilterChange={setFilterValue}
+        audience={audience}
+        onAudienceChange={onAudienceChange}
+        status={status}
+        onStatusChange={setStatus}
+        excludesWaitlist={waitlistedAttendees > 0}
         globalFilter={globalFilter}
         setGlobalFilter={setGlobalFilter}
         eventId={eventId}

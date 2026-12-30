@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { fetchBackend } from "@/lib/db";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import EventMetrics from "./EventMetrics";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -13,11 +14,11 @@ import {
 } from "@/components/ui/table";
 import {
   Dialog,
-  DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { EventDialogContent } from "./EventDialogContent";
 import {
   Users,
   Trophy,
@@ -27,8 +28,6 @@ import {
   ChevronRight,
   UserMinus,
   Pencil,
-  Hash,
-  Crown,
 } from "lucide-react";
 
 interface TeamMember {
@@ -241,86 +240,37 @@ export default function TeamsTab({
   };
 
   return (
-    <div className="space-y-4 md:space-y-6">
-      {/* stats row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-        <Card>
-          <CardContent className="pt-3 pb-3 md:pt-4 md:pb-4">
-            <div className="flex items-center gap-2 md:gap-3">
-              <Users className="w-4 h-4 md:w-5 md:h-5 text-bt-green-400" />
-              <div>
-                <p className="text-[11px] md:text-xs text-muted-foreground">
-                  Teams
-                </p>
-                <p className="text-xl md:text-2xl font-bold">{totalTeams}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-3 pb-3 md:pt-4 md:pb-4">
-            <div className="flex items-center gap-2 md:gap-3">
-              <Hash className="w-4 h-4 md:w-5 md:h-5 text-bt-blue-100" />
-              <div>
-                <p className="text-[11px] md:text-xs text-muted-foreground">
-                  Total Members
-                </p>
-                <p className="text-xl md:text-2xl font-bold">{totalMembers}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-3 pb-3 md:pt-4 md:pb-4">
-            <div className="flex items-center gap-2 md:gap-3">
-              <Users className="w-4 h-4 md:w-5 md:h-5 text-bt-blue-0" />
-              <div>
-                <p className="text-[11px] md:text-xs text-muted-foreground">
-                  Avg Size
-                </p>
-                <p className="text-xl md:text-2xl font-bold">{avgTeamSize}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-3 pb-3 md:pt-4 md:pb-4">
-            <div className="flex items-center gap-2 md:gap-3">
-              <Crown className="w-4 h-4 md:w-5 md:h-5 text-bt-green-300" />
-              <div>
-                <p className="text-[11px] md:text-xs text-muted-foreground">
-                  Top Team
-                </p>
-                <p className="text-base md:text-lg font-bold truncate max-w-[100px] md:max-w-[120px]">
-                  {topTeam?.teamName || "—"}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+    <div className="space-y-4">
+      <EventMetrics
+        items={[
+          { label: "Teams", value: totalTeams },
+          { label: "Total members", value: totalMembers },
+          { label: "Average team size", value: avgTeamSize },
+          { label: "Top team", value: topTeam?.teamName || "—" },
+        ]}
+      />
 
-      {/* controls */}
-      <div className="flex flex-col sm:flex-row gap-3 md:gap-4 items-stretch sm:items-center justify-between">
-        <div className="relative flex-1 sm:max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+      <div className="flex items-center justify-between gap-3">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-bt-blue-100" />
           <Input
-            placeholder="Search teams or members..."
+            type="search"
+            aria-label="Search teams or members"
+            placeholder="Search teams or members"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 text-sm"
+            className="border-bt-blue-300 bg-bt-blue-500 pl-9 text-sm text-white placeholder:text-bt-blue-100 hover:border-bt-blue-200"
           />
         </div>
         <Button
+          aria-label="Refresh teams"
           variant="outline"
-          size="sm"
+          className="gap-2 border-bt-blue-300 bg-bt-blue-500 px-3 shadow-none"
           onClick={loadTeams}
           disabled={loading}
         >
-          <RefreshCw
-            className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`}
-          />
-          Refresh
+          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+          <span className="hidden sm:inline">Refresh</span>
         </Button>
       </div>
 
@@ -336,39 +286,41 @@ export default function TeamsTab({
       {/* teams list */}
       {loading ? (
         <div className="flex justify-center items-center h-40">
-          <p className="text-muted-foreground">Loading teams...</p>
+          <p className="text-bt-blue-100">Loading teams...</p>
         </div>
       ) : sortedTeams.length === 0 ? (
-        <Card>
+        <Card className="border-bt-blue-300 bg-bt-blue-500/40">
           <CardContent className="py-12 text-center">
-            <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-50" />
-            <p className="text-muted-foreground">
+            <Users className="w-12 h-12 text-bt-blue-100 mx-auto mb-4 opacity-50" />
+            <p className="text-bt-blue-100">
               {searchQuery
                 ? "No teams match your search"
                 : "No teams created for this event yet"}
             </p>
-            <p className="text-sm text-muted-foreground mt-1">
+            <p className="text-sm text-bt-blue-100 mt-1">
               {!searchQuery &&
                 'Select registrations in the Data Table and use "Create Team" to get started.'}
             </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-2 md:space-y-3">
+        <div className="space-y-3">
           {sortedTeams.map((team, rank) => (
             <Card
               key={team.id}
-              className="overflow-hidden transition-colors hover:border-bt-green-400/30"
+              className="overflow-hidden border-bt-blue-300 bg-bt-blue-500/40 transition-colors hover:border-bt-blue-200"
             >
-              <div
-                className="flex items-center justify-between px-3 py-3 md:px-5 md:py-4 cursor-pointer"
+              <button
+                type="button"
+                aria-expanded={expandedTeam === team.id}
+                className="flex w-full items-center justify-between gap-3 p-4 text-left focus-visible:outline-offset-[-3px] sm:px-5"
                 onClick={() =>
                   setExpandedTeam(expandedTeam === team.id ? null : team.id)
                 }
               >
-                <div className="flex items-center gap-2.5 md:gap-4 min-w-0">
+                <span className="flex items-center gap-2.5 md:gap-4 min-w-0">
                   {/* Rank badge */}
-                  <div
+                  <span
                     className={`w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center text-xs md:text-sm font-bold shrink-0 ${
                       rank === 0
                         ? "bg-bt-green-300/20 text-bt-green-300"
@@ -376,40 +328,42 @@ export default function TeamsTab({
                           ? "bg-bt-blue-0/20 text-bt-blue-0"
                           : rank === 2
                             ? "bg-bt-blue-100/20 text-bt-blue-100"
-                            : "bg-bt-blue-400/50 text-muted-foreground"
+                            : "bg-bt-blue-400/50 text-bt-blue-100"
                     }`}
                   >
                     {rank + 1}
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="font-semibold text-white text-sm md:text-base truncate">
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block break-words text-sm font-semibold text-white">
                       {team.teamName}
-                    </h3>
-                    <p className="text-xs md:text-sm text-muted-foreground">
+                    </span>
+                    <span className="block text-xs md:text-sm text-bt-blue-100">
                       {team.memberIDs.length} member
                       {team.memberIDs.length !== 1 ? "s" : ""}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 md:gap-6 shrink-0">
-                  <div className="text-right">
-                    <p className="text-base md:text-lg font-bold text-bt-green-400">
+                    </span>
+                  </span>
+                </span>
+                <span className="flex items-center gap-3 md:gap-6 shrink-0">
+                  <span className="text-right">
+                    <span className="block text-lg font-bold text-bt-green-400">
                       {team.points}
-                    </p>
-                    <p className="text-xs text-muted-foreground">points</p>
-                  </div>
+                    </span>
+                    <span className="block text-xs text-bt-blue-100">
+                      points
+                    </span>
+                  </span>
                   {expandedTeam === team.id ? (
-                    <ChevronDown className="w-5 h-5 text-muted-foreground" />
+                    <ChevronDown className="w-5 h-5 text-bt-blue-100" />
                   ) : (
-                    <ChevronRight className="w-5 h-5 text-muted-foreground" />
+                    <ChevronRight className="w-5 h-5 text-bt-blue-100" />
                   )}
-                </div>
-              </div>
+                </span>
+              </button>
 
               {expandedTeam === team.id && (
-                <div className="border-t border-bt-blue-300/30 px-3 py-3 md:px-5 md:py-4">
+                <div className="border-t border-bt-blue-300 p-4 sm:p-5">
                   {/* team actions */}
-                  <div className="flex gap-2 mb-4">
+                  <div className="mb-4 flex flex-wrap gap-2">
                     <Button
                       variant="outline"
                       size="sm"
@@ -457,17 +411,18 @@ export default function TeamsTab({
                         <TableRow key={member.id}>
                           <TableCell className="font-medium text-sm">
                             {getMemberName(member)}
-                            <span className="block sm:hidden text-xs text-muted-foreground">
+                            <span className="block sm:hidden text-xs text-bt-blue-100">
                               {member.email || member.id}
                             </span>
                           </TableCell>
-                          <TableCell className="text-muted-foreground hidden sm:table-cell">
+                          <TableCell className="text-bt-blue-100 hidden sm:table-cell">
                             {member.email || member.id}
                           </TableCell>
                           <TableCell className="text-right">
                             <Button
                               variant="ghost"
                               size="sm"
+                              aria-label={`Remove ${getMemberName(member)} from team`}
                               className="text-bt-red-300 hover:text-bt-red-200"
                               onClick={() =>
                                 setRemoveMember({
@@ -486,7 +441,7 @@ export default function TeamsTab({
                         <TableRow>
                           <TableCell
                             colSpan={3}
-                            className="text-center text-muted-foreground py-3 md:py-4 text-sm"
+                            className="text-center text-bt-blue-100 py-3 md:py-4 text-sm"
                           >
                             No member data available
                           </TableCell>
@@ -498,7 +453,7 @@ export default function TeamsTab({
                   {/* Extra info */}
                   {team.submission && (
                     <div className="mt-3 p-3 bg-bt-blue-500/30 rounded-md">
-                      <p className="text-xs text-muted-foreground mb-1">
+                      <p className="text-xs text-bt-blue-100 mb-1">
                         Submission
                       </p>
                       <p className="text-sm text-white break-all">
@@ -518,12 +473,14 @@ export default function TeamsTab({
         open={!!renameTeam}
         onOpenChange={(open) => !open && setRenameTeam(null)}
       >
-        <DialogContent className="max-w-md bg-bt-blue-400">
-          <DialogHeader>
-            <DialogTitle className="text-white">Rename Team</DialogTitle>
+        <EventDialogContent>
+          <DialogHeader className="pr-6 text-left">
+            <DialogTitle className="text-md leading-tight text-white">
+              Rename Team
+            </DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-bt-blue-100">
               Current name: <strong>{renameTeam?.teamName}</strong>
             </p>
             <Input
@@ -533,7 +490,7 @@ export default function TeamsTab({
               className="bg-bt-blue-500 text-white border-bt-blue-300"
             />
           </div>
-          <DialogFooter>
+          <DialogFooter className="gap-y-2">
             <Button variant="outline" onClick={() => setRenameTeam(null)}>
               Cancel
             </Button>
@@ -544,7 +501,7 @@ export default function TeamsTab({
               {isSubmitting ? "Saving..." : "Rename"}
             </Button>
           </DialogFooter>
-        </DialogContent>
+        </EventDialogContent>
       </Dialog>
 
       {/* remove member dialog */}
@@ -552,11 +509,13 @@ export default function TeamsTab({
         open={!!removeMember}
         onOpenChange={(open) => !open && setRemoveMember(null)}
       >
-        <DialogContent className="max-w-md bg-bt-blue-400">
-          <DialogHeader>
-            <DialogTitle className="text-white">Remove Team Member</DialogTitle>
+        <EventDialogContent>
+          <DialogHeader className="pr-6 text-left">
+            <DialogTitle className="text-md leading-tight text-white">
+              Remove Team Member
+            </DialogTitle>
           </DialogHeader>
-          <p className="text-muted-foreground">
+          <p className="text-bt-blue-100">
             Remove{" "}
             <strong className="text-white">{removeMember?.memberName}</strong>{" "}
             from{" "}
@@ -565,7 +524,7 @@ export default function TeamsTab({
             </strong>
             ? They will be unlinked from this team.
           </p>
-          <DialogFooter>
+          <DialogFooter className="gap-y-2">
             <Button variant="outline" onClick={() => setRemoveMember(null)}>
               Cancel
             </Button>
@@ -577,19 +536,21 @@ export default function TeamsTab({
               {isSubmitting ? "Removing..." : "Remove"}
             </Button>
           </DialogFooter>
-        </DialogContent>
+        </EventDialogContent>
       </Dialog>
 
       <Dialog
         open={!!pointsDialog}
         onOpenChange={(open) => !open && setPointsDialog(null)}
       >
-        <DialogContent className="max-w-md bg-bt-blue-400">
-          <DialogHeader>
-            <DialogTitle className="text-white">Adjust Team Points</DialogTitle>
+        <EventDialogContent>
+          <DialogHeader className="pr-6 text-left">
+            <DialogTitle className="text-md leading-tight text-white">
+              Adjust Team Points
+            </DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-bt-blue-100">
               Team:{" "}
               <strong className="text-white">
                 {pointsDialog?.team.teamName}
@@ -611,7 +572,7 @@ export default function TeamsTab({
                 placeholder="e.g. 50 or -25"
                 className="bg-bt-blue-500 text-white border-bt-blue-300"
               />
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-xs text-bt-blue-100 mt-1">
                 Use negative numbers to deduct points
               </p>
             </div>
@@ -624,7 +585,7 @@ export default function TeamsTab({
               </p>
             )}
           </div>
-          <DialogFooter>
+          <DialogFooter className="gap-y-2">
             <Button variant="outline" onClick={() => setPointsDialog(null)}>
               Cancel
             </Button>
@@ -635,7 +596,7 @@ export default function TeamsTab({
               {isSubmitting ? "Updating..." : "Update Points"}
             </Button>
           </DialogFooter>
-        </DialogContent>
+        </EventDialogContent>
       </Dialog>
     </div>
   );

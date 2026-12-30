@@ -3,11 +3,11 @@ import { Registration } from "@/types/types";
 import { BiztechEvent } from "@/types";
 import {
   Dialog,
-  DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { EventDialogContent } from "./EventDialogContent";
 import { Button } from "@/components/ui/button";
 import { Download, Sparkles, Share2 } from "lucide-react";
 
@@ -380,7 +380,7 @@ export default function EventOverviewGraphic({
     });
     ctx.font = `800 56px Urbanist, Inter, system-ui, sans-serif`;
     const numW = ctx.measureText(String(stats.total)).width;
-    drawText(ctx, "attendees", PAD + numW + 8, y + 32, {
+    drawText(ctx, "entries", PAD + numW + 8, y + 32, {
       size: 16,
       weight: 600,
       color: C.blue100,
@@ -681,7 +681,7 @@ export default function EventOverviewGraphic({
       <DialogTrigger asChild>
         <Button
           variant="outline"
-          className="flex items-center gap-2 border-bt-blue-300/30 bg-bt-blue-500/40 hover:bg-bt-blue-400/40 text-bt-green-300"
+          className="gap-1.5 border-bt-blue-300 bg-bt-blue-500 px-3 text-xs text-bt-blue-0 shadow-none hover:bg-bt-blue-400 hover:text-white sm:text-sm"
         >
           <Share2 className="w-4 h-4" />
           <span className="hidden sm:inline">Generate Overview</span>
@@ -689,12 +689,15 @@ export default function EventOverviewGraphic({
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="max-w-[480px] bg-bt-blue-600 border-bt-blue-300/30 max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-white flex items-center gap-2">
+      <EventDialogContent className="max-w-[480px]">
+        <DialogHeader className="pr-6 text-left">
+          <DialogTitle className="text-md leading-tight text-white flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-bt-green-300" />
             Event Overview
           </DialogTitle>
+          <p className="text-xs text-bt-blue-100">
+            Includes all attendees and partners across all statuses.
+          </p>
         </DialogHeader>
 
         <div className="flex flex-col items-center gap-4">
@@ -722,7 +725,7 @@ export default function EventOverviewGraphic({
             )}
           </Button>
         </div>
-      </DialogContent>
+      </EventDialogContent>
     </Dialog>
   );
 }

@@ -1,67 +1,41 @@
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { LucideIcon } from "lucide-react";
 
 interface TabProps {
-  tabs: { label: React.ReactNode; value: string }[];
+  tabs: { label: string; value: string; icon: LucideIcon }[];
   panels: { value: string; content: React.ReactNode }[];
 }
 
-const DynamicTabs: React.FC<TabProps> = ({ tabs, panels }) => {
-  const [activeTab, setActiveTab] = useState(tabs[0]?.value || "");
-
-  const handleTabClick = (value: string) => {
-    setActiveTab(value);
-  };
-
+export default function DynamicTabs({ tabs, panels }: TabProps) {
   return (
-    <div className="w-full">
-      <div className="w-full flex flex-row items-end">
-        <div className="relative flex border-b border-bt-blue-300 md:flex-nowrap flex-wrap w-full md:w-fit">
-          {tabs.map((tab) => (
-            <button
-              key={tab.value}
-              className={`relative transition-colors duration-200 ease-in-out flex-1 md:flex-none px-2 py-2.5 md:px-4 md:py-3 text-center text-sm md:text-base whitespace-nowrap ${
-                activeTab === tab.value
-                  ? "text-bt-green-300"
-                  : "text-bt-blue-300 hover:text-bt-blue-200"
-              }`}
-              onClick={() => handleTabClick(tab.value)}
-            >
-              {tab.label}
-
-              {activeTab === tab.value && (
-                <motion.div
-                  layoutId="activeTabIndicator"
-                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-bt-green-300"
-                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                />
-              )}
-            </button>
-          ))}
-        </div>
-        <div className="hidden md:flex w-full relative border-b border-bt-blue-300" />
-      </div>
-
-      <div className="mt-4 md:mt-8">
-        <AnimatePresence mode="wait">
-          {panels.map(
-            (panel) =>
-              panel.value === activeTab && (
-                <motion.div
-                  key={panel.value}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  {panel.content}
-                </motion.div>
-              ),
-          )}
-        </AnimatePresence>
-      </div>
-    </div>
+    <Tabs defaultValue={tabs[0].value}>
+      <TabsList
+        aria-label="Event data"
+        className="flex h-auto w-full justify-between gap-1 rounded-none border-b border-bt-blue-300 bg-transparent p-0 sm:justify-start sm:gap-6"
+      >
+        {tabs.map(({ label, value, icon: Icon }) => (
+          <TabsTrigger
+            key={value}
+            value={value}
+            className="-mb-px gap-2 rounded-none border-b-2 border-transparent px-0 py-3 text-xs font-semibold text-bt-blue-100 transition-colors hover:text-white data-[state=active]:border-bt-green-300 data-[state=active]:bg-transparent data-[state=active]:shadow-none sm:text-sm"
+          >
+            <Icon aria-hidden className="hidden h-4 w-4 sm:block" />
+            {value === "dataTable" ? (
+              <>
+                <span className="sm:hidden">Data</span>
+                <span className="hidden sm:inline">{label}</span>
+              </>
+            ) : (
+              label
+            )}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {panels.map(({ value, content }) => (
+        <TabsContent key={value} value={value} className="mt-4 min-w-0 sm:mt-6">
+          {content}
+        </TabsContent>
+      ))}
+    </Tabs>
   );
-};
-
-export default DynamicTabs;
+}
