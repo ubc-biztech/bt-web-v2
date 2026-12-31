@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { fetchBackend, fetchBackendFromServer } from "@/lib/db";
+import { fetchBackend } from "@/lib/db";
 import {
   Table,
   TableBody,
@@ -34,7 +34,7 @@ import {
 import { NFCWriter } from "@/components/NFCWrite/NFCWriter";
 import { useNFCSupport } from "@/hooks/useNFCSupport";
 import { generateNfcProfileUrl } from "@/util/nfcUtils";
-import { GetServerSideProps } from "next";
+import MemberLoading from "@/components/MemberLoading";
 import { useToast } from "@/components/ui/use-toast";
 import {
   DropdownMenu,
@@ -72,17 +72,13 @@ import {
   PartnerBatchResponse,
 } from "@/queries/partnerIngestion";
 import { parsePartnerCsv } from "@/util/partnerCsv";
-import { useQueryClient } from "@tanstack/react-query";
+
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-
-type Props = {
-  initialData: Member[] | null;
-};
 
 type SortKey = "id" | "firstName" | "lastName" | "cardCount";
 type SortDir = "asc" | "desc";
@@ -126,8 +122,7 @@ const ALL_COLS: Array<{ key: keyof typeof COLS_DEFAULT; label: string }> = [
 const COLS_STORAGE_KEY = "membersTable:colVisibility";
 const PAGE_SIZE_STORAGE_KEY = "membersTable:pageSize";
 
-export default function ManageMembers({ initialData }: Props) {
-  const queryClient = useQueryClient();
+export default function ManageMembers() {
   const [searchTerm, setSearchTerm] = useState("");
   const [debounced, setDebounced] = useState("");
   const { isNFCSupported } = useNFCSupport();
@@ -152,9 +147,8 @@ export default function ManageMembers({ initialData }: Props) {
     useState<PartnerBatchResponse | null>(null);
   const [isSubmittingPartners, setIsSubmittingPartners] = useState(false);
 
-  const { data: membersData, isLoading, refetch } = useMembers();
-  const { data: eventsData } = useAllEvents();
-  const data = membersData ?? initialData ?? null;
+  const { data, isError, isFetching, refetch, retry } = useMembers();
+  const { data: eventsData } = useAllEvents(isPartnerDialogOpen);
   const invalidateMembers = useInvalidateMembers();
 
   const methods = useForm<MembershipFormValues>({
@@ -456,7 +450,7 @@ export default function ManageMembers({ initialData }: Props) {
 
   const refreshData = async () => {
     try {
-      await refetch();
+      await refetch({ throwOnError: true });
       toast({ description: "Member list refreshed." });
     } catch (error) {
       console.error("Failed to refresh member data:", error);
@@ -653,6 +647,8 @@ export default function ManageMembers({ initialData }: Props) {
     sortedData.length === 0 ? 0 : (page - 1) * pageSize + 1;
   const visibleRangeEnd = (page - 1) * pageSize + pageData.length;
 
+  if (!data) return <MemberLoading error={isError} retry={retry} />;
+
   return (
     <TooltipProvider delayDuration={200}>
       <main className="min-h-screen bg-bt-blue-600">
@@ -721,11 +717,11 @@ export default function ManageMembers({ initialData }: Props) {
                     variant="outline"
                     size="icon"
                     onClick={refreshData}
-                    disabled={isLoading}
+                    disabled={isFetching}
                     className="shrink-0"
                   >
                     <RefreshCw
-                      className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
+                      className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`}
                     />
                   </Button>
                 </TooltipTrigger>
@@ -1656,19 +1652,3 @@ function generatePageNumbers(
 
   return pages;
 }
-
-export const getServerSideProps: GetServerSideProps = async (context) => {
-  const nextServerContext = { request: context.req, response: context.res };
-  try {
-    const data = await fetchBackendFromServer({
-      endpoint: "/members",
-      method: "GET",
-      authenticatedCall: true,
-      nextServerContext,
-    });
-    return { props: { initialData: data || [] } };
-  } catch (error) {
-    console.error("Failed to fetch initial member data:", error);
-    return { props: { initialData: null } };
-  }
-};

@@ -5,7 +5,7 @@ import { CirclePlayIcon } from "lucide-react";
 import { CircleAlert } from "lucide-react";
 import { CheckCircle2 } from "lucide-react";
 import { ChevronsUp } from "lucide-react";
-import { QrReader } from "react-qr-reader";
+import dynamic from "next/dynamic";
 import {
   REGISTRATION_STATUS,
   QR_SCAN_STAGE,
@@ -13,7 +13,7 @@ import {
   SCAN_CYCLE_DELAY,
 } from "@/constants/registrations";
 import NoCamera from "../../../public/assets/icons/nocamera_icon.svg";
-import { Result } from "@zxing/library";
+import type { Result } from "@zxing/library";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { fetchBackend } from "@/lib/db";
@@ -24,6 +24,14 @@ import {
   isCancelled,
   isWaitlisted,
 } from "@/lib/registrationStatus";
+
+const QrReader = dynamic(
+  () => import("react-qr-reader").then((module) => module.QrReader),
+  {
+    ssr: false,
+    loading: () => <p role="status">Opening camera…</p>,
+  },
+);
 
 /**
  * MAIN EVENT CHECK-IN COMPONENT

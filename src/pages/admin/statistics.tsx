@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { fetchBackendFromServer } from "@/lib/db";
-import { GetServerSideProps } from "next";
+import { useMembers } from "@/queries/members";
+import MemberLoading from "@/components/MemberLoading";
 import { Member } from "@/types";
 import {
   Users,
@@ -617,12 +617,13 @@ function TreemapContent(props: any) {
 }
 
 // main page
-type Props = {
-  membersData: Member[] | null;
-};
+export default function StatisticsPage() {
+  const { data, isError, retry } = useMembers();
+  if (!data) return <MemberLoading statistics error={isError} retry={retry} />;
+  return <Statistics members={data} />;
+}
 
-export default function StatisticsPage({ membersData }: Props) {
-  const members = useMemo(() => membersData ?? [], [membersData]);
+function Statistics({ members }: { members: Member[] }) {
   const memberYears = useMemo(() => {
     const years = new Set<string>();
     for (const m of members) {
@@ -1161,25 +1162,3 @@ export default function StatisticsPage({ membersData }: Props) {
     </main>
   );
 }
-
-export const getServerSideProps: GetServerSideProps = async (context) => {
-  try {
-    const membersData = await fetchBackendFromServer({
-      endpoint: "/members",
-      method: "GET",
-      nextServerContext: {
-        request: context.req,
-        response: context.res,
-      },
-    });
-
-    return {
-      props: { membersData },
-    };
-  } catch (error) {
-    console.error("Failed to fetch member statistics data:", error);
-    return {
-      props: { membersData: null },
-    };
-  }
-};

@@ -20,6 +20,7 @@ import {
   exportToPDF,
   formatTableForExport,
 } from "@/util/exportHelpers";
+import { useToast } from "@/components/ui/use-toast";
 import { useRouter } from "next/router";
 import {
   ChevronLeft,
@@ -44,13 +45,25 @@ export const TableFooter: React.FC<TableFooterProps> = ({
   const total = table.getFilteredRowModel().rows.length;
   const offset = table.getState().pagination.pageIndex * pageSize;
 
-  const handleExport = (format: string) => {
-    const rows = formatTableForExport(table);
-    const fileName = `${router.query.eventId}_${router.query.year}`;
-    if (format === "pdf") {
-      exportToPDF(rows, fileName);
-    } else {
-      exportToCSV(rows, fileName);
+  const { toast } = useToast();
+  const [exporting, setExporting] = React.useState(false);
+  const handleExport = async (format: string) => {
+    setExporting(true);
+    try {
+      const rows = formatTableForExport(table);
+      const fileName = `${router.query.eventId}_${router.query.year}`;
+      if (format === "pdf") {
+        await exportToPDF(rows, fileName);
+      } else {
+        exportToCSV(rows, fileName);
+      }
+    } catch {
+      toast({
+        description: "Couldn’t export registrations. Try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -61,13 +74,16 @@ export const TableFooter: React.FC<TableFooterProps> = ({
           <Button
             variant="outline"
             disabled={
+              exporting ||
               !total ||
               !table.getVisibleLeafColumns().some((column) => column.accessorFn)
             }
             className="gap-2 border-bt-blue-300 bg-bt-blue-500 px-3 shadow-none"
           >
             <Download className="h-4 w-4" />
-            <div className="font-semibold">Export Files</div>
+            <div className="font-semibold">
+              {exporting ? "Preparing export…" : "Export Files"}
+            </div>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="border-bt-blue-300 bg-bt-blue-500">

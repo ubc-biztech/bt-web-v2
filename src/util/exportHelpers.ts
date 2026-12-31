@@ -1,15 +1,6 @@
 import { Registration } from "@/types/types";
 import { Table } from "@tanstack/react-table";
-import pdfMake from "pdfmake/build/pdfmake";
-import pdfFonts from "pdfmake/build/vfs_fonts";
 import { PageOrientation } from "pdfmake/interfaces";
-
-// pdfmake 0.2.14 nests the fonts; newer 0.2 releases export the map directly.
-const fontBundle = pdfFonts as unknown as {
-  pdfMake?: { vfs: typeof pdfMake.vfs };
-};
-pdfMake.vfs =
-  fontBundle.pdfMake?.vfs ?? (pdfFonts as unknown as typeof pdfMake.vfs);
 
 // Format timestamp to readable date string
 function formatTimestamp(value: number): string {
@@ -62,10 +53,21 @@ export function exportToCSV(
   document.body.removeChild(link);
 }
 
-export function exportToPDF(
+export async function exportToPDF(
   data: Record<string, unknown>[],
   fileName = "data",
 ) {
+  const [{ default: pdfMake }, { default: pdfFonts }] = await Promise.all([
+    import("pdfmake/build/pdfmake"),
+    import("pdfmake/build/vfs_fonts"),
+  ]);
+  // pdfmake 0.2.14 nests the fonts; newer 0.2 releases export the map directly.
+  const fontBundle = pdfFonts as unknown as {
+    pdfMake?: { vfs: typeof pdfMake.vfs };
+  };
+  pdfMake.vfs =
+    fontBundle.pdfMake?.vfs ?? (pdfFonts as unknown as typeof pdfMake.vfs);
+
   const columns = Object.keys(data[0]);
   const rows = data.map((row) =>
     columns.map((col) => {

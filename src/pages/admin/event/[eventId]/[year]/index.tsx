@@ -1,6 +1,6 @@
 import { useRouter } from "next/router";
 import { DataTable } from "@/components/RegistrationTable/data-table";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { GetServerSideProps } from "next";
 import { fetchBackend, fetchBackendFromServer } from "@/lib/db";
@@ -10,7 +10,7 @@ import {
 } from "@/lib/registrationQuery";
 import type { Audience } from "@/components/EventsDashboard/RegistrationView";
 import { Registration } from "@/types/types";
-import { BiztechEvent, RegistrationQuestion } from "@/types";
+import { RegistrationQuestion } from "@/types";
 import Link from "next/link";
 import {
   ChartLine,
@@ -21,10 +21,23 @@ import {
   UsersRound,
 } from "lucide-react";
 import DynamicTabs from "@/components/EventsDashboard/Tabs";
-import TeamsTab from "@/components/EventsDashboard/TeamsTab";
-import AnalyticsTab from "@/components/EventsDashboard/AnalyticsTab";
-import FeedbackTab from "@/components/EventsDashboard/FeedbackTab";
 import EventOverviewGraphic from "@/components/EventsDashboard/EventOverviewGraphic";
+
+import dynamic from "next/dynamic";
+import PageLoadingState from "@/components/Common/PageLoadingState";
+
+const AnalyticsTab = dynamic(
+  () => import("@/components/EventsDashboard/AnalyticsTab"),
+  { loading: PageLoadingState },
+);
+const FeedbackTab = dynamic(
+  () => import("@/components/EventsDashboard/FeedbackTab"),
+  { loading: PageLoadingState },
+);
+const TeamsTab = dynamic(
+  () => import("@/components/EventsDashboard/TeamsTab"),
+  { loading: PageLoadingState },
+);
 
 type Props = {
   initialData: Registration[] | null;
@@ -49,9 +62,25 @@ function EventDashboard({ initialData, eventData }: Props) {
   const [registrations, setRegistrations] = useState(initialData ?? []);
   const data = initialData === null ? null : registrations;
   const readVersion = useRef(0);
-  const [dynamicColumns, setDynamicColumns] = useState<
-    ColumnDef<Registration>[]
-  >([]);
+  const dynamicColumns = useMemo<ColumnDef<Registration>[]>(
+    () =>
+      eventData?.registrationQuestions?.map(
+        (question: RegistrationQuestion) => {
+          const alternate = eventData.registrationQuestionsAlternate?.find(
+            (other: RegistrationQuestion) => other.label === question.label,
+          );
+          return {
+            id: question.label,
+            header: question.label,
+            accessorFn: (row: Registration) =>
+              row.dynamicResponses?.[question.questionId] ??
+              row.dynamicResponses?.[alternate?.questionId ?? ""] ??
+              "",
+          };
+        },
+      ) ?? [],
+    [eventData],
+  );
 
   const refreshTable = useCallback(async () => {
     const version = ++readVersion.current;
@@ -83,40 +112,6 @@ function EventDashboard({ initialData, eventData }: Props) {
       }),
     );
   };
-
-  useEffect(() => {
-    if (router.isReady) {
-      if (eventId && year) {
-        fetchBackend({
-          endpoint: `/events/${eventId}/${year}`,
-          method: "GET",
-          authenticatedCall: false,
-        }).then((eventDetails: BiztechEvent) => {
-          const questionColumns =
-            eventDetails.registrationQuestions?.map(
-              (q: RegistrationQuestion) => ({
-                id: q.label,
-                header: q.label,
-                accessorFn: (row: any) => {
-                  return (
-                    row.dynamicResponses?.[q.questionId] ??
-                    row.dynamicResponses?.[
-                      (
-                        eventDetails?.registrationQuestionsAlternate as RegistrationQuestion[]
-                      )?.find(
-                        (altQ: RegistrationQuestion) => altQ.label === q.label,
-                      )?.questionId ?? ""
-                    ] ??
-                    ""
-                  );
-                },
-              }),
-            ) || [];
-          setDynamicColumns(questionColumns);
-        });
-      }
-    }
-  }, [router.isReady, eventId, year]);
 
   if (!router.isReady) return null;
 

@@ -85,8 +85,9 @@ export function useEventCounts(eventId?: string, year?: string) {
 /**
  * Hook for admin pages - returns all events without filtering
  */
-export function useAllEvents() {
+export function useAllEvents(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ["events", "all"],
     queryFn: fetchAllEvents,
     staleTime: 60 * 1000,
