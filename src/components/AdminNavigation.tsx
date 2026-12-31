@@ -52,15 +52,11 @@ export default function AdminNavigation() {
   if (!destination) return null;
   return (
     <div
-      role="status"
-      className="pointer-events-none fixed inset-x-0 top-16 z-50 flex flex-col items-center md:left-[250px] md:top-0"
+      role="progressbar"
+      aria-label={`Loading ${destination}`}
+      className="pointer-events-none fixed inset-x-0 top-16 z-50 h-1 overflow-hidden bg-bt-blue-400 md:left-[250px] md:top-0"
     >
-      <div aria-hidden className="h-1 w-full overflow-hidden bg-bt-blue-400">
-        <div className="admin-travel h-full bg-bt-green-300" />
-      </div>
-      <div className="admin-reveal mt-3 rounded-lg border border-bt-blue-300 bg-bt-blue-500 px-4 py-2 text-sm font-medium text-white shadow-lg">
-        Opening {destination}…
-      </div>
+      <div className="admin-travel h-full bg-bt-green-300" />
     </div>
   );
 }

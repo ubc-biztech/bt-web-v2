@@ -59,11 +59,6 @@
     animation: admin-travel 1.4s ease-in-out infinite;
   }
 
-  /* Skip the label on quick navigations. */
-  .admin-reveal {
-    animation: admin-reveal 150ms 200ms both;
-  }
-
   .admin-placeholder {
     animation: admin-pulse 1s ease-in-out infinite alternate;
   }
@@ -75,15 +70,6 @@
   }
   to {
     transform: translateX(290%);
-  }
-}
-
-@keyframes admin-reveal {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
   }
 }
 
