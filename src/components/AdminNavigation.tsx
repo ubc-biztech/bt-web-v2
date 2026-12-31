@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import { useQueryClient } from "@tanstack/react-query";
-import { LoaderCircle } from "lucide-react";
 import { useUserAttributes } from "@/queries/user";
 import { membersQuery } from "@/queries/members";
 
@@ -54,13 +53,12 @@ export default function AdminNavigation() {
   return (
     <div
       role="status"
-      className="pointer-events-none fixed inset-x-0 top-20 z-50 flex justify-center md:left-[250px] md:top-4"
+      className="pointer-events-none fixed inset-x-0 top-16 z-50 flex flex-col items-center md:left-[250px] md:top-0"
     >
-      <div className="flex items-center gap-2 rounded-lg border border-bt-blue-300 bg-bt-blue-500 px-4 py-2 text-sm font-medium text-white shadow-lg">
-        <LoaderCircle
-          aria-hidden
-          className="h-4 w-4 text-bt-green-300 motion-safe:animate-spin"
-        />
+      <div aria-hidden className="h-1 w-full overflow-hidden bg-bt-blue-400">
+        <div className="admin-travel h-full bg-bt-green-300" />
+      </div>
+      <div className="admin-reveal mt-3 rounded-lg border border-bt-blue-300 bg-bt-blue-500 px-4 py-2 text-sm font-medium text-white shadow-lg">
         Opening {destination}…
       </div>
     </div>

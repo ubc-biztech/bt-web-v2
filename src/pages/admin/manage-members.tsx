@@ -721,7 +721,7 @@ export default function ManageMembers() {
                     className="shrink-0"
                   >
                     <RefreshCw
-                      className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`}
+                      className={`h-4 w-4 ${isFetching ? "motion-safe:animate-spin" : ""}`}
                     />
                   </Button>
                 </TooltipTrigger>

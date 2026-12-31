@@ -24,19 +24,29 @@ import DynamicTabs from "@/components/EventsDashboard/Tabs";
 import EventOverviewGraphic from "@/components/EventsDashboard/EventOverviewGraphic";
 
 import dynamic from "next/dynamic";
-import PageLoadingState from "@/components/Common/PageLoadingState";
+
+function TabLoading() {
+  return (
+    <p
+      role="status"
+      className="admin-placeholder py-6 text-center text-bt-blue-100"
+    >
+      Loading…
+    </p>
+  );
+}
 
 const AnalyticsTab = dynamic(
   () => import("@/components/EventsDashboard/AnalyticsTab"),
-  { loading: PageLoadingState },
+  { loading: TabLoading },
 );
 const FeedbackTab = dynamic(
   () => import("@/components/EventsDashboard/FeedbackTab"),
-  { loading: PageLoadingState },
+  { loading: TabLoading },
 );
 const TeamsTab = dynamic(
   () => import("@/components/EventsDashboard/TeamsTab"),
-  { loading: PageLoadingState },
+  { loading: TabLoading },
 );
 
 type Props = {
