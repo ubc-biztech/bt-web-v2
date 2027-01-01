@@ -8,20 +8,32 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { CellContext } from "@tanstack/react-table";
+import type { DataTableProps } from "./types";
 import { ColumnMeta } from "./columns";
 import { Registration } from "@/types/types";
 import { updateRegistrationData, prepareUpdatePayload } from "@/lib/dbUtils";
 import { NfcPopup } from "../NFCWrite/NFCPopup";
 import { useUserNeedsCard } from "@/hooks/useUserNeedsCard";
 import { APPLICATION_STATUS_OPTIONS } from "@/constants/registrations";
-import { getStatusLabel, getStatusColor } from "@/lib/registrationStatus";
+import {
+  getStatusLabel,
+  getStatusColor,
+  isRegistrationStatus,
+} from "@/lib/registrationStatus";
 
 interface TableCellProps extends CellContext<Registration, unknown> {
+  applyRegistrationStatuses?: DataTableProps<Registration>["applyRegistrationStatuses"];
   refreshTable: () => Promise<void>;
 }
 
 export const TableCell = memo(
-  ({ getValue, column, row, refreshTable }: TableCellProps) => {
+  ({
+    getValue,
+    column,
+    row,
+    refreshTable,
+    applyRegistrationStatuses,
+  }: TableCellProps) => {
     const initialValue = getValue();
     const columnMeta = column.columnDef.meta as ColumnMeta;
     const [value, setValue] = useState(initialValue);
@@ -53,7 +65,12 @@ export const TableCell = memo(
     };
 
     const onSelectChange = async (newValue: string) => {
-      if (newValue == value) return;
+      if (
+        newValue === value ||
+        !isRegistrationStatus(newValue) ||
+        !applyRegistrationStatuses
+      )
+        return;
 
       let eventId = row.original["eventID;year"].slice(
         0,
@@ -67,7 +84,9 @@ export const TableCell = memo(
 
       try {
         await updateRegistrationData(row.original.id, row.original.fname, body);
-        setValue(newValue);
+        applyRegistrationStatuses([
+          { email: row.original.id, registrationStatus: newValue },
+        ]);
       } catch (error) {
         console.error("Failed to update registration:", error);
       }
@@ -81,14 +100,15 @@ export const TableCell = memo(
           <>
             <Select onValueChange={onSelectChange} value={status}>
               <SelectTrigger
-                className="rounded-full text-xs text-bt-blue-500 h-fit py-1.5 border-none shadow-inner-md gap-2"
+                aria-label={`Registration status for ${row.original.id}`}
+                className="h-8 gap-1 rounded-full border-none px-2 py-1 text-xs font-semibold text-bt-blue-600 sm:gap-2 sm:px-3"
                 style={{
                   backgroundColor: getStatusColor(status),
                 }}
               >
                 <SelectValue>{getStatusLabel(status)}</SelectValue>
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="border-bt-blue-300 bg-bt-blue-500 text-white">
                 {columnMeta.options?.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
@@ -107,7 +127,7 @@ export const TableCell = memo(
               setValue(Number(e.target.value))
             }
             onBlur={onBlur}
-            className="w-24 h-8"
+            className="h-8 w-20 border-bt-blue-300 bg-bt-blue-500 text-bt-blue-0"
           />
         );
       }

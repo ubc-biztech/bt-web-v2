@@ -81,16 +81,11 @@ export async function updateRegistrationData(
   fname: string,
   body: any,
 ) {
-  console.log("Updating registration data", body);
-  try {
-    await fetchBackend({
-      endpoint: `/registrations/${email}/${fname}`,
-      method: "PUT",
-      data: body,
-    });
-  } catch (e) {
-    console.error("Internal Server Error, Update Failed");
-  }
+  await fetchBackend({
+    endpoint: `/registrations/${email}/${fname}`,
+    method: "PUT",
+    data: body,
+  });
 }
 
 export class UnauthenticatedUserError extends Error {

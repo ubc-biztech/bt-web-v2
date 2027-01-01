@@ -1,10 +1,6 @@
 import React, { useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { EventDialogContent } from "@/components/EventsDashboard/EventDialogContent";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -102,12 +98,12 @@ export const AddAttendeeDialog: React.FC<AddAttendeeDialogProps> = ({
         }
       }}
     >
-      <DialogContent className="max-w-md w-full bg-bt-blue-400">
-        <DialogHeader>
-          <DialogTitle className="text-white">Add Attendee</DialogTitle>
+      <EventDialogContent>
+        <DialogHeader className="pr-6 text-left">
+          <DialogTitle className="text-md leading-tight text-white">
+            Add Attendee
+          </DialogTitle>
         </DialogHeader>
-
-        <div className="w-full h-[1px] bg-[#8DA1D1] my-3" />
 
         <div className="space-y-4">
           {addError && (
@@ -121,10 +117,12 @@ export const AddAttendeeDialog: React.FC<AddAttendeeDialogProps> = ({
             </Label>
             <Input
               id="addEmail"
+              type="email"
+              required
               value={addEmail}
               onChange={(e) => setAddEmail(e.target.value)}
               placeholder="attendee@example.com"
-              className="bg-bt-blue-400 text-white border-[#8DA1D1]"
+              className="mt-1 border-bt-blue-300 bg-bt-blue-500 text-white"
             />
           </div>
           <div>
@@ -133,10 +131,11 @@ export const AddAttendeeDialog: React.FC<AddAttendeeDialogProps> = ({
             </Label>
             <Input
               id="addFname"
+              required
               value={addFname}
               onChange={(e) => setAddFname(e.target.value)}
               placeholder="First name"
-              className="bg-bt-blue-400 text-white border-[#8DA1D1]"
+              className="mt-1 border-bt-blue-300 bg-bt-blue-500 text-white"
             />
           </div>
           <div>
@@ -148,21 +147,19 @@ export const AddAttendeeDialog: React.FC<AddAttendeeDialogProps> = ({
               value={addLname}
               onChange={(e) => setAddLname(e.target.value)}
               placeholder="Last name (optional)"
-              className="bg-bt-blue-400 text-white border-[#8DA1D1]"
+              className="mt-1 border-bt-blue-300 bg-bt-blue-500 text-white"
             />
           </div>
         </div>
 
-        <div className="w-full h-[1px] bg-[#8DA1D1] my-3" />
-
         <Button
           onClick={handleAddAttendee}
-          className="text-bt-blue-400 bg-bt-green-300"
+          variant="green"
           disabled={isAddSubmitting}
         >
           {isAddSubmitting ? "Adding..." : "Add Attendee"}
         </Button>
-      </DialogContent>
+      </EventDialogContent>
     </Dialog>
   );
 };

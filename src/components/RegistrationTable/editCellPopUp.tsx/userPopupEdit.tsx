@@ -10,7 +10,6 @@ import { Input } from "@/components/ui/input";
 import React, { useState } from "react";
 import { updateRegistrationData, prepareUpdatePayload } from "@/lib/dbUtils";
 import { Registration } from "@/types/types";
-import { Table } from "@tanstack/react-table";
 import { APPLICATION_STATUS_OPTIONS } from "@/constants/registrations";
 import { getStatusLabel } from "@/lib/registrationStatus";
 
@@ -18,8 +17,7 @@ interface SelectCellProps {
   row: Registration;
   column: string;
   originalValue: string | number;
-  dropDownList: string[];
-  table: Table<Registration>;
+  dropDownList?: string[];
   refreshTable: () => Promise<void>;
 }
 
@@ -28,7 +26,6 @@ const SelectCell: React.FC<SelectCellProps> = ({
   column,
   originalValue,
   dropDownList,
-  table,
   refreshTable,
 }) => {
   const [value, setValue] = useState(originalValue);
@@ -93,11 +90,11 @@ const SelectCell: React.FC<SelectCellProps> = ({
                 ? "Application status"
                 : "Registration status"
             }
-            className="p3 rounded-none bg-bt-blue-400 text-white p-0 border-0 border-b-2 border-b-bt-blue-100"
+            className="mt-1 border-bt-blue-300 bg-bt-blue-500 text-white"
           >
             <SelectValue>{getLabel(value as string)}</SelectValue>
           </SelectTrigger>
-          <SelectContent className="focus:border-0 bg-bt-blue-400 text-white">
+          <SelectContent className="border-bt-blue-300 bg-bt-blue-500 text-white">
             <SelectGroup>
               {/* Use the key to access the correct dropDownList */}
               {dropDownList.map((item) => (
@@ -110,7 +107,8 @@ const SelectCell: React.FC<SelectCellProps> = ({
         </Select>
       ) : (
         <Input
-          className="p3 rounded-none bg-bt-blue-400 text-white p-0 border-0 border-b-2 border-b-bt-blue-100"
+          className="mt-1 border-bt-blue-300 bg-bt-blue-500 text-white"
+          aria-label="Points"
           type="number"
           value={value}
           onChange={handleInputChange}

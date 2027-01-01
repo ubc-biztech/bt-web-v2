@@ -2,6 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DBRegistrationStatus, Registration } from "@/types/types";
+import {
+  AudienceSelect,
+  getRegistrationView,
+  type AudienceProps,
+} from "./RegistrationView";
+import EventMetrics from "./EventMetrics";
 import { fetchBackend } from "@/lib/db";
 import { OVERALL_RATING_QUESTION_ID } from "@/constants/feedbackQuestionTypes";
 import {
@@ -13,8 +19,6 @@ import {
   XCircle,
   TrendingUp,
   BarChart3,
-  Briefcase,
-  CalendarDays,
   GraduationCap,
   Megaphone,
   Utensils,
@@ -56,7 +60,7 @@ const CHART_COLORS = [
   "#C082D6",
 ];
 
-interface AnalyticsTabProps {
+interface AnalyticsTabProps extends AudienceProps {
   registrations: Registration[] | null;
   eventData: any;
 }
@@ -65,6 +69,7 @@ interface StatusCount {
   label: string;
   count: number;
   color: string;
+  bar: string;
   icon: React.ReactNode;
 }
 
@@ -240,8 +245,71 @@ function PieTooltip({ active, payload }: any) {
 export default function AnalyticsTab({
   registrations,
   eventData,
+  audience,
+  onAudienceChange,
 }: AnalyticsTabProps) {
-  const data = useMemo(() => registrations || [], [registrations]);
+  const { rows: data, waitlistedAttendees } = useMemo(
+    () => getRegistrationView(registrations ?? [], audience),
+    [registrations, audience],
+  );
+  const partners = data.filter((row) => row.isPartner).length;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="w-36 lg:w-40">
+          <AudienceSelect
+            audience={audience}
+            onAudienceChange={onAudienceChange}
+          />
+        </div>
+        <div role="status" className="text-right tabular-nums">
+          <p className="text-md font-semibold">
+            {data.length} {data.length === 1 ? "entry" : "entries"}
+          </p>
+          {audience === "all" && (
+            <p className="text-xs text-bt-blue-100">
+              {data.length - partners} attendee
+              {data.length - partners === 1 ? "" : "s"} and {partners} partner
+              {partners === 1 ? "" : "s"}
+            </p>
+          )}
+          {waitlistedAttendees > 0 && (
+            <p className="text-xs text-bt-blue-100">
+              {waitlistedAttendees} waitlisted excluded
+            </p>
+          )}
+        </div>
+      </div>
+      {data.length ? (
+        <AnalyticsResults
+          data={data}
+          eventData={eventData}
+          audience={audience}
+          excludesWaitlist={waitlistedAttendees > 0}
+        />
+      ) : (
+        <p className="rounded-lg border border-bt-blue-300 bg-bt-blue-500/40 px-4 py-12 text-center text-bt-blue-100">
+          {audience === "all"
+            ? "No registrations yet."
+            : `No ${audience} in this view.`}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function AnalyticsResults({
+  data,
+  eventData,
+  audience,
+  excludesWaitlist,
+}: {
+  excludesWaitlist: boolean;
+  data: Registration[];
+  eventData: AnalyticsTabProps["eventData"];
+  audience: AudienceProps["audience"];
+}) {
   const [timelineMode, setTimelineMode] = useState<"cumulative" | "daily">(
     "cumulative",
   );
@@ -338,7 +406,14 @@ export default function AnalyticsTab({
     count: number;
   };
 
-  const [feedbackData, setFeedbackData] = useState<FeedbackSummary[]>([]);
+  const [summaries, setSummaries] = useState<FeedbackSummary[]>([]);
+  const feedbackData = useMemo(
+    () =>
+      summaries.filter(
+        ({ formType }) => audience === "all" || audience === `${formType}s`,
+      ),
+    [summaries, audience],
+  );
 
   useEffect(() => {
     if (!eventData?.id || !eventData?.year) return;
@@ -370,7 +445,7 @@ export default function AnalyticsTab({
         }
       }
 
-      setFeedbackData(summaries);
+      setSummaries(summaries);
     };
 
     loadFeedback();
@@ -549,205 +624,157 @@ export default function AnalyticsTab({
   }, [data]);
 
   const statusCards: StatusCount[] = useMemo(
-    () => [
-      {
-        label: "Registered",
-        count: statusCounts["registered"] || 0,
-        color: "text-bt-blue-100",
-        icon: <Users className="w-5 h-5 text-bt-blue-100" />,
-      },
-      {
-        label: "Checked In",
-        count: statusCounts["checkedIn"] || 0,
-        color: "text-bt-green-300",
-        icon: <UserCheck className="w-5 h-5 text-bt-green-300" />,
-      },
-      {
-        label: "Waitlisted",
-        count: statusCounts["waitlist"] || 0,
-        color: "text-bt-blue-0",
-        icon: <Clock className="w-5 h-5 text-bt-blue-0" />,
-      },
-      {
-        label: "Accepted",
-        count:
-          (statusCounts["accepted"] || 0) +
-          (statusCounts["acceptedPending"] || 0) +
-          (statusCounts["acceptedComplete"] || 0),
-        color: "text-bt-green-400",
-        icon: <CheckCircle2 className="w-5 h-5 text-bt-green-400" />,
-      },
-      {
-        label: "Incomplete",
-        count: statusCounts["incomplete"] || 0,
-        color: "text-bt-red-200",
-        icon: <AlertTriangle className="w-5 h-5 text-bt-red-200" />,
-      },
-      {
-        label: "Cancelled",
-        count: statusCounts["cancelled"] || 0,
-        color: "text-bt-red-300",
-        icon: <XCircle className="w-5 h-5 text-bt-red-300" />,
-      },
-    ],
-    [statusCounts],
+    () =>
+      [
+        {
+          label: "Registered",
+          bar: "bg-bt-blue-100",
+          count: statusCounts["registered"] || 0,
+          color: "text-bt-blue-100",
+          icon: <Users className="w-5 h-5 text-bt-blue-100" />,
+        },
+        {
+          label: "Checked In",
+          bar: "bg-bt-green-300",
+          count: statusCounts["checkedIn"] || 0,
+          color: "text-bt-green-300",
+          icon: <UserCheck className="w-5 h-5 text-bt-green-300" />,
+        },
+        {
+          label: "Waitlisted",
+          hidden: excludesWaitlist,
+          bar: "bg-bt-blue-0",
+          count: statusCounts["waitlist"] || 0,
+          color: "text-bt-blue-0",
+          icon: <Clock className="w-5 h-5 text-bt-blue-0" />,
+        },
+        {
+          label: "Accepted",
+          bar: "bg-bt-green-500",
+          count: statusCounts.accepted || 0,
+          color: "text-bt-green-400",
+          icon: <CheckCircle2 className="w-5 h-5 text-bt-green-400" />,
+        },
+        {
+          label: "Accepted Pending",
+          hidden: !statusCounts.acceptedPending,
+          bar: "bg-bt-blue-200",
+          count: statusCounts.acceptedPending || 0,
+          color: "text-bt-blue-100",
+          icon: <Clock className="h-5 w-5" />,
+        },
+        {
+          label: "Confirmed",
+          hidden: !statusCounts.acceptedComplete,
+          bar: "bg-bt-green-400",
+          count: statusCounts.acceptedComplete || 0,
+          color: "text-bt-green-400",
+          icon: <CheckCircle2 className="h-5 w-5" />,
+        },
+        {
+          label: "Incomplete",
+          bar: "bg-bt-red-200",
+          count: statusCounts["incomplete"] || 0,
+          color: "text-bt-red-200",
+          icon: <AlertTriangle className="w-5 h-5 text-bt-red-200" />,
+        },
+        {
+          label: "Cancelled",
+          bar: "bg-bt-red-400",
+          count: statusCounts["cancelled"] || 0,
+          color: "text-bt-red-300",
+          icon: <XCircle className="w-5 h-5 text-bt-red-300" />,
+        },
+      ].filter((item) => !item.hidden),
+    [statusCounts, excludesWaitlist],
   );
 
   // application status
   const applicationCounts = useMemo(() => {
-    if (!eventData?.isApplicationBased) return null;
+    if (!eventData?.isApplicationBased || audience === "partners") return null;
     const counts: Record<string, number> = {};
     data.forEach((r) => {
+      if (r.isPartner) return;
       const status = r.applicationStatus || "pending";
       counts[status] = (counts[status] || 0) + 1;
     });
-    return counts;
-  }, [data, eventData]);
+    return Object.keys(counts).length ? counts : null;
+  }, [data, eventData, audience]);
 
-  const metrics = useMemo(() => {
-    const total = data.length;
-    const attendeeRegistrations = data.filter((r) => !r.isPartner);
-    const attendees = attendeeRegistrations.length;
-    const partners = data.filter((r) => r.isPartner).length;
-    const checkedIn = attendeeRegistrations.filter(
-      (r) => r.registrationStatus === DBRegistrationStatus.CHECKED_IN,
+  // Application-based events check in confirmed attendees. Partners don't apply.
+  const checkins = useMemo(() => {
+    const confirmedOnly =
+      eventData?.isApplicationBased && audience !== "partners";
+    const eligible = data.filter((row) => {
+      if (audience === "all" && row.isPartner) return false;
+      return (
+        !confirmedOnly ||
+        row.registrationStatus === DBRegistrationStatus.ACCEPTED_COMPLETE ||
+        row.registrationStatus === DBRegistrationStatus.CHECKED_IN
+      );
+    });
+    const checkedIn = eligible.filter(
+      (row) => row.registrationStatus === DBRegistrationStatus.CHECKED_IN,
     ).length;
-    // Check-in replaces acceptedComplete, so include both confirmed statuses.
-    const checkinAttendees = eventData?.isApplicationBased
-      ? attendeeRegistrations.filter(
-          (r) =>
-            r.registrationStatus === DBRegistrationStatus.ACCEPTED_COMPLETE ||
-            r.registrationStatus === DBRegistrationStatus.CHECKED_IN,
-        ).length
-      : attendees;
-    const capacity = eventData?.capac || 0;
-    const checkinRate =
-      checkinAttendees > 0
-        ? ((checkedIn / checkinAttendees) * 100).toFixed(1)
-        : "0";
-    const fillRate =
-      capacity > 0 ? ((total / capacity) * 100).toFixed(1) : "N/A";
-
     return {
-      total,
-      attendees,
-      partners,
-      checkedIn,
-      checkinAttendees,
-      capacity,
-      checkinRate,
-      fillRate,
+      count: checkedIn,
+      total: eligible.length,
+      rate: eligible.length
+        ? `${((checkedIn / eligible.length) * 100).toFixed(1)}%`
+        : "—",
+      label:
+        audience === "partners"
+          ? "partners"
+          : confirmedOnly
+            ? "confirmed attendees"
+            : "attendees",
     };
-  }, [data, eventData]);
+  }, [data, eventData, audience]);
 
-  // faculty
-  const facultyDistribution = useMemo(() => {
-    const counts: Record<string, number> = {};
-    data.forEach((r) => {
-      const faculty = r.basicInformation?.faculty || "Unknown";
-      if (faculty) counts[faculty] = (counts[faculty] || 0) + 1;
-    });
-    const total = data.length || 1;
-    return Object.entries(counts)
-      .map(([label, count]) => ({
-        label,
-        count,
-        percentage: Math.round((count / total) * 100),
-      }))
-      .sort((a, b) => b.count - a.count);
-  }, [data]);
-
-  // year
-  const yearDistribution = useMemo(() => {
-    const counts: Record<string, number> = {};
-    data.forEach((r) => {
-      const year = r.basicInformation?.year || "Unknown";
-      if (year) counts[year] = (counts[year] || 0) + 1;
-    });
-    const total = data.length || 1;
-    return Object.entries(counts)
-      .map(([label, count]) => ({
-        label,
-        count,
-        percentage: Math.round((count / total) * 100),
-      }))
-      .sort((a, b) => b.count - a.count);
-  }, [data]);
-
-  // diet
-  const dietDistribution = useMemo(() => {
-    const counts: Record<string, number> = {};
-    data.forEach((r) => {
-      const diet = r.basicInformation?.diet || "None specified";
-      if (diet) counts[diet] = (counts[diet] || 0) + 1;
-    });
-    const total = data.length || 1;
-    return Object.entries(counts)
-      .map(([label, count]) => ({
-        label,
-        count,
-        percentage: Math.round((count / total) * 100),
-      }))
-      .sort((a, b) => b.count - a.count);
-  }, [data]);
-
-  // gender
-  const genderDistribution = useMemo(() => {
-    const counts: Record<string, number> = {};
-    data.forEach((r) => {
-      const gender = r.basicInformation?.gender || "Not specified";
-      if (gender) counts[gender] = (counts[gender] || 0) + 1;
-    });
-    const total = data.length || 1;
-    return Object.entries(counts)
-      .map(([label, count]) => ({
-        label,
-        count,
-        percentage: Math.round((count / total) * 100),
-        total,
-      }))
-      .sort((a, b) => b.count - a.count);
-  }, [data]);
-
-  // major
-  const majorDistribution = useMemo(() => {
-    const counts: Record<string, number> = {};
-    data.forEach((r) => {
-      const major = r.basicInformation?.major || "Unknown";
-      if (major) counts[major] = (counts[major] || 0) + 1;
-    });
-    const total = data.length || 1;
-    return Object.entries(counts)
-      .map(([label, count]) => ({
-        label,
-        count,
-        percentage: Math.round((count / total) * 100),
-      }))
-      .sort((a, b) => b.count - a.count);
-  }, [data]);
-
-  // heard from
-  const heardFromDistribution = useMemo(() => {
-    const counts: Record<string, number> = {};
-    data.forEach((r) => {
-      const source = r.basicInformation?.heardFrom || "Unknown";
-      if (source) {
-        const values = String(source)
-          .split(",")
-          .map((v) => v.trim());
-        values.forEach((v) => {
-          if (v) counts[v] = (counts[v] || 0) + 1;
-        });
+  const {
+    facultyDistribution,
+    yearDistribution,
+    dietDistribution,
+    genderDistribution,
+    majorDistribution,
+    heardFromDistribution,
+  } = useMemo(() => {
+    function distribution(
+      field: keyof Registration["basicInformation"],
+      missing = "Unknown",
+    ) {
+      const counts = new Map<string, number>();
+      let unanswered = 0;
+      for (const row of data) {
+        const answer = String(row.basicInformation?.[field] ?? "").trim();
+        if (!answer) {
+          unanswered++;
+          continue;
+        }
+        const values = field === "heardFrom" ? answer.split(",") : [answer];
+        for (const value of values) {
+          const label = value.trim();
+          if (label) counts.set(label, (counts.get(label) ?? 0) + 1);
+        }
       }
-    });
-    const total = data.length || 1;
-    return Object.entries(counts)
-      .map(([label, count]) => ({
+      // Partner forms often omit student fields entirely.
+      if (!counts.size) return [];
+      if (unanswered)
+        counts.set(missing, (counts.get(missing) ?? 0) + unanswered);
+      return Array.from(counts, ([label, count]) => ({
         label,
         count,
-        percentage: Math.round((count / total) * 100),
-      }))
-      .sort((a, b) => b.count - a.count);
+        percentage: Math.round((count / data.length) * 100),
+      })).sort((a, b) => b.count - a.count);
+    }
+    return {
+      facultyDistribution: distribution("faculty"),
+      yearDistribution: distribution("year"),
+      dietDistribution: distribution("diet", "None specified"),
+      genderDistribution: distribution("gender", "Not specified"),
+      majorDistribution: distribution("major"),
+      heardFromDistribution: distribution("heardFrom"),
+    };
   }, [data]);
 
   // reg timeline
@@ -787,8 +814,15 @@ export default function AnalyticsTab({
   }, [timeline]);
 
   const questionDistributions = useMemo(() => {
-    if (!eventData?.registrationQuestions) return [];
-    return eventData.registrationQuestions
+    const questions = [
+      ...(audience === "partners"
+        ? []
+        : (eventData?.registrationQuestions ?? [])),
+      ...(audience === "attendees"
+        ? []
+        : (eventData?.partnerRegistrationQuestions ?? [])),
+    ];
+    return questions
       .filter(
         (q: any) =>
           q.type === "select" ||
@@ -798,7 +832,12 @@ export default function AnalyticsTab({
       )
       .map((q: any) => {
         const counts: Record<string, number> = {};
-        data.forEach((r) => {
+        const isPartnerQuestion =
+          eventData.partnerRegistrationQuestions?.includes(q);
+        const respondents = data.filter(
+          (row) => Boolean(row.isPartner) === Boolean(isPartnerQuestion),
+        );
+        respondents.forEach((r) => {
           const response = r.dynamicResponses?.[q.questionId];
           if (response) {
             const values = String(response)
@@ -809,9 +848,12 @@ export default function AnalyticsTab({
             });
           }
         });
-        const total = data.length || 1;
+        const total = respondents.length || 1;
         return {
-          question: q.label,
+          question:
+            audience === "all" && isPartnerQuestion
+              ? `${q.label} (Partners)`
+              : q.label,
           items: Object.entries(counts)
             .map(([label, count]) => ({
               label,
@@ -822,7 +864,7 @@ export default function AnalyticsTab({
         };
       })
       .filter((d: any) => d.items.length > 0);
-  }, [data, eventData]);
+  }, [data, eventData, audience]);
 
   const HorizontalBar = ({
     items,
@@ -837,7 +879,7 @@ export default function AnalyticsTab({
       <div className="space-y-1.5 md:space-y-2">
         {displayItems.map((item) => (
           <div key={item.label} className="flex items-center gap-2 md:gap-3">
-            <span className="text-xs md:text-sm text-muted-foreground w-20 md:w-28 truncate text-right shrink-0">
+            <span className="w-1/3 shrink-0 break-words text-xs text-bt-blue-0">
               {item.label}
             </span>
             <div className="flex-1 h-5 md:h-6 bg-bt-blue-500/30 rounded overflow-hidden">
@@ -846,16 +888,16 @@ export default function AnalyticsTab({
                 style={{ width: `${(item.count / maxCount) * 100}%` }}
               />
             </div>
-            <span className="text-xs md:text-sm font-medium w-12 md:w-16 text-right shrink-0">
+            <span className="w-[5.5rem] shrink-0 text-right text-xs font-medium tabular-nums">
               {item.count}{" "}
-              <span className="text-muted-foreground text-[10px] md:text-xs">
+              <span className="text-bt-blue-100 text-xs">
                 ({item.percentage}%)
               </span>
             </span>
           </div>
         ))}
         {items.length > maxItems && (
-          <p className="text-[10px] md:text-xs text-muted-foreground text-center mt-2">
+          <p className="text-xs text-bt-blue-100 text-center mt-2">
             +{items.length - maxItems} more
           </p>
         )}
@@ -863,277 +905,109 @@ export default function AnalyticsTab({
     );
   };
 
-  if (!data.length) {
-    return (
-      <div className="flex flex-col items-center justify-center h-40">
-        <BarChart3 className="w-12 h-12 text-muted-foreground opacity-50 mb-4" />
-        <p className="text-muted-foreground">no registration data yet</p>
-      </div>
-    );
-  }
+  const other =
+    data.length - statusCards.reduce((sum, item) => sum + item.count, 0);
+  const cards = other
+    ? [
+        ...statusCards,
+        {
+          label: "Other",
+          count: other,
+          color: "text-bt-blue-0",
+          bar: "bg-bt-blue-200",
+          icon: null,
+        },
+      ]
+    : statusCards;
 
   return (
-    <div className="space-y-4 md:space-y-6">
-      {/* kpi cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 md:gap-3">
-        {/* total registrations */}
-        <Card className="border-bt-blue-300/30 bg-bt-blue-500/40">
-          <CardContent className="pt-3 pb-3 md:pt-4 md:pb-4 px-3 md:px-4">
-            <div className="flex items-center gap-2 mb-1">
-              <div className="rounded-lg bg-bt-blue-600/60 p-1.5">
-                <Users className="w-3.5 h-3.5 md:w-4 md:h-4 text-bt-green-300" />
-              </div>
-              <p className="text-[10px] md:text-xs text-bt-blue-100">
-                Registrations
-              </p>
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <p className="text-2xl md:text-3xl font-bold">{metrics.total}</p>
-              {metrics.capacity > 0 && (
-                <span className="text-xs md:text-sm text-bt-blue-200">
-                  / {metrics.capacity}
-                </span>
-              )}
-            </div>
-            {metrics.fillRate !== "N/A" && (
-              <div className="mt-1.5 h-1.5 rounded-full bg-bt-blue-500/50 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-bt-green-400 transition-all duration-500"
-                  style={{
-                    width: `${Math.min(parseFloat(metrics.fillRate), 100)}%`,
-                  }}
-                />
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* check-in rate */}
-        <Card className="border-bt-blue-300/30 bg-bt-blue-500/40">
-          <CardContent className="pt-3 pb-3 md:pt-4 md:pb-4 px-3 md:px-4">
-            <div className="flex items-center gap-2 mb-1">
-              <div className="rounded-lg bg-bt-blue-600/60 p-1.5">
-                <UserCheck className="w-3.5 h-3.5 md:w-4 md:h-4 text-bt-green-300" />
-              </div>
-              <p className="text-[10px] md:text-xs text-bt-blue-100">
-                Check-In Rate
-              </p>
-            </div>
-            <p className="text-2xl md:text-3xl font-bold text-bt-green-300">
-              {metrics.checkinRate}%
-            </p>
-            <p className="text-[10px] md:text-xs text-bt-blue-200 mt-0.5">
-              {metrics.checkedIn} / {metrics.checkinAttendees}{" "}
-              {eventData?.isApplicationBased
-                ? "confirmed attendees"
-                : "attendees"}
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* attendees vs partners */}
-        <Card className="border-bt-blue-300/30 bg-bt-blue-500/40">
-          <CardContent className="pt-3 pb-3 md:pt-4 md:pb-4 px-3 md:px-4">
-            <div className="flex items-center gap-2 mb-1">
-              <div className="rounded-lg bg-bt-blue-600/60 p-1.5">
-                <Briefcase className="w-3.5 h-3.5 md:w-4 md:h-4 text-bt-green-300" />
-              </div>
-              <p className="text-[10px] md:text-xs text-bt-blue-100">
-                Breakdown
-              </p>
-            </div>
-            <p className="text-2xl md:text-3xl font-bold">
-              {metrics.attendees}
-            </p>
-            <p className="text-[10px] md:text-xs text-bt-blue-200 mt-0.5">
-              attendees{" "}
-              {metrics.partners > 0 && (
-                <span>
-                  + {metrics.partners} partner{metrics.partners !== 1 && "s"}
-                </span>
-              )}
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* peak day */}
-        {peakDay && (
-          <Card className="border-bt-blue-300/30 bg-bt-blue-500/40">
-            <CardContent className="pt-3 pb-3 md:pt-4 md:pb-4 px-3 md:px-4">
-              <div className="flex items-center gap-2 mb-1">
-                <div className="rounded-lg bg-bt-blue-600/60 p-1.5">
-                  <TrendingUp className="w-3.5 h-3.5 md:w-4 md:h-4 text-bt-green-300" />
-                </div>
-                <p className="text-[10px] md:text-xs text-bt-blue-100">
-                  Peak Day
-                </p>
-              </div>
-              <p className="text-2xl md:text-3xl font-bold">{peakDay.daily}</p>
-              <p className="text-[10px] md:text-xs text-bt-blue-200 mt-0.5">
-                on {peakDay.day}
-              </p>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* avg daily */}
-        {timeline.length > 1 && (
-          <Card className="border-bt-blue-300/30 bg-bt-blue-500/40">
-            <CardContent className="pt-3 pb-3 md:pt-4 md:pb-4 px-3 md:px-4">
-              <div className="flex items-center gap-2 mb-1">
-                <div className="rounded-lg bg-bt-blue-600/60 p-1.5">
-                  <CalendarDays className="w-3.5 h-3.5 md:w-4 md:h-4 text-bt-green-300" />
-                </div>
-                <p className="text-[10px] md:text-xs text-bt-blue-100">
-                  Avg / Day
-                </p>
-              </div>
-              <p className="text-2xl md:text-3xl font-bold">
-                {avgDailyRegistrations}
-              </p>
-              <p className="text-[10px] md:text-xs text-bt-blue-200 mt-0.5">
-                over {timeline.length} day{timeline.length !== 1 && "s"}
-              </p>
-            </CardContent>
-          </Card>
-        )}
-      </div>
-
-      {/* status breakdown */}
-      <Card className="border-bt-blue-300/30 bg-bt-blue-500/40">
-        <CardHeader className="pb-3 md:pb-4">
-          <CardTitle className="text-base md:text-lg flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-bt-green-300" />
+    <div className="space-y-4">
+      <Card className="border-bt-blue-300 bg-bt-blue-500/40">
+        <CardHeader className="p-4 pb-0 sm:p-5 sm:pb-0">
+          <CardTitle className="flex items-center gap-2 text-md">
+            <TrendingUp className="h-5 w-5 text-bt-green-300" />
             Registration Status
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-3 lg:grid-cols-6 gap-2 md:gap-3">
-            {statusCards.map((s) => (
-              <div
-                key={s.label}
-                className="flex flex-col md:flex-row items-center md:items-center gap-1 md:gap-3 p-2 md:p-3 rounded-lg bg-bt-blue-600/40"
-              >
-                <span className="hidden md:block">{s.icon}</span>
-                <div className="text-center md:text-left">
-                  <p className={`text-lg md:text-xl font-bold ${s.color}`}>
-                    {s.count}
-                  </p>
-                  <p className="text-[10px] md:text-xs text-muted-foreground">
-                    {s.label}
-                  </p>
+        <CardContent className="p-4 sm:p-5">
+          <div className="grid grid-cols-3 gap-x-2 gap-y-4 xl:grid-flow-col xl:auto-cols-fr xl:grid-cols-none">
+            {cards.map((item) => (
+              <div key={item.label} className="flex flex-col items-start gap-1">
+                <div
+                  className={`flex items-center gap-2 text-lg font-bold leading-tight tabular-nums sm:text-xl ${item.color}`}
+                >
+                  <span className="hidden sm:block">{item.icon}</span>
+                  {item.count}
                 </div>
+                <p className="text-xs font-medium text-bt-blue-0">
+                  {item.label}
+                </p>
               </div>
             ))}
           </div>
-
-          {/* status bar */}
-          {metrics.total > 0 && (
-            <div className="mt-4 h-3 md:h-4 rounded-full overflow-hidden flex bg-bt-blue-600/40">
-              {(statusCounts["checkedIn"] || 0) > 0 && (
+          <div
+            aria-hidden
+            className="mt-5 flex h-2 overflow-hidden rounded-full"
+          >
+            {cards
+              .filter((item) => item.count > 0)
+              .map((item) => (
                 <div
-                  className="h-full bg-bt-green-300 transition-all duration-500"
-                  style={{
-                    width: `${((statusCounts["checkedIn"] || 0) / metrics.total) * 100}%`,
-                  }}
-                  title={`Checked In: ${statusCounts["checkedIn"]}`}
+                  key={item.label}
+                  className={item.bar}
+                  style={{ width: `${(item.count / data.length) * 100}%` }}
+                  title={`${item.label} (${item.count})`}
                 />
-              )}
-              {(statusCounts["registered"] || 0) > 0 && (
-                <div
-                  className="h-full bg-bt-blue-100 transition-all duration-500"
-                  style={{
-                    width: `${((statusCounts["registered"] || 0) / metrics.total) * 100}%`,
-                  }}
-                  title={`Registered: ${statusCounts["registered"]}`}
-                />
-              )}
-              {(statusCounts["accepted"] || 0) +
-                (statusCounts["acceptedPending"] || 0) +
-                (statusCounts["acceptedComplete"] || 0) >
-                0 && (
-                <div
-                  className="h-full bg-bt-green-500 transition-all duration-500"
-                  style={{
-                    width: `${(((statusCounts["accepted"] || 0) + (statusCounts["acceptedPending"] || 0) + (statusCounts["acceptedComplete"] || 0)) / metrics.total) * 100}%`,
-                  }}
-                  title="Accepted"
-                />
-              )}
-              {(statusCounts["waitlist"] || 0) > 0 && (
-                <div
-                  className="h-full bg-bt-blue-0 transition-all duration-500"
-                  style={{
-                    width: `${((statusCounts["waitlist"] || 0) / metrics.total) * 100}%`,
-                  }}
-                  title={`Waitlisted: ${statusCounts["waitlist"]}`}
-                />
-              )}
-              {(statusCounts["incomplete"] || 0) > 0 && (
-                <div
-                  className="h-full bg-bt-red-200 transition-all duration-500"
-                  style={{
-                    width: `${((statusCounts["incomplete"] || 0) / metrics.total) * 100}%`,
-                  }}
-                  title={`Incomplete: ${statusCounts["incomplete"]}`}
-                />
-              )}
-              {(statusCounts["cancelled"] || 0) > 0 && (
-                <div
-                  className="h-full bg-bt-red-400 transition-all duration-500"
-                  style={{
-                    width: `${((statusCounts["cancelled"] || 0) / metrics.total) * 100}%`,
-                  }}
-                  title={`Cancelled: ${statusCounts["cancelled"]}`}
-                />
-              )}
-            </div>
-          )}
-          <div className="flex flex-wrap gap-x-3 gap-y-1 md:gap-4 mt-2 text-[10px] md:text-xs text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-bt-green-300" /> Checked
-              In
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-bt-blue-100" />{" "}
-              Registered
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-bt-green-500" /> Accepted
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-bt-blue-0" /> Waitlisted
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-bt-red-200" /> Incomplete
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-bt-red-400" /> Cancelled
-            </span>
+              ))}
           </div>
         </CardContent>
       </Card>
 
+      <EventMetrics
+        items={[
+          {
+            label:
+              audience === "all" ? "Attendee check-in rate" : "Check-in rate",
+            value: checkins.rate,
+            detail: `${checkins.count} of ${checkins.total} ${checkins.label}`,
+          },
+          audience !== "partners" &&
+            eventData?.capac > 0 && {
+              label: "Event capacity",
+              value: eventData.capac,
+            },
+          !!peakDay && {
+            label: "Peak day",
+            value: peakDay.day,
+            detail: `${peakDay.daily} ${peakDay.daily === 1 ? "entry" : "entries"}`,
+          },
+          timeline.length > 1 && {
+            label: "Daily average",
+            value: avgDailyRegistrations,
+            detail: `Across ${timeline.length} active days`,
+          },
+        ]}
+      />
+
       {/* application status */}
       {applicationCounts && (
-        <Card className="border-bt-blue-300/30 bg-bt-blue-500/40">
-          <CardHeader className="pb-3 md:pb-4">
-            <CardTitle className="text-base md:text-lg flex items-center gap-2">
+        <Card className="border-bt-blue-300 bg-bt-blue-500/40">
+          <CardHeader className="p-4 pb-3 sm:p-5 sm:pb-4">
+            <CardTitle className="text-md flex items-center gap-2 leading-tight">
               <CheckCircle2 className="w-4 h-4 md:w-5 md:h-5 text-bt-green-300" />
               Application Status
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
+          <CardContent className="px-4 pb-4 sm:px-5 sm:pb-5">
+            <div className="grid grid-cols-3 gap-x-2 gap-y-4 xl:grid-flow-col xl:auto-cols-fr xl:grid-cols-none">
               {Object.entries(applicationCounts)
                 .sort(([, a], [, b]) => b - a)
                 .map(([status, count]) => (
-                  <div
-                    key={status}
-                    className="p-3 rounded-lg bg-bt-blue-600/40 text-center"
-                  >
-                    <p className="text-2xl font-bold">{count}</p>
-                    <p className="text-xs text-muted-foreground capitalize">
+                  <div key={status} className="space-y-1">
+                    <p className="text-lg font-bold leading-tight tabular-nums sm:text-xl">
+                      {count}
+                    </p>
+                    <p className="text-xs font-medium capitalize text-bt-blue-0">
                       {status}
                     </p>
                   </div>
@@ -1145,17 +1019,18 @@ export default function AnalyticsTab({
 
       {/* registration timeline */}
       {timeline.length > 1 && (
-        <Card className="border-bt-blue-300/30 bg-bt-blue-500/40">
-          <CardHeader className="pb-2 md:pb-3">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <CardTitle className="text-base md:text-lg flex items-center gap-2">
+        <Card className="border-bt-blue-300 bg-bt-blue-500/40">
+          <CardHeader className="p-4 pb-3 sm:p-5 sm:pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <CardTitle className="text-md flex items-center gap-2 leading-tight">
                 <BarChart3 className="w-4 h-4 md:w-5 md:h-5 text-bt-green-300" />
                 Registration Timeline
               </CardTitle>
-              <div className="flex bg-bt-blue-600/60 rounded-lg p-0.5 border border-bt-blue-300/20">
+              <div className="flex rounded-lg border border-bt-blue-300 bg-bt-blue-500 p-1">
                 <button
+                  aria-pressed={timelineMode === "cumulative"}
                   onClick={() => setTimelineMode("cumulative")}
-                  className={`px-2.5 md:px-3 py-1 text-[10px] md:text-xs rounded-md font-medium transition-colors ${
+                  className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
                     timelineMode === "cumulative"
                       ? "bg-bt-green-400 text-bt-blue-700"
                       : "text-bt-blue-100 hover:text-white"
@@ -1164,8 +1039,9 @@ export default function AnalyticsTab({
                   Cumulative
                 </button>
                 <button
+                  aria-pressed={timelineMode === "daily"}
                   onClick={() => setTimelineMode("daily")}
-                  className={`px-2.5 md:px-3 py-1 text-[10px] md:text-xs rounded-md font-medium transition-colors ${
+                  className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
                     timelineMode === "daily"
                       ? "bg-bt-green-400 text-bt-blue-700"
                       : "text-bt-blue-100 hover:text-white"
@@ -1176,7 +1052,7 @@ export default function AnalyticsTab({
               </div>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-4 pb-4 sm:px-5 sm:pb-5">
             <div className="w-full h-[200px] md:h-[280px]">
               <ResponsiveContainer width="100%" height="100%">
                 {timelineMode === "cumulative" ? (
@@ -1301,17 +1177,17 @@ export default function AnalyticsTab({
 
       {/* gender + heard from */}
       {(genderDistribution.length > 0 || heardFromDistribution.length > 0) && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+        <div className="grid grid-cols-1 gap-4 empty:hidden lg:grid-cols-2 [&>*:only-child]:col-span-full">
           {/* gender */}
           {genderDistribution.length > 0 && (
-            <Card className="border-bt-blue-300/30 bg-bt-blue-500/40">
-              <CardHeader className="pb-2 md:pb-3">
-                <CardTitle className="text-base md:text-lg flex items-center gap-2">
+            <Card className="border-bt-blue-300 bg-bt-blue-500/40">
+              <CardHeader className="p-4 pb-3 sm:p-5 sm:pb-4">
+                <CardTitle className="text-md flex items-center gap-2 leading-tight">
                   <UserCircle className="w-4 h-4 md:w-5 md:h-5 text-bt-green-300" />
                   Gender
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="px-4 pb-4 sm:px-5 sm:pb-5">
                 <div className="w-full h-[200px] md:h-[240px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
@@ -1355,14 +1231,14 @@ export default function AnalyticsTab({
 
           {/* heard from */}
           {heardFromDistribution.length > 0 && (
-            <Card className="border-bt-blue-300/30 bg-bt-blue-500/40">
-              <CardHeader className="pb-3 md:pb-4">
-                <CardTitle className="text-base md:text-lg flex items-center gap-2">
+            <Card className="border-bt-blue-300 bg-bt-blue-500/40">
+              <CardHeader className="p-4 pb-3 sm:p-5 sm:pb-4">
+                <CardTitle className="text-md flex items-center gap-2 leading-tight">
                   <Megaphone className="w-4 h-4 md:w-5 md:h-5 text-bt-green-300" />
                   How Did They Hear About Us?
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="px-4 pb-4 sm:px-5 sm:pb-5">
                 <HorizontalBar items={heardFromDistribution} />
               </CardContent>
             </Card>
@@ -1371,17 +1247,17 @@ export default function AnalyticsTab({
       )}
 
       {/* demographics */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+      <div className="grid grid-cols-1 gap-4 empty:hidden lg:grid-cols-2 [&>*:only-child]:col-span-full">
         {/* faculty */}
         {facultyDistribution.length > 0 && (
-          <Card className="border-bt-blue-300/30 bg-bt-blue-500/40">
-            <CardHeader className="pb-3 md:pb-4">
-              <CardTitle className="text-base md:text-lg flex items-center gap-2">
+          <Card className="border-bt-blue-300 bg-bt-blue-500/40">
+            <CardHeader className="p-4 pb-3 sm:p-5 sm:pb-4">
+              <CardTitle className="text-md flex items-center gap-2 leading-tight">
                 <GraduationCap className="w-4 h-4 md:w-5 md:h-5 text-bt-green-300" />
                 Faculty
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 pb-4 sm:px-5 sm:pb-5">
               <HorizontalBar items={facultyDistribution} />
             </CardContent>
           </Card>
@@ -1389,14 +1265,14 @@ export default function AnalyticsTab({
 
         {/* year */}
         {yearDistribution.length > 0 && (
-          <Card className="border-bt-blue-300/30 bg-bt-blue-500/40">
-            <CardHeader className="pb-3 md:pb-4">
-              <CardTitle className="text-base md:text-lg flex items-center gap-2">
+          <Card className="border-bt-blue-300 bg-bt-blue-500/40">
+            <CardHeader className="p-4 pb-3 sm:p-5 sm:pb-4">
+              <CardTitle className="text-md flex items-center gap-2 leading-tight">
                 <BookOpen className="w-4 h-4 md:w-5 md:h-5 text-bt-green-300" />
                 Year Level
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 pb-4 sm:px-5 sm:pb-5">
               <HorizontalBar items={yearDistribution} />
             </CardContent>
           </Card>
@@ -1404,14 +1280,14 @@ export default function AnalyticsTab({
 
         {/* major */}
         {majorDistribution.length > 0 && (
-          <Card className="border-bt-blue-300/30 bg-bt-blue-500/40">
-            <CardHeader className="pb-3 md:pb-4">
-              <CardTitle className="text-base md:text-lg flex items-center gap-2">
+          <Card className="border-bt-blue-300 bg-bt-blue-500/40">
+            <CardHeader className="p-4 pb-3 sm:p-5 sm:pb-4">
+              <CardTitle className="text-md flex items-center gap-2 leading-tight">
                 <GraduationCap className="w-4 h-4 md:w-5 md:h-5 text-bt-green-300" />
                 Major
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 pb-4 sm:px-5 sm:pb-5">
               <HorizontalBar items={majorDistribution} maxItems={12} />
             </CardContent>
           </Card>
@@ -1419,14 +1295,14 @@ export default function AnalyticsTab({
 
         {/* diet */}
         {dietDistribution.length > 0 && (
-          <Card className="border-bt-blue-300/30 bg-bt-blue-500/40">
-            <CardHeader className="pb-3 md:pb-4">
-              <CardTitle className="text-base md:text-lg flex items-center gap-2">
+          <Card className="border-bt-blue-300 bg-bt-blue-500/40">
+            <CardHeader className="p-4 pb-3 sm:p-5 sm:pb-4">
+              <CardTitle className="text-md flex items-center gap-2 leading-tight">
                 <Utensils className="w-4 h-4 md:w-5 md:h-5 text-bt-green-300" />
                 Dietary Restrictions
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 pb-4 sm:px-5 sm:pb-5">
               <HorizontalBar items={dietDistribution} />
             </CardContent>
           </Card>
@@ -1434,13 +1310,13 @@ export default function AnalyticsTab({
 
         {/* custom questions */}
         {questionDistributions.map((dist: any, idx: number) => (
-          <Card key={idx} className="border-bt-blue-300/30 bg-bt-blue-500/40">
-            <CardHeader className="pb-3 md:pb-4">
-              <CardTitle className="text-base md:text-lg truncate">
+          <Card key={idx} className="border-bt-blue-300 bg-bt-blue-500/40">
+            <CardHeader className="p-4 pb-3 sm:p-5 sm:pb-4">
+              <CardTitle className="text-md break-words leading-tight">
                 {dist.question}
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 pb-4 sm:px-5 sm:pb-5">
               <HorizontalBar items={dist.items} />
             </CardContent>
           </Card>
@@ -1458,12 +1334,12 @@ export default function AnalyticsTab({
           </div>
 
           {feedbackAnalyticsGroups.overallRating && (
-            <Card className="overflow-hidden border-2 border-bt-green-300/55 bg-bt-blue-500/55 shadow-[0_18px_50px_rgba(0,0,0,0.28),inset_0_0_80px_rgba(117,212,80,0.1)]">
-              <CardContent className="p-6 md:p-8">
+            <Card className="border-bt-blue-300 bg-bt-blue-500/40">
+              <CardContent className="p-4 sm:p-5">
                 <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                   <div>
                     <div className="mb-3 flex items-center gap-3">
-                      <div className="rounded-lg bg-bt-green-400/20 p-3 shadow-[0_0_30px_rgba(117,212,80,0.16)]">
+                      <div className="text-bt-green-300">
                         <Star className="h-6 w-6 text-bt-green-300" />
                       </div>
                       <p className="text-base font-semibold uppercase tracking-wide text-bt-green-300 md:text-lg">
@@ -1504,11 +1380,11 @@ export default function AnalyticsTab({
                     )}
                   </div>
 
-                  <div className="rounded-xl border border-bt-green-300/35 bg-bt-green-400/10 px-6 py-5 shadow-[0_0_36px_rgba(117,212,80,0.18)] md:min-w-[260px] md:text-right">
+                  <div className="md:text-right">
                     <p className="text-xs font-semibold uppercase tracking-wide text-bt-green-200">
                       Event score
                     </p>
-                    <p className="mt-1 text-[48px] font-bold leading-none text-bt-green-300 drop-shadow-[0_0_18px_rgba(117,212,80,0.3)] md:text-[56px]">
+                    <p className="mt-1 text-xl font-bold leading-none text-bt-green-300">
                       {feedbackAnalyticsGroups.overallRating.percentage}%
                     </p>
                   </div>
@@ -1528,7 +1404,7 @@ export default function AnalyticsTab({
 
           {/* insight question cards */}
           {feedbackAnalyticsGroups.insightQuestions.length > 0 && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+            <div className="grid grid-cols-1 gap-4 empty:hidden lg:grid-cols-2 [&>*:only-child]:col-span-full">
               {feedbackAnalyticsGroups.insightQuestions.map((q) => {
                 const tag = q.formType === "partner" ? " (Partner)" : "";
 
@@ -1552,9 +1428,9 @@ export default function AnalyticsTab({
                   return (
                     <Card
                       key={questionKey}
-                      className="border-bt-blue-300/30 bg-bt-blue-500/40"
+                      className="border-bt-blue-300 bg-bt-blue-500/40"
                     >
-                      <CardHeader className="pb-3 md:pb-4">
+                      <CardHeader className="p-4 pb-3 sm:p-5 sm:pb-4">
                         <CardTitle className="text-sm md:text-base">
                           {q.label}
                           {tag}
@@ -1564,7 +1440,7 @@ export default function AnalyticsTab({
                           {q.responseCount !== 1 && "s"}
                         </p>
                       </CardHeader>
-                      <CardContent className="space-y-4">
+                      <CardContent className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
                         <div className="flex items-end justify-between gap-4">
                           <div>
                             <p className="text-3xl font-bold leading-none text-bt-green-300">
@@ -1591,7 +1467,7 @@ export default function AnalyticsTab({
                             />
                           </div>
                           {(q.scaleMinLabel || q.scaleMaxLabel) && (
-                            <div className="mt-1 flex justify-between text-[10px] text-bt-blue-200">
+                            <div className="mt-1 flex justify-between text-xs text-bt-blue-100">
                               <span>{q.scaleMinLabel || q.scaleMin}</span>
                               <span>{q.scaleMaxLabel || q.scaleMax}</span>
                             </div>
@@ -1623,7 +1499,7 @@ export default function AnalyticsTab({
                               <p className="text-xs font-semibold uppercase tracking-wide text-bt-blue-100">
                                 Raw distribution
                               </p>
-                              <p className="text-[10px] text-bt-blue-200">
+                              <p className="text-xs text-bt-blue-100">
                                 Counts for each selected scale value.
                               </p>
                             </div>
@@ -1651,9 +1527,9 @@ export default function AnalyticsTab({
                   return (
                     <Card
                       key={questionKey}
-                      className="border-bt-blue-300/30 bg-bt-blue-500/40"
+                      className="border-bt-blue-300 bg-bt-blue-500/40"
                     >
-                      <CardHeader className="pb-3 md:pb-4">
+                      <CardHeader className="p-4 pb-3 sm:p-5 sm:pb-4">
                         <CardTitle className="text-sm md:text-base">
                           {q.label}
                           {tag}
@@ -1663,7 +1539,7 @@ export default function AnalyticsTab({
                           {q.responseCount !== 1 && "s"}
                         </p>
                       </CardHeader>
-                      <CardContent>
+                      <CardContent className="px-4 pb-4 sm:px-5 sm:pb-5">
                         {orderedInsight ? (
                           <div className="space-y-4">
                             <div className="flex items-end justify-between gap-4">
@@ -1749,7 +1625,7 @@ export default function AnalyticsTab({
                                 <p className="text-xs font-semibold uppercase tracking-wide text-bt-blue-100">
                                   Raw distribution
                                 </p>
-                                <p className="text-[10px] text-bt-blue-200">
+                                <p className="text-xs text-bt-blue-100">
                                   Counts for each submitted answer.
                                 </p>
                               </div>
@@ -1780,9 +1656,9 @@ export default function AnalyticsTab({
                   return (
                     <Card
                       key={questionKey}
-                      className="border-bt-blue-300/30 bg-bt-blue-500/40"
+                      className="border-bt-blue-300 bg-bt-blue-500/40"
                     >
-                      <CardHeader className="pb-3 md:pb-4">
+                      <CardHeader className="p-4 pb-3 sm:p-5 sm:pb-4">
                         <CardTitle className="text-sm md:text-base">
                           {q.label}
                           {tag}
@@ -1792,7 +1668,7 @@ export default function AnalyticsTab({
                           {q.responseCount !== 1 && "s"}
                         </p>
                       </CardHeader>
-                      <CardContent className="space-y-3">
+                      <CardContent className="space-y-3 px-4 pb-4 sm:px-5 sm:pb-5">
                         {q.items.length > 0 ? (
                           <div className="space-y-3">
                             <p className="text-xs font-medium uppercase tracking-wide text-bt-blue-200">
@@ -1817,7 +1693,7 @@ export default function AnalyticsTab({
                               </div>
                             ))}
                             {q.items.length > topCheckboxItems.length && (
-                              <p className="text-[10px] text-bt-blue-200">
+                              <p className="text-xs text-bt-blue-100">
                                 +{q.items.length - topCheckboxItems.length} more
                                 option
                                 {q.items.length - topCheckboxItems.length !== 1
@@ -1858,7 +1734,7 @@ export default function AnalyticsTab({
                               <p className="text-xs font-semibold uppercase tracking-wide text-bt-blue-100">
                                 Raw distribution
                               </p>
-                              <p className="text-[10px] text-bt-blue-200">
+                              <p className="text-xs text-bt-blue-100">
                                 Counts for every selected checkbox option.
                               </p>
                             </div>
@@ -1909,9 +1785,9 @@ export default function AnalyticsTab({
                   return (
                     <Card
                       key={`${q.formType}-${q.questionId}`}
-                      className="border-bt-blue-300/30 bg-bt-blue-500/40"
+                      className="border-bt-blue-300 bg-bt-blue-500/40"
                     >
-                      <CardHeader className="pb-3 md:pb-4">
+                      <CardHeader className="p-4 pb-3 sm:p-5 sm:pb-4">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                           <CardTitle className="text-sm md:text-base">
                             {q.label}
@@ -1925,7 +1801,7 @@ export default function AnalyticsTab({
                           </div>
                         </div>
                       </CardHeader>
-                      <CardContent>
+                      <CardContent className="px-4 pb-4 sm:px-5 sm:pb-5">
                         {q.answers.length > 0 ? (
                           <div className="space-y-2">
                             <div className="max-h-[184px] space-y-2 overflow-y-auto pr-2">
@@ -1939,7 +1815,7 @@ export default function AnalyticsTab({
                               ))}
                             </div>
                             {q.answers.length > 3 && (
-                              <p className="text-[10px] text-bt-blue-200">
+                              <p className="text-xs text-bt-blue-100">
                                 Scroll to view {q.answers.length - 3} more
                                 response{q.answers.length - 3 !== 1 && "s"}.
                               </p>

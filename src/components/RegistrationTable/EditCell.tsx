@@ -1,20 +1,17 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogClose,
 } from "@/components/ui/dialog";
+import { EventDialogContent } from "@/components/EventsDashboard/EventDialogContent";
 import { Row, Table } from "@tanstack/react-table";
-import Image from "next/image";
-import PopoutIcon from "../../../public/assets/icons/popout_icon.svg";
 import UserInfo from "./editCellPopUp.tsx/userInfo";
 import UserResponses from "./editCellPopUp.tsx/userResponses";
 import { RegistrationQuestion } from "@/types";
-import router from "next/router";
-import { fetchBackend } from "@/lib/db";
 import { Registration } from "@/types/types";
 import { BiztechEvent } from "@/types/types";
 import { SquareArrowOutUpRight } from "lucide-react";
@@ -32,29 +29,33 @@ export const EditCell: React.FC<EditCellProps> = ({
   refreshTable,
   eventData,
 }) => {
-  const handleEdit = () => {
-    console.log("Editing row:", row.original);
-    // close the dialog
-  };
-
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <SquareArrowOutUpRight className="hover:bg-bt-blue-300 p-1 rounded-sm w-7 h-7 transition-color duration-200 ease-in-out cursor-pointer" />
+        <button
+          aria-label={`View registration for ${row.original.id}`}
+          className="flex h-7 w-7 items-center justify-center rounded-md text-bt-blue-100 hover:bg-bt-blue-400 hover:text-white"
+        >
+          <SquareArrowOutUpRight className="h-4 w-4" />
+        </button>
       </DialogTrigger>
 
-      <DialogContent className="max-w-[750px] w-full max-h-lg bg-bt-blue-400/70 backdrop-blur-md border-0 shadow-inner-white-lg">
-        <DialogHeader>
-          <DialogTitle className="text-white">
-            {row.original?.fname} {row.original?.basicInformation?.lname}
+      <EventDialogContent className="max-w-[750px]">
+        <DialogHeader className="pr-6 text-left">
+          <DialogTitle className="text-md leading-tight text-white">
+            {row.original.basicInformation?.fname || row.original.fname}{" "}
+            {row.original.basicInformation?.lname ||
+              (!row.original.basicInformation?.fname &&
+                !row.original.fname &&
+                "Registration details")}
           </DialogTitle>
-          <span className="italic text-white">Form Responses</span>
+          <span className="break-all text-xs text-bt-blue-100">
+            {row.original.id}
+          </span>
         </DialogHeader>
-        <div className="max-w-full h-[1px] bg-divider my-3" />
-
-        <div className="max-h-[500px] max-w-full overflow-y-auto">
+        <div className="min-w-0 border-y border-bt-blue-300 py-3">
           <UserInfo row={row} table={table} refreshTable={refreshTable} />
-          <div className="max-w-full h-[1px] bg-divider my-3">
+          <div className="mt-4 border-t border-bt-blue-300 pt-4 empty:hidden">
             <UserResponses
               questions={
                 (row.original.isPartner
@@ -66,11 +67,12 @@ export const EditCell: React.FC<EditCellProps> = ({
             />
           </div>
         </div>
-        <div className="w-full h-[1px] bg-divider my-3" />
-        <DialogTrigger asChild>
-          <Button onClick={handleEdit}>Close</Button>
-        </DialogTrigger>
-      </DialogContent>
+        <DialogClose asChild>
+          <Button className="justify-self-end" variant="green">
+            Close
+          </Button>
+        </DialogClose>
+      </EventDialogContent>
     </Dialog>
   );
 };

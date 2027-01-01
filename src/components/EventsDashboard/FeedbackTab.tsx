@@ -444,14 +444,15 @@ export default function FeedbackTab({
 
   // render
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex w-full rounded-lg border border-bt-blue-300/20 bg-bt-blue-500/40 p-1 sm:w-auto">
+        <div className="flex rounded-lg border border-bt-blue-300 bg-bt-blue-500 p-1">
           <button
+            aria-pressed={subTab === "builder"}
             onClick={() => setSubTab("builder")}
-            className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
               subTab === "builder"
-                ? "bg-bt-blue-400/60 text-white"
+                ? "bg-bt-blue-300 text-white"
                 : "text-bt-blue-100 hover:text-white"
             }`}
           >
@@ -461,10 +462,11 @@ export default function FeedbackTab({
             </span>
           </button>
           <button
+            aria-pressed={subTab === "responses"}
             onClick={() => setSubTab("responses")}
-            className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
               subTab === "responses"
-                ? "bg-bt-blue-400/60 text-white"
+                ? "bg-bt-blue-300 text-white"
                 : "text-bt-blue-100 hover:text-white"
             }`}
           >
@@ -475,33 +477,17 @@ export default function FeedbackTab({
           </button>
         </div>
 
-        <div className="flex w-full flex-wrap items-center gap-2 text-xs text-bt-blue-100 sm:w-auto sm:gap-3">
+        <div className="shrink-0">
           <PrizeWheelButton
             key={`${eventId}/${year}`}
             eventId={eventId}
             year={year}
             eventName={eventData.ename || eventId}
           />
-          <Link
-            href={attendeeFeedbackUrl}
-            target="_blank"
-            className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 hover:text-bt-green-300"
-          >
-            <ExternalLink className="w-3 h-3" />
-            Attendee Form
-          </Link>
-          <Link
-            href={partnerFeedbackUrl}
-            target="_blank"
-            className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 hover:text-bt-green-300"
-          >
-            <ExternalLink className="w-3 h-3" />
-            Partner Form
-          </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <FeedbackFormQrCard
           title="Attendee Form QR"
           description="Scan to open the attendee feedback form."
@@ -516,8 +502,8 @@ export default function FeedbackTab({
 
       {subTab === "builder" && (
         <FormProvider {...form}>
-          <div className="space-y-5">
-            <div className="rounded-xl border border-bt-blue-300/30 bg-bt-blue-500/40 p-5 space-y-4">
+          <div className="space-y-4">
+            <div className="rounded-lg border border-bt-blue-300 bg-bt-blue-500/40 p-4 sm:p-5 space-y-4">
               <h4 className="text-sm font-semibold uppercase tracking-wide text-white">
                 Feedback Settings
               </h4>
@@ -571,7 +557,7 @@ export default function FeedbackTab({
             </div>
 
             {attendeeFeedbackEnabled && (
-              <div className="rounded-xl border border-bt-blue-300/30 bg-bt-blue-500/40 p-5">
+              <div className="rounded-lg border border-bt-blue-300 bg-bt-blue-500/40 p-4 sm:p-5">
                 <FeedbackQuestionsBuilder
                   control={form.control}
                   name="attendeeFeedbackQuestions"
@@ -582,7 +568,7 @@ export default function FeedbackTab({
             )}
 
             {partnerFeedbackEnabled && (
-              <div className="rounded-xl border border-bt-blue-300/30 bg-bt-blue-500/40 p-5">
+              <div className="rounded-lg border border-bt-blue-300 bg-bt-blue-500/40 p-4 sm:p-5">
                 <FeedbackQuestionsBuilder
                   control={form.control}
                   name="partnerFeedbackQuestions"
@@ -592,7 +578,7 @@ export default function FeedbackTab({
               </div>
             )}
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <Button
                 onClick={handleSave}
                 disabled={isSaving || !formIsDirty}
@@ -607,9 +593,7 @@ export default function FeedbackTab({
                 {isSaving ? "Saving..." : "Save Feedback Forms"}
               </Button>
               {formIsDirty && (
-                <span className="text-xs text-bt-yellow-100">
-                  Unsaved changes
-                </span>
+                <span className="text-xs text-amber-200">Unsaved changes</span>
               )}
             </div>
           </div>
@@ -627,14 +611,15 @@ export default function FeedbackTab({
           )}
 
           <div className="flex items-center justify-between flex-wrap gap-3">
-            <div className="flex rounded-lg bg-bt-blue-500/50 border border-bt-blue-300/20 p-0.5 gap-0.5">
+            <div className="flex rounded-lg border border-bt-blue-300 bg-bt-blue-500 p-1">
               {(["attendee", "partner"] as const).map((tab) => (
                 <button
                   key={tab}
+                  aria-pressed={responsesActiveTab === tab}
                   onClick={() => setResponsesActiveTab(tab)}
-                  className={`px-3 py-1.5 rounded-md text-sm font-medium capitalize transition-colors ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium capitalize transition-colors ${
                     responsesActiveTab === tab
-                      ? "bg-bt-blue-400/60 text-white"
+                      ? "bg-bt-blue-300 text-white"
                       : "text-bt-blue-100 hover:text-white"
                   }`}
                 >
@@ -647,7 +632,7 @@ export default function FeedbackTab({
               onClick={exportCurrent}
               variant="outline"
               size="sm"
-              className="border-white/20 bg-transparent text-white hover:bg-white/10 gap-1.5"
+              className="h-10 gap-2 border-bt-blue-300 bg-bt-blue-500 shadow-none"
               disabled={currentSubmissions.length === 0}
             >
               <Download className="w-3.5 h-3.5" />
@@ -721,9 +706,9 @@ function FeedbackFormQrCard({
   };
 
   return (
-    <Card className="border-white/15 bg-white/[0.04]">
+    <Card className="border-bt-blue-300 bg-bt-blue-500/40">
       <CardContent className="space-y-3 p-4 sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex items-start justify-between gap-2">
           <div>
             <p className="flex items-center gap-1.5 text-sm font-semibold text-white">
               <QrCode className="h-4 w-4 text-bt-green-300" />
@@ -734,15 +719,16 @@ function FeedbackFormQrCard({
           <Link
             href={url}
             target="_blank"
-            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[11px] text-bt-blue-100 hover:text-white"
+            aria-label={`Open ${title.replace(" QR", "")}`}
+            className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-bt-green-300 hover:underline"
           >
             <ExternalLink className="h-3 w-3" />
             Open
           </Link>
         </div>
 
-        <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start">
-          <div className="rounded-lg bg-white p-2">
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="shrink-0 rounded-md bg-white p-1.5">
             {qrError ? (
               <div className="flex h-32 w-32 items-center justify-center rounded-md border border-bt-red-300/30 bg-bt-red-100/10 px-2 text-center text-xs text-bt-red-200">
                 {qrError}
@@ -750,24 +736,22 @@ function FeedbackFormQrCard({
             ) : (
               <canvas
                 ref={canvasRef}
-                className="h-32 w-32 rounded-md"
+                className="!h-24 !w-24 sm:!h-32 sm:!w-32"
                 aria-label={`${title} QR code`}
               />
             )}
           </div>
 
-          <div className="min-w-0 w-full flex-1 space-y-2">
-            <p className="break-all text-[11px] text-bt-blue-100 sm:line-clamp-3">
-              {url}
-            </p>
+          <div className="min-w-[7.5rem] flex-1 space-y-3">
+            <p className="break-all text-xs text-bt-blue-100">{url}</p>
             <Button
               type="button"
               size="sm"
               variant="outline"
               onClick={handleCopyLink}
-              className="h-8 w-full border-white/20 bg-transparent text-white hover:bg-white/10 sm:w-auto"
+              className="h-10 gap-1.5 border-bt-blue-300 bg-bt-blue-500 px-3 text-xs shadow-none"
             >
-              <Copy className="mr-1.5 h-3.5 w-3.5" />
+              <Copy className="h-4 w-4" />
               Copy Link
             </Button>
           </div>
@@ -924,7 +908,7 @@ function ResponsesPanel({
 
   if (isLoading) {
     return (
-      <Card className="border-white/15 bg-white/5">
+      <Card className="border-bt-blue-300 bg-bt-blue-500/40">
         <CardContent className="flex items-center gap-2 p-5 text-white">
           <Loader2 className="w-4 h-4 animate-spin" />
           Loading feedback data...
@@ -935,7 +919,7 @@ function ResponsesPanel({
 
   if (!enabled) {
     return (
-      <Card className="border-white/15 bg-white/5">
+      <Card className="border-bt-blue-300 bg-bt-blue-500/40">
         <CardContent className="p-5 text-bt-blue-100">
           This feedback form is currently disabled. Enable it in the Form
           Builder to start collecting responses.
@@ -946,7 +930,7 @@ function ResponsesPanel({
 
   if (submissions.length === 0) {
     return (
-      <Card className="border-white/15 bg-white/5">
+      <Card className="border-bt-blue-300 bg-bt-blue-500/40">
         <CardContent className="p-5 text-bt-blue-100">
           No submissions yet.
         </CardContent>
@@ -956,8 +940,8 @@ function ResponsesPanel({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="border-white/15 bg-white/[0.04]">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Card className="border-bt-blue-300 bg-bt-blue-500/40">
           <CardContent className="space-y-1 p-4">
             <p className="text-xs uppercase tracking-wide text-bt-blue-100">
               Submissions
@@ -969,7 +953,7 @@ function ResponsesPanel({
           </CardContent>
         </Card>
 
-        <Card className="border-white/15 bg-white/[0.04]">
+        <Card className="border-bt-blue-300 bg-bt-blue-500/40">
           <CardContent className="space-y-1 p-4">
             <p className="flex items-center gap-1 text-xs uppercase tracking-wide text-bt-blue-100">
               <Users className="h-3.5 w-3.5" /> Identified
@@ -981,7 +965,7 @@ function ResponsesPanel({
           </CardContent>
         </Card>
 
-        <Card className="border-white/15 bg-white/[0.04]">
+        <Card className="border-bt-blue-300 bg-bt-blue-500/40">
           <CardContent className="space-y-1 p-4">
             <p className="flex items-center gap-1 text-xs uppercase tracking-wide text-bt-blue-100">
               <Star className="h-3.5 w-3.5" /> Overall Rating
@@ -992,7 +976,7 @@ function ResponsesPanel({
           </CardContent>
         </Card>
 
-        <Card className="border-white/15 bg-white/[0.04]">
+        <Card className="border-bt-blue-300 bg-bt-blue-500/40">
           <CardContent className="space-y-1 p-4">
             <p className="flex items-center gap-1 text-xs uppercase tracking-wide text-bt-blue-100">
               <CalendarClock className="h-3.5 w-3.5" /> Latest Response
@@ -1005,7 +989,7 @@ function ResponsesPanel({
         </Card>
       </div>
 
-      <Card className="border-white/15 bg-white/[0.04]">
+      <Card className="border-bt-blue-300 bg-bt-blue-500/40">
         <CardContent className="space-y-4 p-4 sm:p-5">
           <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
             <div>
@@ -1038,7 +1022,7 @@ function ResponsesPanel({
                   className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                     sortMode === option.value
                       ? "border-bt-green-300/50 bg-bt-green-300/15 text-bt-green-200"
-                      : "border-white/15 bg-white/[0.04] text-bt-blue-100 hover:text-white"
+                      : "border-bt-blue-300 bg-bt-blue-500/40 text-bt-blue-100 hover:text-white"
                   }`}
                 >
                   {option.label}
@@ -1053,7 +1037,7 @@ function ResponsesPanel({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search by name, email, question, or answer..."
-              className="pl-10 text-white placeholder:text-bt-blue-100"
+              className="border-bt-blue-300 bg-bt-blue-500 pl-9 text-white placeholder:text-bt-blue-100"
             />
           </div>
 
@@ -1082,7 +1066,7 @@ function ResponsesPanel({
                 return (
                   <article
                     key={submission.id}
-                    className="rounded-xl border border-white/10 bg-white/[0.03] shadow-[0_8px_30px_rgba(7,15,35,0.25)]"
+                    className="rounded-lg border border-bt-blue-300 bg-bt-blue-500/40"
                   >
                     <div className="border-b border-white/10 p-4">
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -1111,7 +1095,6 @@ function ResponsesPanel({
                         {formatSubmittedAt(submission.submittedAt)}
                         {displayEmail && (
                           <>
-                            <span className="text-bt-blue-300">•</span>
                             <Mail className="h-3.5 w-3.5" />
                           </>
                         )}

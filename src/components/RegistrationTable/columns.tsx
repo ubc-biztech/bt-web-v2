@@ -2,6 +2,7 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import { Checkbox } from "@/components/ui/checkbox";
+import type { DataTableProps } from "./types";
 import { TableCell } from "./TableCell";
 import { EditCell } from "./EditCell";
 import { NFCCardCell } from "./NFCCardCell";
@@ -12,7 +13,6 @@ import {
   APPLICATION_STATUS_OPTIONS,
   YEAR_STANDING_LABELS,
 } from "@/constants/registrations";
-import { cn } from "@/lib/utils";
 import {
   RegistrationStatusOptions,
   getSortOrder,
@@ -27,6 +27,7 @@ export type ColumnMeta = {
 export const createColumns = (
   refreshTable: () => Promise<void>,
   eventData: BiztechEvent,
+  applyRegistrationStatuses: DataTableProps<Registration>["applyRegistrationStatuses"],
 ): ColumnDef<Registration>[] => [
   {
     id: "edit",
@@ -44,45 +45,31 @@ export const createColumns = (
     id: "select",
     meta: { label: "Select" } as ColumnMeta,
     header: ({ table }) => {
-      const isChecked =
-        table.getIsAllPageRowsSelected() || table.getIsSomePageRowsSelected()
-          ? "indeterminate"
-          : false;
-
       return (
-        <div className="flex place-items-center ml-1">
+        <div className="flex justify-center">
           <Checkbox
-            checked={isChecked}
-            onCheckedChange={(value: any) => {
-              if (
-                table.getIsAllPageRowsSelected() ||
-                table.getIsSomePageRowsSelected()
-              ) {
-                table.toggleAllPageRowsSelected(false);
-              } else {
-                table.toggleAllPageRowsSelected(!!value);
-              }
-            }}
-            aria-label="Select all"
-            className={cn(
-              "font-bold",
-              !isChecked
-                ? "bg-white"
-                : "bg-[#005BFF] border-none shadow-inner-white-md",
-            )}
+            checked={
+              table.getIsAllPageRowsSelected() ||
+              (table.getIsSomePageRowsSelected() && "indeterminate")
+            }
+            onCheckedChange={(checked) =>
+              table.toggleAllPageRowsSelected(!!checked)
+            }
+            aria-label="Select all on this page"
+            className="border-bt-blue-200 data-[state=checked]:border-bt-green-300 data-[state=checked]:bg-bt-green-300 data-[state=checked]:text-bt-blue-600"
           />
         </div>
       );
     },
     size: 50,
     cell: ({ row }) => (
-      <div className="flex place-items-center ml-2 mr-5">
+      <div className="flex justify-center">
         <Checkbox
           checked={row.getIsSelected()}
-          onCheckedChange={(value: any) => row.toggleSelected(!!value)}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
           aria-label="Select row"
           className={
-            "font-bold bg-white border-none shadow-inner-white-md data-[state=checked]:bg-[#005BFF] data-[state=checked]:text-primary-foreground"
+            "border-bt-blue-200 data-[state=checked]:border-bt-green-300 data-[state=checked]:bg-bt-green-300 data-[state=checked]:text-bt-blue-600"
           }
         />
       </div>
@@ -93,13 +80,17 @@ export const createColumns = (
   {
     accessorKey: "registrationStatus",
     header: ({ column }) => (
-      <SortableHeader title="Reg. Status" column={column} />
+      <SortableHeader
+        title="Reg. Status"
+        compactTitle="Status"
+        column={column}
+      />
     ),
     cell: (props) => (
       <TableCell
         {...props}
         refreshTable={refreshTable}
-        key={`${props.row}-${props.column}`}
+        applyRegistrationStatuses={applyRegistrationStatuses}
       />
     ),
     meta: {
@@ -112,6 +103,31 @@ export const createColumns = (
     sortingFn: (rowA, rowB) =>
       getSortOrder(rowA.getValue("registrationStatus") as string) -
       getSortOrder(rowB.getValue("registrationStatus") as string),
+  },
+  {
+    accessorKey: "basicInformation.fname",
+    meta: { label: "First Name" } as ColumnMeta,
+    header: ({ column }) => (
+      <SortableHeader title="First Name" compactTitle="Name" column={column} />
+    ),
+    cell: ({ row, table }) => (
+      <span className="block max-w-[10rem] whitespace-normal break-words sm:max-w-none sm:whitespace-nowrap">
+        {row.original.basicInformation?.fname || row.original.fname}
+        {table.getColumn("basicInformation_lname")?.getIsVisible() && (
+          <span className="block text-xs text-bt-blue-100 sm:hidden">
+            {row.original.basicInformation?.lname}
+          </span>
+        )}
+      </span>
+    ),
+  },
+  {
+    accessorKey: "basicInformation.lname",
+    meta: { label: "Last Name" } as ColumnMeta,
+    header: ({ column }) => (
+      <SortableHeader title="Last Name" column={column} />
+    ),
+    cell: (props) => <TableCell {...props} refreshTable={refreshTable} />,
   },
   ...(eventData.isApplicationBased
     ? ([
@@ -145,34 +161,18 @@ export const createColumns = (
       ] as ColumnDef<Registration>[])
     : []),
   {
+    accessorKey: "id",
+    meta: { label: "Email" } as ColumnMeta,
+    header: ({ column }) => <SortableHeader title="Email" column={column} />,
+    cell: (props) => <TableCell {...props} refreshTable={refreshTable} />,
+  },
+  {
     id: "nfcCard",
     meta: { label: "NFC Card" } as ColumnMeta,
     header: "NFC Card",
     cell: (props) => <NFCCardCell {...props} refreshTable={refreshTable} />,
     size: 120,
     enableSorting: false,
-  },
-  {
-    accessorKey: "basicInformation.fname",
-    meta: { label: "First Name" } as ColumnMeta,
-    header: ({ column }) => (
-      <SortableHeader title="First Name" column={column} />
-    ),
-    cell: (props) => <TableCell {...props} refreshTable={refreshTable} />,
-  },
-  {
-    accessorKey: "basicInformation.lname",
-    meta: { label: "Last Name" } as ColumnMeta,
-    header: ({ column }) => (
-      <SortableHeader title="Last Name" column={column} />
-    ),
-    cell: (props) => <TableCell {...props} refreshTable={refreshTable} />,
-  },
-  {
-    accessorKey: "id",
-    meta: { label: "Email" } as ColumnMeta,
-    header: ({ column }) => <SortableHeader title="Email" column={column} />,
-    cell: (props) => <TableCell {...props} refreshTable={refreshTable} />,
   },
   {
     accessorKey: "points",

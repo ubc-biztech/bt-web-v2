@@ -1,55 +1,42 @@
-import React, { Dispatch, SetStateAction } from "react";
 import { Button } from "@/components/ui/button";
 import {
-  TooltipProvider,
   Tooltip,
-  TooltipTrigger,
   TooltipContent,
+  TooltipTrigger,
 } from "@/components/ui/tooltip";
+import type { LucideIcon } from "lucide-react";
 
-import { LucideRefreshCcw, ScanQrCode } from "lucide-react";
-
-interface TableButtonProps {
-  isQrReaderToggled: boolean;
-  setQrReaderToggled: Dispatch<SetStateAction<boolean>>;
-  refreshTable: () => Promise<void>;
+interface TableActionProps {
+  icon: LucideIcon;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  pressed?: boolean;
 }
 
-export const TableIconButtons: React.FC<TableButtonProps> = ({
-  isQrReaderToggled,
-  setQrReaderToggled,
-  refreshTable,
-}) => {
+export function TableAction({
+  icon: Icon,
+  label,
+  onClick,
+  disabled,
+  pressed,
+}: TableActionProps) {
   return (
-    <div className="flex flex-row gap-2">
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger>
-            <Button
-              variant="green"
-              onClick={() => setQrReaderToggled(!isQrReaderToggled)}
-              className="p-2 shadow-inner-blue-convex"
-            >
-              <ScanQrCode />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Toggle QR Scanner</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger>
-            <Button
-              variant="green"
-              onClick={refreshTable}
-              className="p-2 shadow-inner-blue-convex"
-            >
-              <LucideRefreshCcw />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Refresh Table</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-    </div>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={label}
+          aria-pressed={pressed}
+          disabled={disabled}
+          onClick={onClick}
+          className="text-bt-blue-0 hover:bg-bt-blue-400 hover:text-white aria-pressed:bg-bt-blue-400 aria-pressed:text-bt-green-300"
+        >
+          <Icon aria-hidden className="h-[18px] w-[18px]" />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   );
-};
+}
