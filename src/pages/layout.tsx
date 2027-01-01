@@ -1,3 +1,4 @@
+import AdminNavigation from "@/components/AdminNavigation";
 import ConfigureAmplifyClientSide from "@/components/ConfigureAmplify";
 import Navbar from "@/components/NavBar/Navbar";
 import { Toaster } from "@/components/ui/toaster";
@@ -51,6 +52,7 @@ export default function Layout({ children }: any) {
       </div>
 
       <Navbar />
+      <AdminNavigation />
       <Toaster />
     </div>
   );
