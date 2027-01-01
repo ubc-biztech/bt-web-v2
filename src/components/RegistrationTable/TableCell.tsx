@@ -8,20 +8,32 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { CellContext } from "@tanstack/react-table";
+import type { DataTableProps } from "./types";
 import { ColumnMeta } from "./columns";
 import { Registration } from "@/types/types";
 import { updateRegistrationData, prepareUpdatePayload } from "@/lib/dbUtils";
 import { NfcPopup } from "../NFCWrite/NFCPopup";
 import { useUserNeedsCard } from "@/hooks/useUserNeedsCard";
 import { APPLICATION_STATUS_OPTIONS } from "@/constants/registrations";
-import { getStatusLabel, getStatusColor } from "@/lib/registrationStatus";
+import {
+  getStatusLabel,
+  getStatusColor,
+  isRegistrationStatus,
+} from "@/lib/registrationStatus";
 
 interface TableCellProps extends CellContext<Registration, unknown> {
+  applyRegistrationStatuses?: DataTableProps<Registration>["applyRegistrationStatuses"];
   refreshTable: () => Promise<void>;
 }
 
 export const TableCell = memo(
-  ({ getValue, column, row, refreshTable }: TableCellProps) => {
+  ({
+    getValue,
+    column,
+    row,
+    refreshTable,
+    applyRegistrationStatuses,
+  }: TableCellProps) => {
     const initialValue = getValue();
     const columnMeta = column.columnDef.meta as ColumnMeta;
     const [value, setValue] = useState(initialValue);
@@ -53,7 +65,12 @@ export const TableCell = memo(
     };
 
     const onSelectChange = async (newValue: string) => {
-      if (newValue == value) return;
+      if (
+        newValue === value ||
+        !isRegistrationStatus(newValue) ||
+        !applyRegistrationStatuses
+      )
+        return;
 
       let eventId = row.original["eventID;year"].slice(
         0,
@@ -67,7 +84,9 @@ export const TableCell = memo(
 
       try {
         await updateRegistrationData(row.original.id, row.original.fname, body);
-        await refreshTable();
+        applyRegistrationStatuses([
+          { email: row.original.id, registrationStatus: newValue },
+        ]);
       } catch (error) {
         console.error("Failed to update registration:", error);
       }

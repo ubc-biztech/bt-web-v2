@@ -105,23 +105,26 @@ function EventDashboard({ initialData, eventData }: Props) {
     }
   }, [eventId, year]);
 
-  const applyRegistrationStatuses = (updates: RegistrationStatusUpdate[]) => {
-    if (updates.length === 0) return;
-    // A list read already in flight can predate the confirmed write.
-    readVersion.current += 1;
-    const statuses = new Map(
-      updates.map(({ email, registrationStatus }) => [
-        email,
-        registrationStatus,
-      ]),
-    );
-    setRegistrations((rows) =>
-      rows.map((row) => {
-        const registrationStatus = statuses.get(row.id);
-        return registrationStatus ? { ...row, registrationStatus } : row;
-      }),
-    );
-  };
+  const applyRegistrationStatuses = useCallback(
+    (updates: RegistrationStatusUpdate[]) => {
+      if (updates.length === 0) return;
+      // A list read already in flight can predate the confirmed write.
+      readVersion.current += 1;
+      const statuses = new Map(
+        updates.map(({ email, registrationStatus }) => [
+          email,
+          registrationStatus,
+        ]),
+      );
+      setRegistrations((rows) =>
+        rows.map((row) => {
+          const registrationStatus = statuses.get(row.id);
+          return registrationStatus ? { ...row, registrationStatus } : row;
+        }),
+      );
+    },
+    [],
+  );
 
   if (!router.isReady) return null;
 

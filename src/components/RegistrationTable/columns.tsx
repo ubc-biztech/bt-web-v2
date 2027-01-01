@@ -2,6 +2,7 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import { Checkbox } from "@/components/ui/checkbox";
+import type { DataTableProps } from "./types";
 import { TableCell } from "./TableCell";
 import { EditCell } from "./EditCell";
 import { NFCCardCell } from "./NFCCardCell";
@@ -26,6 +27,7 @@ export type ColumnMeta = {
 export const createColumns = (
   refreshTable: () => Promise<void>,
   eventData: BiztechEvent,
+  applyRegistrationStatuses: DataTableProps<Registration>["applyRegistrationStatuses"],
 ): ColumnDef<Registration>[] => [
   {
     id: "edit",
@@ -88,7 +90,7 @@ export const createColumns = (
       <TableCell
         {...props}
         refreshTable={refreshTable}
-        key={`${props.row}-${props.column}`}
+        applyRegistrationStatuses={applyRegistrationStatuses}
       />
     ),
     meta: {

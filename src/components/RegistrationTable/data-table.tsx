@@ -42,8 +42,8 @@ export function DataTable({
   const [globalFilter, setGlobalFilter] = useState("");
 
   const memoizedColumns = useMemo(
-    () => createColumns(refreshTable, eventData),
-    [refreshTable, eventData],
+    () => createColumns(refreshTable, eventData, applyRegistrationStatuses),
+    [refreshTable, eventData, applyRegistrationStatuses],
   );
 
   const allColumns = [...memoizedColumns, ...dynamicColumns];
@@ -61,6 +61,7 @@ export function DataTable({
 
   const table = useReactTable<Registration>({
     data: filteredData,
+    autoResetPageIndex: false,
     getRowId: (row) => row.id,
     columns: allColumns,
     getCoreRowModel: getCoreRowModel(),
@@ -104,6 +105,21 @@ export function DataTable({
       },
     },
   });
+
+  useEffect(() => {
+    table.resetPageIndex();
+  }, [table, audience, status, globalFilter, columnFilters, sorting]);
+
+  // A status edit can remove the last row on the current page.
+  const { pageIndex } = table.getState().pagination;
+  const pageCount = table.getPageCount();
+  useEffect(() => {
+    if (pageIndex > 0 && pageIndex >= pageCount) {
+      table.setPageIndex((current) =>
+        Math.min(current, Math.max(0, pageCount - 1)),
+      );
+    }
+  }, [table, pageIndex, pageCount]);
 
   if (!isClient) {
     return null;
