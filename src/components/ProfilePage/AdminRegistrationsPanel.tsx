@@ -44,77 +44,111 @@ function showError(title: string, error: unknown) {
 
 /** Lets execs check a scanned attendee in to their events and sub-check-ins. */
 export function AdminRegistrationsPanel({ profileID }: { profileID: string }) {
+  return (
+    <div className="text-white">
+      <GenericCardNFC title="Recent registrations">
+        <RegistrationList profileID={profileID} />
+      </GenericCardNFC>
+    </div>
+  );
+}
+
+/**
+ * Shows only the event matching `eventKey` ("id;year"), or the most recent
+ * registrations when there is no key or the person isn't registered for it.
+ */
+export function RegistrationList({
+  profileID,
+  eventKey,
+}: {
+  profileID: string;
+  eventKey?: string;
+}) {
   const { data, isPending, isError, refetch, isFetching } =
     useProfileRegistrations(profileID);
   const [showAll, setShowAll] = useState(false);
 
-  const rows = showAll ? data : data?.slice(0, RECENT_COUNT);
+  const match = data?.find(
+    ({ registration }) => registration["eventID;year"] === eventKey,
+  );
+  const rows = match ? [match] : showAll ? data : data?.slice(0, RECENT_COUNT);
 
+  if (isPending) {
+    return (
+      <div role="status" className="flex items-center gap-2 text-sm">
+        <Loader2 className="h-4 w-4 animate-spin" />
+        Loading registrations…
+      </div>
+    );
+  }
+  if (isError && !data) {
+    return (
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <p>Couldn&apos;t load this person&apos;s registrations.</p>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={isFetching}
+          onClick={() => refetch()}
+        >
+          Try again
+        </Button>
+      </div>
+    );
+  }
+  if (!rows?.length) {
+    return (
+      <p className="text-sm text-bt-blue-0">
+        This person hasn&apos;t registered for any events.
+      </p>
+    );
+  }
   return (
-    <div className="text-white">
-      <GenericCardNFC title="Recent registrations">
-        {isPending ? (
-          <div role="status" className="flex items-center gap-2 text-sm">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Loading registrations…
-          </div>
-        ) : isError && !data ? (
-          <div className="flex flex-wrap items-center gap-3 text-sm">
-            <p>Couldn&apos;t load this person&apos;s registrations.</p>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isFetching}
-              onClick={() => refetch()}
-            >
-              Try again
-            </Button>
-          </div>
-        ) : !rows?.length ? (
-          <p className="text-sm text-bt-blue-0">
-            This person hasn&apos;t registered for any events.
-          </p>
-        ) : (
-          <>
-            <ul className="divide-y divide-bt-blue-300">
-              {rows.map((row, index) => (
-                <RegistrationRow
-                  key={row.registration["eventID;year"]}
-                  profileID={profileID}
-                  row={row}
-                  first={index === 0}
-                />
-              ))}
-            </ul>
-            {data.length > RECENT_COUNT && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-fit"
-                onClick={() => setShowAll(!showAll)}
-              >
-                {showAll ? "Show fewer" : `Show all ${data.length}`}
-              </Button>
-            )}
-          </>
-        )}
-      </GenericCardNFC>
-    </div>
+    <>
+      {eventKey && !match && (
+        <p className="text-sm text-bt-blue-0">
+          Not registered for this event. Showing recent registrations.
+        </p>
+      )}
+      <ul className="divide-y divide-bt-blue-300">
+        {rows.map((row, index) => (
+          <RegistrationRow
+            key={row.registration["eventID;year"]}
+            profileID={profileID}
+            row={row}
+            defaultOpen={
+              !!match ||
+              (index === 0 && getEventTiming(row.event, Date.now()) !== "past")
+            }
+          />
+        ))}
+      </ul>
+      {!match && data.length > RECENT_COUNT && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="w-fit"
+          onClick={() => setShowAll(!showAll)}
+        >
+          {showAll ? "Show fewer" : `Show all ${data.length}`}
+        </Button>
+      )}
+    </>
   );
 }
 
 function RegistrationRow({
   profileID,
   row,
-  first,
+  defaultOpen,
 }: {
   profileID: string;
   row: EventRegistration;
-  first: boolean;
+  defaultOpen: boolean;
 }) {
   const { registration, event } = row;
   const timing = getEventTiming(event, Date.now());
-  const [isOpen, setOpen] = useState(first && timing !== "past");
+  const [isOpen, setOpen] = useState(defaultOpen);
   const listId = useId();
 
   const subCheckIns = event?.subCheckIns ?? [];
@@ -173,7 +207,7 @@ function RegistrationRow({
                 Cancelled and waitlisted people can&apos;t be checked in.
               </p>
             )}
-            <ul>
+            <ul className="space-y-2">
               {subCheckIns.map((subCheckIn) => (
                 <SubCheckInRow
                   key={subCheckIn.id}
@@ -209,7 +243,14 @@ function SubCheckInRow({
 
   return (
     <li>
-      <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+      <label
+        className={cn(
+          "flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-4 text-sm",
+          checked
+            ? "border-bt-green-300 bg-bt-green-300/10"
+            : "border-bt-blue-300",
+        )}
+      >
         <Checkbox
           className="h-5 w-5"
           checked={checked}

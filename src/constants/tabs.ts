@@ -11,6 +11,7 @@ import {
   UserCircle2,
   Users,
   ScanFace,
+  ScanQrCode,
   BadgeCheckIcon,
   Handshake,
 } from "lucide-react";
@@ -25,6 +26,11 @@ export const admin = [
     title: "New Event",
     link: "/admin/event/new",
     icon: PlusSquareIcon,
+  },
+  {
+    title: "Scanner",
+    link: "/admin/scan",
+    icon: ScanQrCode,
   },
   {
     title: "Manage Members",
