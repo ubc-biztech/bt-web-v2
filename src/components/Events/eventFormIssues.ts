@@ -46,6 +46,11 @@ function fieldLabel(path: string[]) {
       ? `${question} · ${fieldLabels[field]}`
       : question;
   }
+  if (group === "subCheckIns") {
+    return /^\d+$/.test(index)
+      ? `Sub-check-in ${Number(index) + 1}`
+      : "Sub-check-ins";
+  }
   if (group === "eventPage" && index === "modules") {
     const [, , moduleIndex, property] = path;
     if (/^\d+$/.test(moduleIndex)) {

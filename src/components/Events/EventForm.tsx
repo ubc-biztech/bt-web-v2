@@ -20,6 +20,7 @@ import { FormDatePicker } from "./FormComponents/FormDatePicker";
 import { FormSelect } from "./FormComponents/FormSelect";
 import { CustomQuestions } from "./CustomQuestions";
 import { EventPreview } from "./EventPreview";
+import { SubCheckInsEditor } from "./SubCheckInsEditor";
 import EventThumbnailUploader from "./EventThumbnailUploader";
 import {
   EVENT_PAGE_MODULES,
@@ -40,6 +41,7 @@ import {
 } from "@/features/registrationForms/partnerRegistry";
 import {
   ArrowDown,
+  ListChecks,
   ImageIcon,
   FileText,
   Calendar,
@@ -111,6 +113,7 @@ export const EventForm: React.FC<EventFormProps> = ({
     resolver: zodResolver(eventFormSchema),
     defaultValues: {
       customQuestions: [],
+      subCheckIns: [],
       isApplicationBased: false,
       nonBizTechAllowed: false,
       startDate: new Date(),
@@ -679,6 +682,14 @@ export const EventForm: React.FC<EventFormProps> = ({
                 title="Location"
               >
                 <FormInput name="location" label="Location*" />
+              </SectionCard>
+
+              {/* Sub-check-ins */}
+              <SectionCard
+                icon={<ListChecks className="w-4 h-4" />}
+                title="Sub-check-ins"
+              >
+                <SubCheckInsEditor />
               </SectionCard>
 
               {/* Pricing */}

@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Share,
+  QrCode,
   ExternalLink,
   FileText,
   Calendar,
@@ -296,8 +296,8 @@ export const EditProfilePage = ({
           <div className="flex flex-wrap lg:flex-nowrap justify-center gap-2">
             <IconButton
               variant="outline"
-              icon={Share}
-              label="Share Profile"
+              icon={QrCode}
+              label="Show QR Code"
               onClick={() => setDrawerOpen(true)}
             />
 

@@ -76,6 +76,7 @@ const EditEventPage: NextPage = () => {
             data.partnerRegistrationFormKey ??
             DEFAULT_PARTNER_REGISTRATION_FORM_KEY,
           eventPage: normalizeEventPageConfig(data.eventPage),
+          subCheckIns: data.subCheckIns ?? [],
           customQuestions: Array.isArray(data.registrationQuestions)
             ? data.registrationQuestions.map(transformBackendQuestion)
             : [],
@@ -152,6 +153,7 @@ const EditEventPage: NextPage = () => {
       isPublished: data.isPublished,
       isCompleted: data.isCompleted,
       eventPage: data.eventPage,
+      subCheckIns: data.subCheckIns,
     };
 
     const result = await fetchBackend({
